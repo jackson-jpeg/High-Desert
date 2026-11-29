@@ -34,7 +34,7 @@ const NOW = T0 + 30 * HOUR; // the next day, early
 let root: Root;
 let host: HTMLDivElement;
 let answer: () => Promise<Response>;
-const fetchMock = vi.fn(async (_url: string) => answer());
+const fetchMock = vi.fn<(url: string) => Promise<Response>>(async () => answer());
 
 beforeEach(() => {
   answer = async () => new Response(JSON.stringify({ day: "2026-11-28", guide: slots }), { status: 200 });
@@ -106,7 +106,7 @@ describe("Last night: the station day before, under Tonight's log", () => {
   });
 
   it("once read, the night's rows are read ahead, so a tap finds the listener's own row", async () => {
-    const readAhead = vi.fn(async () => {});
+    const readAhead = vi.fn<(slots: readonly ProgramSlot[]) => Promise<void>>(async () => {});
     act(() => root.render(createElement(LastNight, { today: "2026-11-29", now: NOW, openAtFirst: true, onReplay: () => {}, readAhead })));
     await flush();
     expect(readAhead).toHaveBeenCalledTimes(1);
