@@ -54,8 +54,8 @@ describe("the Phone Lines sheet's focus on open", () => {
       );
     });
     await frames();
-    const sheet = container.querySelector<HTMLElement>('[data-testid="live-chat-sheet"]')!;
-    const close = container.querySelector<HTMLElement>('[aria-label="Close phone lines"]')!;
+    const sheet = document.querySelector<HTMLElement>('[data-testid="live-chat-sheet"]')!;
+    const close = document.querySelector<HTMLElement>('[aria-label="Close phone lines"]')!;
     expect(document.activeElement).toBe(sheet);
     expect(document.activeElement).not.toBe(close);
     press(sheet, "Tab");

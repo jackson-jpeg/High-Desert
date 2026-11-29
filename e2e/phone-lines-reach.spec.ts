@@ -64,12 +64,14 @@ for (const look of ["win98", "night"] as const) {
       await page.getByTestId("live-tune-in").click();
       // Playing: the player bar is on screen with its pause button.
       await expect(page.getByRole("button", { name: /pause/i }).first()).toBeVisible({ timeout: 20_000 });
-      await page.goto("/live?lines=1");
+      // Opened in the page (a reload would come back held, paused, by design).
+      await page.getByTestId("live-call-in").click();
       await expect(page.getByTestId("live-chat-sheet")).toBeVisible({ timeout: 20_000 });
       const field = '[aria-label="Your call"]';
       await expect(page.locator(`[data-testid="live-chat-sheet"] ${field}`)).toBeVisible({ timeout: 20_000 });
       // The player is still there and still playing, under the sheet.
       await expect(page.getByRole("button", { name: /pause/i }).first()).toBeAttached();
+      if (look === "win98") await expect(page.getByTestId("w98-amp")).toBeVisible();
 
       for (const sel of [field, '[data-testid="send"]']) {
         const r = await hitAtCentre(page, sel);

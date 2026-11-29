@@ -105,7 +105,8 @@ async function flush() {
 }
 
 function q(testId: string): HTMLElement {
-  const el = host.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+  // The phone lines sheet is portalled to the body (2026-11-29), outside host.
+  const el = host.querySelector<HTMLElement>(`[data-testid="${testId}"]`) ?? document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
   if (!el) throw new Error(`no [data-testid="${testId}"]`);
   return el;
 }
@@ -339,7 +340,7 @@ describe("Live screen", () => {
     await mount();
     const slot = q("phone-lines");
     const guide = q("live-guide");
-    expect(host.querySelector('[data-testid="live-chat-sheet"]')).toBeNull();
+    expect(document.querySelector('[data-testid="live-chat-sheet"]')).toBeNull();
     // Beside, not inside: the chat is not in the studio window.
     expect(guide.closest('[class*="grid"]')!.contains(slot)).toBe(true);
     expect(guide.parentElement!.contains(slot)).toBe(false);
@@ -526,7 +527,7 @@ describe("Live screen", () => {
         nav.search = "lines=1";
         stationAt(B.start + H + 500);
         await mount(look);
-        expect(host.querySelector('[data-testid="live-chat-sheet"]')).not.toBeNull();
+        expect(document.querySelector('[data-testid="live-chat-sheet"]')).not.toBeNull();
         expect(nav.replace).toHaveBeenCalledWith("/live", { scroll: false });
       });
     });
@@ -536,7 +537,7 @@ describe("Live screen", () => {
     nav.search = "lines=1";
     stationAt(B.start + H + 500);
     await mount();
-    expect(host.querySelector('[data-testid="live-chat-sheet"]')).toBeNull();
+    expect(document.querySelector('[data-testid="live-chat-sheet"]')).toBeNull();
     expect((document.activeElement as HTMLElement | null)?.getAttribute("aria-label")).toBe("Your call");
     expect(nav.replace).toHaveBeenCalledWith("/live", { scroll: false });
   });
