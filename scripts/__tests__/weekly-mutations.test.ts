@@ -28,7 +28,7 @@ if (mode === "crash") process.exit(4);
 // Batches (2026-11-29): the first STUB_BATCHES - 1 calls stop at --limit with work left (exit 3).
 const callNo = readFileSync(process.env.STUB_CALLS, "utf8").split("\\n").filter((l) => l.startsWith("mutate-check")).length;
 const batches = Number(process.env.STUB_BATCHES ?? 1);
-if (mode === "hang" && callNo >= 2) { await new Promise(() => setInterval(() => {}, 1000)); }
+if (mode === "hang" && callNo >= 2) { await new Promise(() => setTimeout(() => process.exit(9), 30000)); } // never outlives a test
 else if (callNo < batches || mode === "hang") {
   writeFileSync(out, JSON.stringify({ startedAt: "2026-10-19T14:00:05.123Z", finishedAt: new Date().toISOString(), exit: 3,
     total: 25 * callNo, red: 25 * callNo, kept: 0, fresh: 25, partial: true, remaining: 40, skipped: [], survived: [] }));

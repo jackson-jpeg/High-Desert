@@ -99,16 +99,27 @@ PR, on main and nightly at 09:30 UTC; that workflow is now manual only.
     (`HD_MUTATIONS_FULL_DAYS`), none is on record, or the green head left main's history.
     A full run that did not finish is retried after 7 days; the nights between stay
     incremental.
+  - **Kept verdicts** (the lead, 2026-11-29: the run must finish nightly;
+    `scripts/lib/verdicts.mjs`): every verdict goes into `verdicts.json` the moment it is
+    known, keyed by a digest of the entry, its target, its test's import closure and the
+    files every test runs on (`RUN_ALL_WHEN_CHANGED`). A red one is not re-run while those
+    bytes stand (30 days at most, `HD_MUTATIONS_KEEP_DAYS`, so each one is looked at again
+    monthly); a survivor is kept only within the run that found it. A run stopped at the
+    cap keeps what it did, writes a partial `result.json` ("stopped part way", status WARN)
+    and the next night carries on. A full run is the whole list against those keys.
+  - **Batches:** `mutate-check --limit 25` (`HD_MUTATIONS_BATCH`) a call, each call one turn
+    in heavy's **low lane** ("high-desert mutation batch"; the vitests inside run in its
+    slot). Measured 2026-11-29: a vitest took 2 to 8 s and its own turn 260 s of waiting,
+    so a turn per test was 17 mutations an hour.
   - **The cap:** `CPUQuota=150%`, `Nice=19`, idle IO, `TimeoutStartSec=16h` (ends before
-    the next weekday's 13:00 peak). Each mutation's vitest is one test file
-    (`--maxWorkers=2` at most) through heavy's **low lane** (heavy's default for the
-    "high-desert mutation" label): it waits while any other job waits, and heavy holds it
-    through peak hours. Still the one High Desert unit exempt from the 10% rule; the
+    the next weekday's 13:00 peak). Each vitest is one test file (`--maxWorkers=2` at
+    most); its batch waits while any other job waits, and heavy holds it through peak
+    hours. Still the one High Desert unit exempt from the 10% rule; the
     status `cpu` line names it.
   - **It leaves** `result.json` (the newest run: `mutate-check.mjs --json` verdicts plus
     `head`, `mode`, `base`, `why`, `error`, `log`), `green.json` (the next base),
     `full.json` (the newest full run, the score), `full-tried.json`, `running.json` while
-    it goes, `runs/` (the last 8) and `last.log`.
+    it goes (with `batches` and `left`), `verdicts.json`, `runs/` (the last 8) and `last.log`.
   - **`highdesert-status`'s `mutations` line reads the newest run only**, so an id from an
     older run cannot hold it open: FAIL if a mutation survived or went stale in it; WARN if
     it broke before checking, left database mutations NOT CHECKED, is over 3 days old, or
