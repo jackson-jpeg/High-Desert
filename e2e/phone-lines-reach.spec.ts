@@ -14,14 +14,17 @@ import { test, expect, type Page } from "./fixtures";
  * At 375x812 and 390x844, both looks, with the station tuned in and playing:
  * `elementFromPoint` at the centre of the call field, the Call in button
  * and the "Calling from" field returns that element, and the field takes
- * typing. The chat service is not here (a local build): its stream gets one
+ * typing. Chromium (`mobile`) and WebKit (`iphone`, E2E_WEBKIT=1). The chat service is not here (a local build): its stream gets one
  * hello and ends. Audio is the station's quiet loop, so nothing real is
  * fetched. Screenshots: test-results/phone-lines-reach/<look>-<w>.png.
  */
 
 const OUT = "test-results/phone-lines-reach";
 mkdirSync(OUT, { recursive: true });
-const QUIET = readFileSync(path.resolve(__dirname, "../public/audio/station-quiet.mp3"));
+// The station's quiet loop, repeated (MP3 frames concatenate) to a few
+// minutes: a stand-in that ended in seconds read as an empty file on WebKit
+// ("Nothing On This Tape") and its dialog covered the page.
+const QUIET = Buffer.concat(Array.from({ length: 120 }, () => readFileSync(path.resolve(__dirname, "../public/audio/station-quiet.mp3"))));
 const YOU = { name: "Night Owl", line: "Line 3", place: null, firstCall: false, admin: false };
 
 async function stubChatAndAudio(page: Page) {
@@ -62,23 +65,42 @@ for (const look of ["win98", "night"] as const) {
       await stubChatAndAudio(page);
       await page.goto("/live");
       await page.getByTestId("live-tune-in").click();
-      // Playing: the player bar is on screen with its pause button.
-      await expect(page.getByRole("button", { name: /pause/i }).first()).toBeVisible({ timeout: 20_000 });
+      const webkit = info.project.name === "iphone";
+      if (webkit) {
+        // Playwright's WebKit on Linux decodes no MP3, so every show reads as
+        // empty there ("Nothing On This Tape", not every time). Close it: the player bar stays
+        // loaded with the show, which is the geometry under test. Playing is
+        // asserted on Chromium.
+        const dialog = page.locator('[role="alertdialog"], [role="dialog"]').filter({ hasText: "Nothing On This Tape" });
+        if (await dialog.waitFor({ timeout: 10_000 }).then(() => true, () => false)) {
+          await page.keyboard.press("Escape");
+          if (await dialog.isVisible()) await dialog.getByRole("button").first().click();
+          await expect(dialog).toBeHidden();
+        }
+      } else {
+        // Playing: the player bar is on screen with its pause button.
+        await expect(page.getByRole("button", { name: /pause/i }).first()).toBeVisible({ timeout: 20_000 });
+      }
       // Opened in the page (a reload would come back held, paused, by design).
       await page.getByTestId("live-call-in").click();
       await expect(page.getByTestId("live-chat-sheet")).toBeVisible({ timeout: 20_000 });
       const field = '[aria-label="Your call"]';
       await expect(page.locator(`[data-testid="live-chat-sheet"] ${field}`)).toBeVisible({ timeout: 20_000 });
-      // The player is still there and still playing, under the sheet.
-      await expect(page.getByRole("button", { name: /pause/i }).first()).toBeAttached();
+      // The player is still there (and on Chromium still playing), under the sheet.
+      if (!webkit) await expect(page.getByRole("button", { name: /pause/i }).first()).toBeAttached();
       if (look === "win98") await expect(page.getByTestId("w98-amp")).toBeVisible();
 
+      // Polled: the sheet slides up as it opens. Covered for good (the bug) still fails.
       for (const sel of [field, '[data-testid="send"]']) {
-        const r = await hitAtCentre(page, sel);
-        expect(r, `${sel} at y=${r.y} is covered by ${r.hit}`).toMatchObject({ found: true, self: true });
+        await expect
+          .poll(async () => { const r = await hitAtCentre(page, sel); return r.self ? "on top" : `${sel} at y=${r.y} is covered by ${r.hit}`; }, { timeout: 5_000 })
+          .toBe("on top");
       }
-      const place = await hitAtCentre(page, 'input[placeholder="Optional"]');
-      if (place.found) expect(place, `Calling from at y=${place.y} is covered by ${place.hit}`).toMatchObject({ self: true });
+      if ((await hitAtCentre(page, 'input[placeholder="Optional"]')).found) {
+        await expect
+          .poll(async () => { const r = await hitAtCentre(page, 'input[placeholder="Optional"]'); return r.self ? "on top" : `Calling from at y=${r.y} is covered by ${r.hit}`; }, { timeout: 5_000 })
+          .toBe("on top");
+      }
 
       await page.locator(`[data-testid="live-chat-sheet"] ${field}`).tap();
       await page.keyboard.type("Hello from the desert");
