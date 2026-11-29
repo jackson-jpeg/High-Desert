@@ -99,8 +99,32 @@ the code, and it delays a survivor by up to N nights.
 
 ## Checks
 
-RESULTS-CHECKS
+- Lint (`eslint scripts`) and typecheck on `2fb3c72`: clean.
+- `weekly-mutations`, `mutate-verdicts`, `status`, `mutate-select`, `heavy-sh`,
+  `service-unit` and store `coverage`: green.
+- The full suite was run once with the test database: green except
+  `services/live`. The worktree had no chat dependencies, so I installed them
+  with `npm --prefix services/live ci` in the worktree and reran: 27 files,
+  519 tests, green.
+- 50 of the 52 mutations this change touches went red on the first pass. The
+  other 2 went stale because their anchor lines had changed; they were
+  re-anchored and both went red.
 
 ## The live full run
 
-RESULTS-RUN
+- Started 19:25 UTC on main `2fb3c72` (`HD_MUTATIONS_MODE=full` from a
+  runtime drop-in, removed once it started). It made 75 verdicts in the first
+  20 minutes, about 225 an hour against 17 before.
+- **Paused 20:10 to 20:19 at the lead's call**, so Screen Receipts 1.9
+  (`sr-19-ship`) could take a slot. I stopped the unit (it wrote "stopped
+  before the end with 1378 left", 125 verdicts kept), the envelopes timer and
+  service, the mutations timer, and High Desert's two queued portfolio
+  waiters. All of it was restarted when `sr-19-ship` held a slot (20:18:58).
+  The restart reused the 125 kept verdicts. That is the stop-and-carry-on path
+  working live.
+- **Side effect:** the portfolio typecheck I stopped at 20:09 was recorded as
+  a failure on `2fb3c72`. The portfolio reuses a failure on the same HEAD, so
+  the foreman's rechecks kept reading it (triage `805406b0`). A fresh `tsc --noEmit` and `next build` on `2fb3c72`
+  through heavy at about 21:40 UTC both passed (worktree, its own
+  `node_modules`). This commit moves HEAD, so the check runs fresh.
+- Result: RESULTS-END
