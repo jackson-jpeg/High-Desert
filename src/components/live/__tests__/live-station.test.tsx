@@ -140,6 +140,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   act(() => root.unmount());
   host.remove();
   vi.unstubAllGlobals();
@@ -149,7 +150,10 @@ afterEach(() => {
 
 describe("Live screen", () => {
   it("shows the show on the air, its time left, what is next, and the log's past/now/future", async () => {
-    // One hour (and half a second) into show B, which runs three hours.
+    // One hour (and half a second) into show B, which runs three hours. Date is
+    // frozen (timers stay real): against the real clock, a mount slower than
+    // the 500 ms margin under a full suite read 1:59:58 (2026-11-29).
+    vi.useFakeTimers({ toFake: ["Date"] });
     stationAt(B.start + H + 500);
     await mount();
 
