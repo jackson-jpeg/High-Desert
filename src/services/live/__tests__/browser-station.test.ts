@@ -36,7 +36,7 @@ vi.mock("@/audio/live-controller", () => ({
 }));
 vi.mock("@/audio/live-session", () => ({ stopPlayerForLive: () => void (stopped.n += 1) }));
 
-const { installBrowserLiveStation, episodeFromSlot, prefetchSlotStart, playSlotFromStart, PREFETCH_BYTES } = await import(
+const { installBrowserLiveStation, episodeFromSlot, prefetchSlotStart, playSlotFromStart, readAheadRows, PREFETCH_BYTES } = await import(
   "../browser-station"
 );
 const { archiveDownFixture, archiveUpFixture, resetOutage } = await import("@/test-support/outage");
@@ -216,6 +216,23 @@ describe("Missed it? Play from the start (Tonight's log, 2026-11-28)", () => {
     } finally {
       off();
       stop();
+    }
+  });
+
+  it("Last night (2026-11-29): a show the schedule does not know plays the library's row once read ahead", async () => {
+    const LAST: ProgramSlot = { ...PAST, fileHash: "archive:coll:last-night.mp3", episodeId: "coll--last-night", start: -90_000_000, end: -80_000_000 };
+    const lastRow = { ...episodeFromSlot(LAST), id: 92 } as Episode;
+    held.rows = [lastRow];
+    const { got, off } = capture();
+    try {
+      await readAheadRows([LAST]);
+      playSlotFromStart(LAST);
+      expect(got).toHaveLength(1);
+      expect(got[0].episode).toBe(lastRow);
+      expect(got[0].start).toBe(0);
+      expect(got[0].surface).toBe("library");
+    } finally {
+      off();
     }
   });
 

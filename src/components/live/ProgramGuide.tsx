@@ -68,6 +68,8 @@ export function ProgramGuide({
   now,
   marker = false,
   onReplay,
+  label = "Today's program",
+  testId = "live-guide",
 }: {
   slots: readonly ProgramSlot[];
   now: number;
@@ -80,6 +82,9 @@ export function ProgramGuide({
    * for everyone. Absent: the log is read-only (the server's Tonight page).
    */
   onReplay?: (slot: ProgramSlot) => void;
+  /** The list's accessible name, and its test id ("Last night" draws a second guide). */
+  label?: string;
+  testId?: string;
 }) {
   const listRef = useRef<HTMLOListElement>(null);
   const onAirRef = useRef<HTMLLIElement>(null);
@@ -89,7 +94,7 @@ export function ProgramGuide({
   }, [onAirKey]);
 
   return (
-    <ol ref={listRef} data-testid="live-guide" className="flex flex-col" aria-label="Today's program">
+    <ol ref={listRef} data-testid={testId} className="flex flex-col" aria-label={label}>
       {slots.map((slot) => {
         const state = guideState(slot, now);
         const slim = marker && state === "now";

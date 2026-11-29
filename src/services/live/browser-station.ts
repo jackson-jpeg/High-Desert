@@ -34,7 +34,17 @@ import { requestStartAt } from "@/audio/requested-start";
 const rows = new Map<string, Episode>();
 
 async function prefetch(schedule: LiveSchedule): Promise<void> {
-  const hashes = knownSlots(schedule)
+  await readAheadRows(knownSlots(schedule));
+}
+
+/**
+ * Read these slots' rows ahead, as the schedule's are: "Last night" (2026-11-29)
+ * lists the day before, which the schedule does not know, and a tap on one
+ * must find the listener's own row without an await (a stand-in has no id, so
+ * it never reaches history nor `last-episode-id`).
+ */
+export async function readAheadRows(slots: readonly Pick<ProgramSlot, "fileHash">[]): Promise<void> {
+  const hashes = slots
     .map((s) => s.fileHash)
     .filter((h) => !rows.has(h));
   if (hashes.length === 0) return;

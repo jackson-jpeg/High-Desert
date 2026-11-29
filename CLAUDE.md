@@ -181,6 +181,7 @@ All primary pages share `(desktop)/layout.tsx` — the master client component t
 | `/api/live/schedule` | GET | **The live station's program.** Returns **`{day, tz: "America/Los_Angeles", serverNow, stationIdSec: 8, now, upNext: [Slot, Slot], rest: [Slot], guide: [Slot], outage}`**. `now` is `{slot, startedAt, offsetSec, endsAt}` (a show: start and offset into it) or `{stationId: true, endsAt}` (the gap between shows). `Slot` is `{fileHash, episodeId, title, airDate, guestName, showType, duration, sourceUrl, kind: "on-this-date"\|"fan-favorite"\|"outage-swap", start, end, replaces?}`, times epoch ms. `upNext` reaches into tomorrow during the day's last show; `rest` is the rest of *today* after it; `guide` is all of today, past included. `outage: true` when archive.org is down and the swap was applied. `no-store`, 30/min, **503** without a database |
 | `/api/shows/link` | GET | `?key=<communityKey>` → **`{slug, path}`**, a catalog show's page (cached a day). **404** `{error: "not-a-show"}` (cached an hour), **400** for a malformed key. What the Share buttons ask (`src/hooks/useShowSlug.ts`); the slug map stays on the server |
 | `/api/build` | GET | **`{build}`**: the build this server runs (`NEXT_PUBLIC_BUILD_ID`, the short SHA). `no-store`, 30/min. What an open tab compares its own `<meta name="hd-build">` with (`src/services/build/stale-tab.ts`) |
+| `/api/live/day` | GET | `?day=yyyy-mm-dd`, a station day that has ended (from 2026-09-11, before today Pacific) → **`{day, guide: [Slot]}`**, the day as the Tonight page shows it (`src/services/live/past-day.ts`); `guide` empty for a day never frozen. **400** for today, later, or anything malformed: it never freezes a day. `max-age=3600`, 30/min, **503** without a database. What "Last night" under Tonight's log reads |
 | `/api/live/time` | GET | The server clock for the client's time sync: **`{now}`** (epoch ms). `no-store`, 60/min. The client takes 5 samples and keeps the one with the smallest round trip |
 | `/mirror/{fileHash}` | GET | **Not Next.js — nginx alone** (`services/mirror/lib/nginx.mjs`). The episode's MP3: a pinned one off disk, anything else in the catalog filled from archive.org through nginx's slice cache. Byte ranges: `206` + `Content-Range`, `416` for an unsatisfiable range. **404** for anything not in the catalog; **502** when a fill cannot reach archive.org. GET/HEAD only. See "archive.org outage mirror" |
 | `/mirror/manifest` | GET | **Not Next.js** — a static file (`/var/lib/highdesert-mirror/manifest.json`, written atomically by the warm job). What the mirror can play with archive.org gone: **`{version, count, pinned, repaired, fileHashes: [...]}`** — every pinned episode whole on disk, plus every repaired copy (`count` = `pinned` + `repaired`). `version` is a digest of the list; the **`ETag` is nginx's**, and `If-None-Match` with it gets a 304. `Cache-Control: max-age=60`. Outage mode's input (`src/services/mirror/manifest.ts`) |
@@ -1089,6 +1090,10 @@ same offset, computed from a synced clock.
   `library` play, and like any pick it leaves the station. Shows on the air
   or to come get nothing. The Request Line's herald (reason `request`) is
   headed "From the station" (`isStationNotice`), never "From the archive".
+  **Last night** (2026-11-29, `LastNight.tsx`): a fold under the log with
+  the station day before (`/api/live/day`), every show with its Play from
+  the start. It opens by itself while nothing of today has aired (just after
+  midnight Pacific) and reads only once open.
 - **The Request Line** (2026-10-14, `docs/request-line.md`). Listeners pick
   the show at **8 PM Pacific** (10 PM, Art's airtime, until the station day
   2026-11-13: the hour belongs to the day, `requestHourOf`, since days freeze

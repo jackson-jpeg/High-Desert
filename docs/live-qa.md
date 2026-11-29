@@ -294,6 +294,29 @@ offered no way to hear one.
   `playSlotFromStart` block in `browser-station.test.ts`. Mutations
   `log-replay-*`.
 
+**Last night (2026-11-29).** Play from the start offered only today's aired
+shows, and the station day starts at midnight Pacific: until the day's first
+show ended (11:18 UTC on 2026-11-28), a listener who missed the night before
+had nothing to tap on /live.
+
+- **A fold under Tonight's log**, "Last night · yyyy-mm-dd" (`LastNight.tsx`,
+  `data-testid="live-last-night"`), phone and desktop, both looks: the station
+  day before, every show with its Play from the start (the same
+  `playSlotFromStart`, so the same rules: from 0:00, a `library` play, it
+  leaves the station).
+- **Open by itself** while nothing of today has aired (`opensAtFirst`), closed
+  the rest of the day. It reads only once open: `GET /api/live/day?day=`
+  (`src/services/live/past-day.ts`), the day as its Tonight page shows it,
+  read-only (today and later are 400, so it never freezes a day), cached an
+  hour. Then it reads the listener's own rows for those shows ahead
+  (`readAheadRows`), so a tap plays the library row, not a stand-in.
+- A failed read says so; closing and opening reads again. A tab open across
+  midnight remounts the fold for the new day (keyed by the schedule's day).
+- Tests: `src/components/live/__tests__/last-night.test.tsx`,
+  `src/app/api/live/__tests__/day-route.test.ts`, the two Last night tests in
+  `live-station.test.tsx` and the read-ahead test in
+  `browser-station.test.ts`. Mutations `last-night-*`.
+
 **The Request Line's herald is the station talking.** It arrives as a station
 line with reason `request` (`postStation(text, "request")`), and the lines
 headed it "From the archive". `isStationNotice()` (`src/services/live/client.ts`)

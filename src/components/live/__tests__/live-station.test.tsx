@@ -184,6 +184,44 @@ describe("Live screen", () => {
     }
   });
 
+  it("Last night: just after midnight the fold under the log is open with yesterday's shows, and one plays from the start (phone and desktop, both looks)", async () => {
+    const { onHdEvent } = await import("@/lib/events");
+    const Y = slot(9, DAY_START - 6 * H, 3 * H, { title: "Show from last night" });
+    vi.mocked(fetch).mockImplementation(async (url: RequestInfo | URL) => {
+      const u = String(url);
+      if (u.startsWith("/api/stats/now")) return new Response(JSON.stringify(NOW), { status: 200 });
+      if (u === "/api/live/day?day=2026-09-24") return new Response(JSON.stringify({ day: "2026-09-24", guide: [Y] }), { status: 200 });
+      return new Response("{}", { status: 404 });
+    });
+    for (const [phone, look] of [[true, "night"], [true, "win98"], [false, "night"], [false, "win98"]] as const) {
+      mobile.value = phone;
+      stationAt(A.start + 60_000); // the day's first show is on: nothing of today has aired
+      await mount(look);
+      const fold = q("live-last-night") as HTMLDetailsElement;
+      expect(q("live-log").contains(fold)).toBe(true);
+      expect(fold.open, `${look} ${phone ? "phone" : "desktop"}`).toBe(true);
+      expect(q("live-last-night-toggle").textContent).toContain("Last night · 2026-09-24");
+      // Today's log has no replay; last night's has one per show.
+      expect(q("live-guide").querySelectorAll('[data-testid="live-guide-replay"]')).toHaveLength(0);
+      const buttons = [...q("live-last-night-guide").querySelectorAll<HTMLButtonElement>('[data-testid="live-guide-replay"]')];
+      expect(buttons).toHaveLength(1);
+      const picked: string[] = [];
+      const off = onHdEvent("play-episode", (ep) => void picked.push((ep as { fileHash: string }).fileHash));
+      act(() => buttons[0].click());
+      off();
+      expect(picked).toEqual([Y.fileHash]);
+      expect(controller.tuneIn).not.toHaveBeenCalled();
+      act(() => root.render(<></>));
+    }
+  });
+
+  it("Last night stays closed, and unread, once a show of today has aired", async () => {
+    stationAt(B.start + H);
+    await mount();
+    expect((q("live-last-night") as HTMLDetailsElement).open).toBe(false);
+    expect(vi.mocked(fetch).mock.calls.some((c) => String(c[0]).startsWith("/api/live/day"))).toBe(false);
+  });
+
   it("the day's log scrolls, so a keyboard can reach it, and it is named by its heading", async () => {
     stationAt(B.start + H + 500);
     await mount();

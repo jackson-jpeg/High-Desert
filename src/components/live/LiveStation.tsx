@@ -24,6 +24,7 @@ import { presenceAttrs } from "@/services/stats/now-feed";
 import { db } from "@/db";
 import { OnAirLamp } from "./OnAirLamp";
 import { KIND_LABEL, ProgramGuide } from "./ProgramGuide";
+import { LastNight, opensAtFirst } from "./LastNight";
 import { TonightsRequestNote } from "./TonightsRequestNote";
 import { LiveChat } from "./LiveChat";
 import { LiveChatSheet } from "./LiveChatSheet";
@@ -475,6 +476,7 @@ function TonightsLog({ schedule, now, phone = false, look = "night" }: { schedul
         Tonight&apos;s log · {schedule.day}
       </Heading>
       <ProgramGuide slots={schedule.guide} now={now} marker={phone} onReplay={playSlotFromStart} />
+      <LastNight key={schedule.day} today={schedule.day} now={now} openAtFirst={opensAtFirst(schedule.guide, now)} />
     </div>
   );
 }
