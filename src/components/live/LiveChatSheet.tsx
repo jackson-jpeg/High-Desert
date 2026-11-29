@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils/cn";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 
@@ -15,6 +16,13 @@ import { useFocusTrap } from "@/hooks/useFocusTrap";
  * keyboard covers, with `dvh` as the ceiling where the API is missing. The
  * chat itself (src/components/live/LiveChat.tsx) owns scrolling its own input
  * into view; this only guarantees there is a visible box to scroll in.
+ *
+ * It is portalled to `document.body` (2026-11-29). Rendered in place it sat
+ * inside `#hd-main`, which Win98 on a phone isolates (`isolation: isolate`,
+ * desert.css, UI push 1b, 2026-11-27) for the desert night behind it: its
+ * z-50 then counted only inside main, and the player bar (fixed, z-20) and
+ * the taskbar covered the call box. On an iPhone nobody could type a call.
+ * At the body, nothing an ancestor does can put it under the player again.
  */
 
 interface ViewportBox {
@@ -66,8 +74,8 @@ export function LiveChatSheet({
   // Focus lands on the sheet itself, not on Close: no ring until a key is
   // pressed (2026-10-13). Tab then reaches Close and the calls.
   const { ref, onKeyDown } = useFocusTrap({ active: open, onEscape: onClose, focusContainer: true });
-  if (!open) return null;
-  return (
+  if (!open || typeof document === "undefined") return null;
+  return createPortal(
     <>
       <div
         className="fixed inset-0 z-40 bg-midnight/70 animate-glass-backdrop"
@@ -107,6 +115,7 @@ export function LiveChatSheet({
         </div>
         <div className="flex-1 min-h-0 flex flex-col">{children}</div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }

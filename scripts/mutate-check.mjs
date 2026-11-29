@@ -66,6 +66,15 @@ const ROOT = path.resolve(import.meta.dirname, "..");
  * enforced below and is the reason these are written as full lines.
  */
 export const MUTATIONS = [
+  // 2026-11-29: the phone lines sheet sits on top of the player (portalled to the body).
+  {
+    id: "live-sheet-portal",
+    test: "src/components/live/__tests__/sheet-portal.test.tsx",
+    file: "src/components/live/LiveChatSheet.tsx",
+    find: "  return createPortal(\n    <>",
+    replace: "  return ((jsx: ReactNode, _at: Element) => jsx)(\n    <>",
+    why: "the phone lines sheet rendered inside an isolated main, and on a Win98 phone the player bar covered the call box (2026-11-29)",
+  },
   // 2026-10-12: preview looks retire the Radio tab; the dial is a Library mode.
   {
     id: "look-default-win98",

@@ -1073,7 +1073,8 @@ same offset, computed from a synced clock.
   (`ProgramGuide`, past/now/future), the live count, and the phone lines —
   `LiveChat` (the phone lines, below) beside the console on desktop,
   in a `visualViewport`-sized sheet on mobile (`LiveChatSheet`, keyboard-safe on
-  iOS). The radio dial shows an ON AIR lamp (`LiveDialLamp`) that tunes in and
+  iOS, **portalled to the body**: inside `#hd-main`, which a Win98 phone isolates, the
+  player bar covered its call box on 2026-11-27 to 11-29; `e2e/phone-lines-reach.spec.ts`). The radio dial shows an ON AIR lamp (`LiveDialLamp`) that tunes in and
   swings the needle to the show's day; the strip marks it (`TuningStrip`, `onAirDay`).
 - **Tests**: `src/lib/live/__tests__/`, `src/audio/__tests__/live-station.test.ts`
   (the real `useAudioPlayer`: two clients within 1 s, stall resync, no double
