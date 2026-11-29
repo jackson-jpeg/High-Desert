@@ -846,7 +846,10 @@ else
   m_red="$(jq -r '.red' "$m_result")"
   # A result from before 2026-11-27 has no mode: it was the weekly full run.
   m_what="$(jq -r 'if (.mode // "full") == "full" then "full run" else "nightly run (incremental since \(.base // "?" | .[0:7]))" end' "$m_result")"
-  if [[ -n "$m_err" ]]; then
+  if [[ -n "$m_err" && "$(jq -r '.partial // false' "$m_result")" == true ]]; then
+    # Stopped at the cap (2026-11-29): its verdicts are kept, the next night carries on.
+    line WARN mutations "the $m_what on ${m_sha:-?} ($m_at) stopped part way, $m_red red so far: $m_err$m_running"
+  elif [[ -n "$m_err" ]]; then
     line WARN mutations "the mutation run on ${m_sha:-?} ($m_at) broke before checking: $m_err$m_running"
   elif (( m_surv > 0 )); then
     line FAIL mutations "$m_what on $m_sha ($m_at): $m_surv mutation(s) survived or went stale: $(jq -r '[.survived[] | "\(.id) [\(.verdict)]"] | .[0:5] | join(", ")' "$m_result") (log: $(jq -r '.log' "$m_result"))$m_running"

@@ -115,6 +115,8 @@ interface World {
         error?: string | null;
         /** "incremental" adds base; absent is a result from before 2026-11-27 (the weekly full run). */
         mode?: "full" | "incremental";
+        /** Stopped part way (2026-11-29): the verdicts it reached are kept. */
+        partial?: boolean;
       }
     | null
     | "unreadable";
@@ -353,7 +355,7 @@ async function run(): Promise<{ code: number; out: string }> {
   if (world.mutations === "unreadable") {
     await writeFile(path.join(mutationsState, "result.json"), "not json");
   } else if (world.mutations) {
-    const { ageH, survived = [], skipped = [], error = null, mode } = world.mutations;
+    const { ageH, survived = [], skipped = [], error = null, mode, partial } = world.mutations;
     const finished = Date.now() - ageH * 3_600_000;
     const iso = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
     await writeFile(
@@ -369,6 +371,7 @@ async function run(): Promise<{ code: number; out: string }> {
         error,
         log: "/var/lib/highdesert-mutations/last.log",
         exit: error ? 2 : survived.length ? 1 : 0,
+        ...(partial ? { partial: true } : {}),
         ...(mode ? { mode, base: mode === "incremental" ? "fedcba9876543210fedcba9876543210fedcba98" : null } : {}),
       }),
     );
@@ -1450,6 +1453,13 @@ describe("highdesert-status", () => {
     it("WARNs when the run broke before checking", async () => {
       world.mutations = { ageH: 8, error: "npm ci failed in the checkout" };
       expect(lineFor((await run()).out, "mutations")).toMatch(/^WARN\s+mutations\s+the mutation run on 0123456 .* broke before checking: npm ci failed in the checkout$/);
+    });
+
+    it("a run stopped part way WARNs that it stopped, never that it broke before checking", async () => {
+      world.mutations = { ageH: 8, mode: "full", partial: true, error: "stopped before the end with 40 mutation(s) left; the verdicts it reached are kept for the next night" };
+      const out = lineFor((await run()).out, "mutations");
+      expect(out).toMatch(/^WARN\s+mutations\s+the full run on 0123456 .* stopped part way, 1070 red so far: stopped before the end with 40 mutation\(s\) left/);
+      expect(out).not.toMatch(/broke before checking/);
     });
 
     it("WARNs when database mutations were NOT CHECKED", async () => {

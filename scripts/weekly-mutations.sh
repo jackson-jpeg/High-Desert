@@ -20,6 +20,17 @@
 #   --maxWorkers=2 at most) through heavy's low lane, so it waits while anyone
 #   else's job waits, and heavy holds it through peak hours.
 #
+# - Kept verdicts and batches (the lead, 2026-11-29: the run must finish
+#   nightly). Each mutation's verdict is kept in $STATE/verdicts.json under a
+#   digest of everything its test can see (scripts/lib/verdicts.mjs), written
+#   the moment it is known: a red one is not re-run while those bytes stand
+#   (30 days at most, HD_MUTATIONS_KEEP_DAYS), so a night stopped at the cap
+#   keeps what it did and the next night carries on. And mutate-check runs in
+#   batches of HD_MUTATIONS_BATCH (25) fresh tests, each batch one turn in
+#   heavy's low lane ("high-desert mutation batch"; the vitests inside run in
+#   its slot): measured 2026-11-29, a vitest took 2 to 8 s and its turn 260 s
+#   of waiting, so waiting per test was the 16 hours.
+#
 # It never runs in the production tree: mutate-check edits the files it breaks,
 # so it works in its own clone under $STATE/checkout, reset to main each run,
 # with its own node_modules (installed only when the lockfile changes).
@@ -35,6 +46,7 @@
 #   $STATE/full.json     the newest full run's result (the monthly score)
 #   $STATE/full-tried.json  {startedAt, head} of a full run started and not
 #                        finished (removed when one finishes)
+#   $STATE/verdicts.json  the kept verdicts (scripts/lib/verdicts.mjs)
 #   $STATE/runs/<startedAt>.json  every result, the last 8 kept
 #   $STATE/last.log      the run's output
 #
@@ -58,6 +70,9 @@ HEAVY="$(command -v heavy || true)"
 MODE="${HD_MUTATIONS_MODE:-auto}"
 FULL_DAYS="${HD_MUTATIONS_FULL_DAYS:-30}"
 FULL_RETRY_DAYS="${HD_MUTATIONS_FULL_RETRY_DAYS:-7}"
+BATCH="${HD_MUTATIONS_BATCH:-25}"
+KEEP_DAYS="${HD_MUTATIONS_KEEP_DAYS:-30}"
+VERDICTS="$STATE/verdicts.json"
 mkdir -p "$STATE/runs"
 mode=""; base=""; why=""
 
@@ -175,11 +190,34 @@ if [[ "$mode" == incremental ]]; then
 fi
 jq --arg m "$mode" '.mode = $m' "$STATE/running.json" > "$STATE/running.json.tmp" && mv "$STATE/running.json.tmp" "$STATE/running.json"
 
+# Stopped (the unit's 16h, a kill): say how far it got. The verdicts it
+# reached are kept already; the next night starts from them.
+stopped() {
+  local left; left="$(jq -r '.remaining // empty' "$STATE/mutate.json" 2>/dev/null)"
+  local body; body="$(jq -c '.' "$STATE/mutate.json" 2>/dev/null)"
+  rm -f "$STATE/mutate.json"
+  echo "weekly-mutations: stopped${left:+ with $left left}" >> "$LOG"
+  [[ -n "$body" ]] || body="$(jq -n --arg s "$started" '{startedAt: $s, finishedAt: (now | todate), total: 0, red: 0, skipped: [], survived: []}')"
+  body="$(jq '. + {partial: true}' <<<"$body")"
+  finish 2 "stopped before the end${left:+ with $left mutation(s) left}; the verdicts it reached are kept for the next night" "$body"
+}
+trap stopped TERM INT
+
 rm -f "$STATE/mutate.json"
-step "mutate-check on $head: $mode${why:+ ($why)}"
-# shellcheck disable=SC2086 # HD_MUTATIONS_ARGS is words on purpose
-(cd "$CHECKOUT" && node scripts/mutate-check.mjs --json "$STATE/mutate.json" "${args[@]}" ${HD_MUTATIONS_ARGS:-}) >> "$LOG" 2>&1
-rc=$?
+step "mutate-check on $head: $mode${why:+ ($why)}, batches of $BATCH"
+batches=0
+while :; do
+  batches=$((batches + 1))
+  # shellcheck disable=SC2086 # HD_MUTATIONS_ARGS is words on purpose
+  (cd "$CHECKOUT" && heavy_run "high-desert mutation batch" node scripts/mutate-check.mjs --json "$STATE/mutate.json" \
+    --verdicts "$VERDICTS" --run "$started" --limit "$BATCH" --keep-days "$KEEP_DAYS" "${args[@]}" ${HD_MUTATIONS_ARGS:-}) >> "$LOG" 2>&1 &
+  wait $!
+  rc=$?
+  [[ "$rc" == 3 && -s "$STATE/mutate.json" ]] || break
+  left="$(jq -r '.remaining // 0' "$STATE/mutate.json")"
+  jq --argjson b "$batches" --argjson l "$left" '.batches = $b | .left = $l' "$STATE/running.json" > "$STATE/running.json.tmp" && mv "$STATE/running.json.tmp" "$STATE/running.json"
+done
+trap - TERM INT
 if [[ ! -s "$STATE/mutate.json" ]] || (( rc > 1 )); then
   rm -f "$STATE/mutate.json"
   broke "mutate-check exited $rc without a verdict (see $LOG)"

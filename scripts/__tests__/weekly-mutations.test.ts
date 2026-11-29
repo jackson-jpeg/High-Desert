@@ -24,7 +24,16 @@ const running = readFileSync(process.env.HD_MUTATIONS_STATE + "/running.json", "
 const args = process.argv.slice(2).filter((_, i, a) => a[i] !== "--json" && a[i - 1] !== "--json");
 appendFileSync(process.env.STUB_CALLS, "mutate-check cwd=" + process.cwd() + " running=" + JSON.stringify(JSON.parse(running)) + " args=" + JSON.stringify(args) + "\\n");
 const mode = process.env.STUB_MODE ?? "red";
-if (mode === "crash") process.exit(3);
+if (mode === "crash") process.exit(4);
+// Batches (2026-11-29): the first STUB_BATCHES - 1 calls stop at --limit with work left (exit 3).
+const callNo = readFileSync(process.env.STUB_CALLS, "utf8").split("\\n").filter((l) => l.startsWith("mutate-check")).length;
+const batches = Number(process.env.STUB_BATCHES ?? 1);
+if (mode === "hang" && callNo >= 2) { await new Promise(() => setInterval(() => {}, 1000)); }
+else if (callNo < batches || mode === "hang") {
+  writeFileSync(out, JSON.stringify({ startedAt: "2026-10-19T14:00:05.123Z", finishedAt: new Date().toISOString(), exit: 3,
+    total: 25 * callNo, red: 25 * callNo, kept: 0, fresh: 25, partial: true, remaining: 40, skipped: [], survived: [] }));
+  process.exit(3);
+}
 const survived = mode === "survive" ? [{ id: "a-survivor", verdict: "GREEN", test: "t.test.ts", file: "f.ts", why: "w" }] : [];
 writeFileSync(out, JSON.stringify({
   startedAt: "2026-10-19T14:00:05.123Z", finishedAt: new Date().toISOString(), exit: survived.length ? 1 : 0,
@@ -159,12 +168,53 @@ describe("scripts/weekly-mutations.sh", () => {
   it("records an error when mutate-check dies without a verdict", async () => {
     const r = await runWeekly({ STUB_MODE: "crash" });
     expect(r.code).toBe(2);
-    expect((await result()).error).toMatch(/^mutate-check exited 3 without a verdict/);
+    expect((await result()).error).toMatch(/^mutate-check exited 4 without a verdict/);
     expect(existsSync(path.join(state, "running.json"))).toBe(false);
   });
 
+  describe("batches and kept verdicts (the lead, 2026-11-29: it must finish nightly)", () => {
+    const mutateCalls = async () => (await callLog()).split("\n").filter((l) => l.startsWith("mutate-check"));
+
+    it("runs mutate-check in batches, each its own turn in heavy's low lane, until none is left", async () => {
+      const r = await runWeekly({ STUB_BATCHES: "3", HD_MUTATIONS_BATCH: "25" });
+      expect(r.code).toBe(0);
+      const calls = await mutateCalls();
+      expect(calls).toHaveLength(3);
+      const log = await callLog();
+      expect(log.match(/^heavy --label high-desert mutation batch -- node scripts\/mutate-check\.mjs/gm)).toHaveLength(3);
+      const started = JSON.parse(/running=(\{.*?\}) args=/.exec(calls[0])![1]).startedAt;
+      for (const c of calls) {
+        const args = JSON.parse(/args=(\[.*\])/.exec(c)![1]);
+        expect(args.slice(0, 8)).toEqual(["--verdicts", path.join(state, "verdicts.json"), "--run", started, "--limit", "25", "--keep-days", "30"]);
+      }
+      // The second batch knew how far the first got.
+      expect(JSON.parse(/running=(\{.*?\}) args=/.exec(calls[1])![1])).toMatchObject({ batches: 1, left: 40 });
+      expect(await result()).toMatchObject({ exit: 0, error: null, total: 3 });
+      expect(existsSync(path.join(state, "green.json"))).toBe(true);
+    });
+
+    it("stopped part way (the unit's cap): a partial result naming what is left, no green or full score", async () => {
+      const child = execFile("bash", [SCRIPT], {
+        env: { ...process.env, PATH: `${path.join(dir, "bin")}:${process.env.PATH}`, HD_MUTATIONS_STATE: state, HD_MUTATIONS_SRC: src, STUB_CALLS: calls, STUB_MODE: "hang" },
+      });
+      const exited = new Promise<number | null>((resolve) => child.on("exit", (code) => resolve(code)));
+      const deadline = Date.now() + 20_000;
+      while ((await mutateCalls()).length < 2 && Date.now() < deadline) await new Promise((r) => setTimeout(r, 100));
+      expect((await mutateCalls()).length).toBe(2);
+      child.kill("SIGTERM");
+      expect(await exited).toBe(2);
+      const r = await result();
+      expect(r).toMatchObject({ partial: true, exit: 2, red: 25, remaining: 40, mode: "full" });
+      expect(r.error).toBe("stopped before the end with 40 mutation(s) left; the verdicts it reached are kept for the next night");
+      expect(existsSync(path.join(state, "green.json"))).toBe(false);
+      expect(existsSync(path.join(state, "full.json"))).toBe(false);
+      expect(existsSync(path.join(state, "running.json"))).toBe(false);
+    }, 30_000);
+  });
+
   describe("the nightly design (the lead, 2026-11-27): incremental, a full run once a month", () => {
-    const argsOf = async () => JSON.parse(/args=(\[.*\])/.exec((await callLog()).trim().split("\n").filter((l) => l.startsWith("mutate-check")).pop()!)![1]);
+    // The selection only: the first 8 are the kept-verdict flags every batch carries (held above).
+    const argsOf = async () => JSON.parse(/args=(\[.*\])/.exec((await callLog()).trim().split("\n").filter((l) => l.startsWith("mutate-check")).pop()!)![1]).slice(8);
     const json = async (f: string) => JSON.parse(await readFile(path.join(state, f), "utf8"));
     const put = (f: string, v: unknown) => writeFile(path.join(state, f), JSON.stringify(v));
     const commit = async (name: string) => {

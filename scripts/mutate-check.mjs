@@ -56,6 +56,7 @@ import { promisify } from "node:util";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { testsReaching } from "./lib/import-closure.mjs";
+import { keyer, loadVerdicts, keptVerdict, recordVerdict, pruneVerdicts, saveVerdicts } from "./lib/verdicts.mjs";
 
 const execFileP = promisify(execFile);
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -11826,6 +11827,79 @@ export const MUTATIONS = [
     replace: "      : # finished",
     why: "a finished full run kept its retry marker, and the next month's full run waited a week",
   },
+  // Kept verdicts and batches (the lead, 2026-11-29: the nightly run must finish).
+  {
+    id: "verdicts-survivor-this-run-only",
+    test: "scripts/__tests__/mutate-verdicts.test.ts",
+    file: "scripts/lib/verdicts.mjs",
+    find: "  return run !== null && e.run === run ? e : null;",
+    replace: "  return e;",
+    why: "a survivor was kept across nights, so a test that cannot see its subject would never be checked again",
+  },
+  {
+    id: "verdicts-red-expires",
+    test: "scripts/__tests__/mutate-verdicts.test.ts",
+    file: "scripts/lib/verdicts.mjs",
+    find: "Number.isFinite(age) && age < keepDays * DAY_MS ? e : null",
+    replace: "e",
+    why: "a red verdict was kept forever, so what the static closure cannot see was never looked at again",
+  },
+  {
+    id: "verdicts-key-closure",
+    test: "scripts/__tests__/mutate-verdicts.test.ts",
+    file: "scripts/lib/verdicts.mjs",
+    find: "    const files = new Set([m.file, ...closureOf(m.test, root, edges)]);",
+    replace: "    const files = new Set([m.file, m.test]);",
+    why: "a change to a helper the test imports kept the old verdict",
+  },
+  {
+    id: "verdicts-key-shared",
+    test: "scripts/__tests__/mutate-verdicts.test.ts",
+    file: "scripts/lib/verdicts.mjs",
+    find: "      sharedPart,\n    ];",
+    replace: "    ];",
+    why: "a dependency upgrade kept every verdict",
+  },
+  {
+    id: "verdicts-kept-counted",
+    test: "scripts/__tests__/mutate-verdicts.test.ts",
+    file: "scripts/mutate-check.mjs",
+    find: "      kept += 1;\n",
+    replace: "",
+    why: "the JSON and the log stopped saying how many verdicts were reused",
+  },
+  {
+    id: "weekly-mutations-batches",
+    test: "scripts/__tests__/weekly-mutations.test.ts",
+    file: "scripts/weekly-mutations.sh",
+    find: "  [[ \"$rc\" == 3 && -s \"$STATE/mutate.json\" ]] || break",
+    replace: "  break",
+    why: "the run stopped after its first batch and recorded it as broken",
+  },
+  {
+    id: "weekly-mutations-batch-turn",
+    test: "scripts/__tests__/weekly-mutations.test.ts",
+    file: "scripts/weekly-mutations.sh",
+    find: "heavy_run \"high-desert mutation batch\" node scripts/mutate-check.mjs",
+    replace: "node scripts/mutate-check.mjs",
+    why: "a batch ran outside heavy, so its vitests each waited for their own turn again (or ran unqueued)",
+  },
+  {
+    id: "weekly-mutations-stopped-kept",
+    test: "scripts/__tests__/weekly-mutations.test.ts",
+    file: "scripts/weekly-mutations.sh",
+    find: "trap stopped TERM INT\n",
+    replace: "trap - TERM INT\n",
+    why: "a run stopped at the cap left no result, and the status line went on reading the last finished one",
+  },
+  {
+    id: "status-mutations-stopped",
+    test: "scripts/__tests__/status.test.ts",
+    file: "scripts/status.sh",
+    find: "\"$(jq -r '.partial // false' \"$m_result\")\" == true",
+    replace: "\"$(jq -r '.partial // false' \"$m_result\")\" == never",
+    why: "a run stopped at the cap read as 'broke before checking'",
+  },
   {
     id: "nightly-package-metadata-only",
     test: "scripts/__tests__/mutate-select.test.ts",
@@ -12430,6 +12504,19 @@ if (IS_MAIN) {
   const shardArg = flag("--shard");
   const jsonOut = flag("--json");
   const alsoArg = flag("--also");
+  // Kept verdicts (scripts/lib/verdicts.mjs): the nightly run's memory across
+  // nights and across its batches. --limit: at most that many fresh test runs,
+  // then stop with exit 3 and `partial` in the JSON (the batch's slot is given back).
+  const verdictsFile = flag("--verdicts");
+  const runId = flag("--run");
+  const limitArg = flag("--limit");
+  const keepDaysArg = flag("--keep-days");
+  const limit = limitArg === null ? Infinity : Number(limitArg);
+  const keepDays = keepDaysArg === null ? 30 : Number(keepDaysArg);
+  if (!(limit >= 1) || !(keepDays >= 0)) {
+    console.error("--limit wants a whole number of 1 or more, --keep-days a number of days");
+    process.exit(2);
+  }
   const startedAt = new Date().toISOString();
   const filters = args;
   const filtered = filters.length
@@ -12491,8 +12578,16 @@ if (IS_MAIN) {
     });
   }
 
-  const targets = [...new Set(selected.map((m) => m.file))];
-  await assertClean(targets);
+  const store = verdictsFile ? loadVerdicts(path.resolve(verdictsFile)) : null;
+  const keyOf = store ? keyer(ROOT, RUN_ALL_WHEN_CHANGED) : null;
+  if (store) {
+    pruneVerdicts(store, MUTATIONS.map((m) => keyOf(m)));
+    saveVerdicts(path.resolve(verdictsFile), store);
+  }
+  // Only what this run may break must be clean: a kept verdict touches nothing.
+  const isKept = (m) => !!store && !!keptVerdict(store, keyOf(m), { keepDays, run: runId });
+  const targets = [...new Set(selected.filter((m) => !isKept(m)).map((m) => m.file))];
+  if (targets.length) await assertClean(targets);
 
   /** Every file we have touched, so a signal can put them all back. */
   const originals = new Map();
@@ -12518,6 +12613,10 @@ if (IS_MAIN) {
 
   const results = [];
 
+  let fresh = 0;
+  let kept = 0;
+  let remaining = 0;
+
   console.log(`\n[mutate-check] ${selected.length} mutation(s)\n`);
 
   for (const m of selected) {
@@ -12529,6 +12628,18 @@ if (IS_MAIN) {
       const verdict = process.env.CI ? "NO-ENV" : "skipped";
       results.push({ ...m, verdict, detail: `${m.needs} is not set` });
       console.log(`  ${verdict === "skipped" ? "skip  " : "NO-ENV"} ${m.id.padEnd(24)} needs ${m.needs}`);
+      continue;
+    }
+    const key = keyOf ? keyOf(m) : null;
+    const reuse = store ? keptVerdict(store, key, { keepDays, run: runId }) : null;
+    if (reuse) {
+      results.push({ ...m, verdict: reuse.verdict, kept: true });
+      kept += 1;
+      if (reuse.verdict !== "red") console.log(`  ${reuse.verdict.padEnd(6)} ${m.id.padEnd(24)} ${m.test} (this run, kept)`);
+      continue;
+    }
+    if (fresh >= limit) {
+      remaining += 1;
       continue;
     }
     const abs = path.join(ROOT, m.file);
@@ -12547,6 +12658,11 @@ if (IS_MAIN) {
       const { code, out } = await runVitest(m.test);
       const verdict = judgeRun(code, out);
       results.push({ ...m, verdict });
+      fresh += 1;
+      if (store) {
+        recordVerdict(store, key, { id: m.id, verdict, run: runId });
+        saveVerdicts(path.resolve(verdictsFile), store);
+      }
       console.log(`  ${verdict.padEnd(6)} ${m.id.padEnd(24)} ${m.test}`);
       if (verdict === "NO-RUN") console.log(`         exit 0 without a vitest summary; output:\n${out.slice(-400)}`);
     } finally {
@@ -12573,6 +12689,9 @@ if (IS_MAIN) {
       exit,
       total: results.length,
       red: results.filter((r) => r.verdict === "red").length,
+      kept,
+      fresh,
+      ...(remaining ? { partial: true, remaining } : {}),
       skipped: skipped.map((r) => r.id),
       survived: survivors.map((r) => ({ id: r.id, verdict: r.verdict, test: r.test, file: r.file, why: r.why })),
     };
@@ -12582,6 +12701,12 @@ if (IS_MAIN) {
   }
 
   console.log("");
+  if (store) console.log(`[mutate-check] ${fresh} checked now, ${kept} kept from earlier (unchanged since)${remaining ? `, ${remaining} left for the next batch` : ""}`);
+  if (remaining) {
+    // Not a verdict on the list yet: the caller runs the next batch.
+    await report(3);
+    process.exit(3);
+  }
   if (survivors.length === 0) {
     await report(0);
     console.log(
