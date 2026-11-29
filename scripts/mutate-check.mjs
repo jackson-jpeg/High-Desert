@@ -8124,8 +8124,8 @@ export const MUTATIONS = [
     id: "status-mutations-broken-run",
     test: "scripts/__tests__/status.test.ts",
     file: "scripts/status.sh",
-    find: `  if [[ -n "$m_err" ]]; then`,
-    replace: `  if false; then`,
+    find: `  elif [[ -n "$m_err" ]]; then`,
+    replace: `  elif false; then`,
     why: "a weekly run that broke before checking read as every mutation red",
   },
   {
@@ -8141,8 +8141,8 @@ export const MUTATIONS = [
     id: "weekly-mutations-own-checkout",
     test: "scripts/__tests__/weekly-mutations.test.ts",
     file: "scripts/weekly-mutations.sh",
-    find: `(cd "$CHECKOUT" && node scripts/mutate-check.mjs`,
-    replace: `(cd "$SRC" && node scripts/mutate-check.mjs`,
+    find: `(cd "$CHECKOUT" && heavy_run "high-desert mutation batch" node scripts/mutate-check.mjs`,
+    replace: `(cd "$SRC" && heavy_run "high-desert mutation batch" node scripts/mutate-check.mjs`,
     why: "the weekly run mutated the production tree instead of its own clone",
   },
   {

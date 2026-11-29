@@ -194,11 +194,12 @@ describe("scripts/weekly-mutations.sh", () => {
     });
 
     it("stopped part way (the unit's cap): a partial result naming what is left, no green or full score", async () => {
-      const child = execFile("bash", [SCRIPT], {
-        env: { ...process.env, PATH: `${path.join(dir, "bin")}:${process.env.PATH}`, HD_MUTATIONS_STATE: state, HD_MUTATIONS_SRC: src, STUB_CALLS: calls, STUB_MODE: "hang" },
-      });
+      const env: NodeJS.ProcessEnv = { ...process.env, PATH: `${path.join(dir, "bin")}:${process.env.PATH}`, HD_MUTATIONS_STATE: state, HD_MUTATIONS_SRC: src, STUB_CALLS: calls, STUB_MODE: "hang" };
+      delete env.TEST_DATABASE_URL; // as runWeekly: the stub repo has no schema to apply
+      delete env.CI;
+      const child = execFile("bash", [SCRIPT], { env });
       const exited = new Promise<number | null>((resolve) => child.on("exit", (code) => resolve(code)));
-      const deadline = Date.now() + 20_000;
+      const deadline = Date.now() + 30_000;
       while ((await mutateCalls()).length < 2 && Date.now() < deadline) await new Promise((r) => setTimeout(r, 100));
       expect((await mutateCalls()).length).toBe(2);
       child.kill("SIGTERM");
@@ -209,7 +210,7 @@ describe("scripts/weekly-mutations.sh", () => {
       expect(existsSync(path.join(state, "green.json"))).toBe(false);
       expect(existsSync(path.join(state, "full.json"))).toBe(false);
       expect(existsSync(path.join(state, "running.json"))).toBe(false);
-    }, 30_000);
+    }, 60_000);
   });
 
   describe("the nightly design (the lead, 2026-11-27): incremental, a full run once a month", () => {

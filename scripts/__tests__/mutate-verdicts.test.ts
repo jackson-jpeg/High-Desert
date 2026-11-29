@@ -4,9 +4,7 @@ import { execFile } from "node:child_process";
 import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-// @ts-expect-error plain ESM script
 import { keyer, closureOf, loadVerdicts, keptVerdict, recordVerdict, pruneVerdicts, saveVerdicts, VERDICTS_VERSION } from "../lib/verdicts.mjs";
-// @ts-expect-error plain ESM script
 import { MUTATIONS, RUN_ALL_WHEN_CHANGED } from "../mutate-check.mjs";
 
 /**
@@ -117,7 +115,7 @@ describe("what is kept", () => {
 describe("mutate-check --verdicts, the real script", () => {
   it("a kept red verdict is reported red without breaking the file or running its test", async () => {
     const repo = path.resolve(__dirname, "../..");
-    const target = MUTATIONS.find((x: { id: string }) => x.id === "mutate-write-keeps-mode");
+    const target = MUTATIONS.find((x: { id: string }) => x.id === "mutate-write-keeps-mode")!;
     const key = keyer(repo, RUN_ALL_WHEN_CHANGED)(target);
     const store = loadVerdicts(path.join(root, "none.json"));
     recordVerdict(store, key, { id: target.id, verdict: "red" });

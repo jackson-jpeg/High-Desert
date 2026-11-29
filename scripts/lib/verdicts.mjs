@@ -113,7 +113,12 @@ export function keptVerdict(store, key, { now = Date.now(), keepDays = 30, run =
   return run !== null && e.run === run ? e : null;
 }
 
-/** Record a fresh verdict under `key` (replacing any older one). */
+/**
+ * Record a fresh verdict under `key` (replacing any older one).
+ * @param {{entries: Record<string, unknown>}} store
+ * @param {string} key
+ * @param {{id: string, verdict: string, at?: string, run?: string | null}} v
+ */
 export function recordVerdict(store, key, { id, verdict, at = new Date().toISOString(), run = null }) {
   store.entries[key] = { id, verdict, at, run };
 }
