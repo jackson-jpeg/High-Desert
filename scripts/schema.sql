@@ -511,6 +511,21 @@ CREATE TABLE IF NOT EXISTS dsp_daily (
   PRIMARY KEY (day, event)
 );
 
+-- Interface counters (2026-11-30, src/lib/usage/ui-events.ts): per UTC day,
+-- which views and controls were used, by device and look. Asked for before
+-- the Library redesign. Counters only: no session, no address, no id.
+CREATE TABLE IF NOT EXISTS ui_daily (
+  day    date   NOT NULL,
+  event  text   NOT NULL CHECK (event IN (
+    'library-list', 'library-dial', 'boot-shown', 'boot-left',
+    'lines-open', 'random-show', 'play-live', 'shows-page'
+  )),
+  device text   NOT NULL CHECK (device IN ('phone', 'desktop')),
+  look   text   NOT NULL CHECK (look IN ('win98', 'night', 'unknown')),
+  n      bigint NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, event, device, look)
+);
+
 -- Two-pass Level (docs/audio-processing/README.md, "Two-pass Level"): one
 -- gain envelope per catalog episode, computed from the whole file by
 -- scripts/level-envelopes.mjs (one ffmpeg ebur128 pass) and served by
