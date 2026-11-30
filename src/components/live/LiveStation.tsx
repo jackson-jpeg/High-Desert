@@ -12,6 +12,7 @@ import { upcoming, knownSlots, type LiveSchedule, type ProgramSlot } from "@/lib
 import { airYear, showHook } from "@/lib/live/hook";
 import { YearDial } from "@/components/radio/YearDial";
 import { wantsPhoneLines } from "@/lib/live/phone-lines";
+import { countUi } from "@/services/stats/ui-client";
 import { useLiveStore } from "@/stores/live-store";
 import { usePlayerStore } from "@/stores/player-store";
 import { leaveStation, tuneIn } from "@/audio/live-controller";
@@ -85,6 +86,21 @@ export function LiveStation() {
     if (isMobile) setLinesOpen(true);
     else document.querySelector<HTMLInputElement>('[data-testid="phone-lines"] input[aria-label="Your call"]')?.focus();
   }, [isMobile]);
+
+  // Counted (src/lib/usage/ui-events.ts): the phone's sheet opened, or a
+  // desktop's call box taken (its lines are always on screen beside the
+  // console, so opening them means putting the cursor in the box).
+  useEffect(() => {
+    if (linesOpen) countUi("lines-open");
+  }, [linesOpen]);
+  useEffect(() => {
+    const onFocus = (e: FocusEvent) => {
+      const t = e.target as Element | null;
+      if (t?.closest?.('[data-testid="phone-lines"]') && t.matches("input, textarea")) countUi("lines-open");
+    };
+    document.addEventListener("focusin", onFocus);
+    return () => document.removeEventListener("focusin", onFocus);
+  }, []);
 
   return (
     <div className="h-full min-h-0 p-2 md:p-3 overflow-auto md:overflow-hidden">

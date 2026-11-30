@@ -28,7 +28,18 @@ vi.mock("@/hooks/useAudioPlayer", () => ({
 }));
 vi.mock("@/hooks/useMediaQuery", () => ({ useIsMobile: () => false, useMediaQuery: () => false }));
 
+const pick = vi.hoisted(() => ({ next: null as unknown, calls: 0 }));
+vi.mock("@/lib/library/random-show", () => ({
+  pickRandomShow: async () => {
+    pick.calls += 1;
+    return pick.next;
+  },
+}));
+const ui = vi.hoisted(() => ({ countUi: vi.fn() }));
+vi.mock("@/services/stats/ui-client", () => ui);
+
 const { PlayerEmptyState } = await import("../PlayerEmptyState");
+const { onHdEvent } = await import("@/lib/events");
 const { AudioPlayer } = await import("../AudioPlayer");
 const { usePlayerStore } = await import("@/stores/player-store");
 const { LookProvider } = await import("@/hooks/useLook");
@@ -63,6 +74,9 @@ beforeEach(() => {
   document.body.appendChild(host);
   root = createRoot(host);
   live.tuneIn.mockClear();
+  ui.countUi.mockClear();
+  pick.next = null;
+  pick.calls = 0;
   nav.pathname = "/library";
   useLiveStore.setState({ schedule: null, clockOffsetMs: 0 });
 });
@@ -96,10 +110,51 @@ describe("the empty player", () => {
     expect(q("player-empty-tune")).not.toBeNull();
   });
 
-  it("with no program yet it says so and offers no tap that could not start", () => {
+  it("with no program yet it says so, and Play Live waits (a tap could not start)", () => {
     render("night");
     expect(q("player-empty-title")?.textContent).toMatch(/^Nothing playing/);
-    expect(q("player-empty-tune")).toBeNull();
+    expect(host.textContent).not.toContain("Pick a show from the Library");
+    expect((q("player-empty-tune") as HTMLButtonElement).disabled).toBe(true);
+    act(() => q("player-empty-tune")!.click());
+    expect(live.tuneIn).not.toHaveBeenCalled();
+  });
+
+  for (const look of ["win98", "night"] as const) {
+    it(`${look}: Random Show starts a show from the library inside the tap, and counts it`, async () => {
+      const ep = { id: 7, fileHash: "archive:coll:b.mp3", title: "Dreamland - Ghosts" };
+      pick.next = ep;
+      render(look);
+      await act(async () => {});
+      expect(q("player-empty-random")?.textContent).toBe("Random Show");
+      expect(q("player-empty-tune")?.textContent).toBe("Play Live");
+      const started: unknown[] = [];
+      const off = onHdEvent("play-episode", (e) => started.push(e));
+      act(() => q("player-empty-random")!.click());
+      off();
+      expect(started).toEqual([ep]);
+      expect(ui.countUi).toHaveBeenCalledWith("random-show");
+      // A fresh pick is made for the next tap.
+      await act(async () => {});
+      expect(pick.calls).toBe(2);
+    });
+  }
+
+  it("Random Show waits while the library has nothing to pick", async () => {
+    render("win98");
+    await act(async () => {});
+    expect((q("player-empty-random") as HTMLButtonElement).disabled).toBe(true);
+    const started: unknown[] = [];
+    const off = onHdEvent("play-episode", (e) => started.push(e));
+    act(() => q("player-empty-random")!.click());
+    off();
+    expect(started).toEqual([]);
+  });
+
+  it("Play Live counts its tap", () => {
+    useLiveStore.getState().setSchedule(schedule([slot()]));
+    render("night");
+    act(() => q("player-empty-tune")!.click());
+    expect(ui.countUi).toHaveBeenCalledWith("play-live");
   });
 
   it("is not drawn on the Live screen", () => {

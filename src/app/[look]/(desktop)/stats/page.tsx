@@ -37,17 +37,33 @@ export default function StatsPage() {
       data-stats-tab={tab}
     >
       <StatsTabs tab={tab} onSelect={setTab} />
-      <div
-        role="tabpanel"
-        id={statsPanelId(tab)}
-        aria-labelledby={statsTabId(tab)}
-        className="flex flex-col gap-4"
-        data-testid={`stats-panel-${tab}`}
-      >
-        {/* Station reads nothing from IndexedDB, so it draws at once; You
-            and Archive share one mount, so switching between them does not
-            read the library again. */}
-        {tab === "station" ? <StationPanel /> : <LibraryPanels tab={tab} />}
+      {/* Supporters is a side card beside the tabs, not in them (2026-11-30,
+          Jackson): it thanks the people who keep the station on, whichever
+          tab is open. A side card rather than its own taskbar window, which
+          would be one more place to find and a fifth button on a phone's
+          taskbar. Beside the panel from lg, sticky; under it on a phone. */}
+      <div className="flex flex-col lg:flex-row lg:items-start gap-4">
+        <div
+          role="tabpanel"
+          id={statsPanelId(tab)}
+          aria-labelledby={statsTabId(tab)}
+          className="flex flex-col gap-4 flex-1 min-w-0"
+          data-testid={`stats-panel-${tab}`}
+        >
+          {/* Station reads nothing from IndexedDB, so it draws at once; You
+              and Archive share one mount, so switching between them does not
+              read the library again. */}
+          {tab === "station" ? <StationPanel /> : <LibraryPanels tab={tab} />}
+        </div>
+        <aside
+          aria-label="Supporters"
+          data-testid="stats-supporters-card"
+          className="lg:w-[300px] lg:flex-shrink-0 lg:sticky lg:top-2"
+        >
+          <WidgetErrorBoundary name="Supporters">
+            <Supporters />
+          </WidgetErrorBoundary>
+        </aside>
       </div>
     </div>
   );
@@ -56,8 +72,8 @@ export default function StatsPage() {
 /**
  * Station: everyone's station, nothing about this browser (UI plan push 6).
  * On Air, Signal Traffic (with When the desert is awake), Listeners (the map,
- * By state and By country, Tuning in from, Records), Supporters, and the
- * station sponsors at the very bottom.
+ * By state and By country, Tuning in from, Records), and the station
+ * sponsors at the very bottom. Supporters is the side card beside every tab.
  */
 function StationPanel() {
   return (
@@ -88,14 +104,8 @@ function StationPanel() {
         <Listeners />
       </WidgetErrorBoundary>
 
-      {/* ── Supporters ── the listeners who chipped in, and how to join them
-          (2026-10-09). Static: src/lib/support/supporters.ts. */}
-      <WidgetErrorBoundary name="Supporters">
-        <Supporters />
-      </WidgetErrorBoundary>
-
       {/* ── Station sponsors ── Jackson's own apps, one per visit, at the very
-          bottom and apart from Supporters (docs/station-breaks.md). */}
+          bottom and apart from Supporters' card (docs/station-breaks.md). */}
       <WidgetErrorBoundary name="Station sponsors">
         <StationSponsors />
       </WidgetErrorBoundary>

@@ -6,7 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 /**
  * The Win98 taskbar on a phone: Radio's old place is the Phone Lines, between
  * Live and Stats, and it goes to /live?lines=1 (src/lib/live/phone-lines.ts).
- * A desktop keeps three task buttons (taskbar.test.tsx).
+ * A desktop has them too since 2026-11-30 (Jackson: on every route).
  */
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -67,10 +67,12 @@ describe("the Win98 taskbar on a phone", () => {
     expect(push).toHaveBeenCalledWith("/live?lines=1");
   });
 
-  it("a desktop keeps its three", () => {
+  it("a desktop has the Phone Lines too, and they open the call box", () => {
     mobile.value = false;
     mount();
-    expect(tasks()).toEqual(["Library", "Live", "Stats"]);
+    expect(tasks()).toEqual(["Library", "Live", "Phone Lines", "Stats"]);
+    act(() => container.querySelector<HTMLButtonElement>('[data-testid="w98-task-phone-lines"]')!.click());
+    expect(push).toHaveBeenCalledWith("/live?lines=1");
   });
 
   it("the Start menu's Phone Lines goes to the same place", () => {

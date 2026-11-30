@@ -35,6 +35,7 @@ describe("boot screen dismissal", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     localStorage.clear();
+    sessionStorage.clear();
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -99,5 +100,58 @@ describe("boot screen dismissal", () => {
     expect(el.style.opacity).toBe("0");
     expect(el.style.pointerEvents).toBe("none");
     expect(el.style.display).not.toBe("none");
+  });
+
+  it("later in the same session: no boot sequence and no splash (2026-11-30)", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(min-width: 768px)" }));
+    try {
+      mountBootScreen();
+      runBootScript();
+      expect(document.getElementById("boot-container")!.style.display).toBe("flex");
+      // The next page load in this tab: hd-booted cleared to prove it is the session that decides.
+      localStorage.clear();
+      mountBootScreen();
+      runBootScript();
+      expect(document.getElementById("boot-container")!.style.display).toBe("none");
+      expect(document.getElementById("quick-splash")!.style.display).toBe("none");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("counts a visitor who leaves while the boot screen is up, once, and not after it is gone", () => {
+    const beacon = vi.fn(() => true);
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(min-width: 768px)" }));
+    Object.defineProperty(navigator, "sendBeacon", { value: beacon, configurable: true });
+    try {
+      mountBootScreen();
+      runBootScript();
+      expect((window as unknown as { __hdBootShown?: boolean }).__hdBootShown).toBe(true);
+      window.dispatchEvent(new Event("pagehide"));
+      expect(beacon).toHaveBeenCalledTimes(1);
+      expect((beacon.mock.calls[0] as unknown[])[0]).toBe("/api/stats/ui");
+
+      // Control: the boot screen was dismissed before the page went.
+      beacon.mockClear();
+      sessionStorage.clear();
+      localStorage.clear();
+      mountBootScreen();
+      runBootScript();
+      window.dispatchEvent(new Event("keydown"));
+      window.dispatchEvent(new Event("pagehide"));
+      expect(beacon).not.toHaveBeenCalled();
+
+      // Kept out: a not-counted browser sends nothing.
+      sessionStorage.clear();
+      localStorage.clear();
+      localStorage.setItem("hd-not-counted", "1");
+      mountBootScreen();
+      runBootScript();
+      window.dispatchEvent(new Event("pagehide"));
+      expect(beacon).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+      Reflect.deleteProperty(navigator, "sendBeacon");
+    }
   });
 });

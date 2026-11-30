@@ -31,9 +31,34 @@ export const BOOT_SCRIPT = `
     var narrow = window.matchMedia
       && !window.matchMedia('(min-width: 768px)').matches;
 
-    var isFirstVisit = !readStore('hd-booted') && !reduceMotion && !narrow;
+    // Once a session has loaded one page, the next ones draw no boot screen
+    // and no splash at all (2026-11-30, Jackson): sessionStorage, so a new
+    // tab or a new day is a new session. The BIOS lines themselves stay a
+    // first-visit-ever thing (hd-booted).
+    function readSession(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+    function writeSession(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+    var laterInSession = !!readSession('hd-booted-session');
+    writeSession('hd-booted-session', '1');
+
+    var isFirstVisit = !readStore('hd-booted') && !reduceMotion && !narrow && !laterInSession;
     var bootContainer = document.getElementById('boot-container');
     var quickSplash = document.getElementById('quick-splash');
+
+    // Counted (src/lib/usage/ui-events.ts): the boot screen shown, and left
+    // while it was still up. React sends boot-shown once it runs; boot-left
+    // can only be sent from here, as the page goes.
+    window.__hdBootShown = !!(isFirstVisit && bootContainer);
+    var counted = !readStore('hd-not-counted');
+    function countBootLeft() {
+      if (!counted || dismissed || !window.__hdBootShown || !navigator.sendBeacon) return;
+      try {
+        var look = document.documentElement.getAttribute('data-look');
+        var body = { event: 'boot-left', device: 'desktop' };
+        if (look === 'win98' || look === 'night') body.look = look;
+        navigator.sendBeacon('/api/stats/ui', new Blob([JSON.stringify(body)], { type: 'application/json' }));
+      } catch (e) {}
+    }
+    window.addEventListener('pagehide', countBootLeft, { once: true });
 
     if (isFirstVisit && bootContainer) {
       bootContainer.style.display = 'flex';
@@ -45,7 +70,7 @@ export const BOOT_SCRIPT = `
         })(lines[i], delay);
         delay += (i === lines.length - 1) ? 400 : 220;
       }
-    } else if (quickSplash) {
+    } else if (quickSplash && !laterInSession) {
       quickSplash.style.display = 'block';
     }
     writeStore('hd-booted', '1');

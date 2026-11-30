@@ -159,14 +159,15 @@ describe("the status bar's greeting", () => {
     expect(pumpkin?.getAttribute("shape-rendering")).toBe("crispEdges");
     expect(pumpkin?.querySelectorAll("rect").length).toBeGreaterThan(20);
   });
-  it("Thanksgiving and winter say hello, with no em dash", () => {
+  it("Thanksgiving and winter draw no greeting badge (2026-11-30, Jackson)", () => {
     mount("thanksgiving");
-    expect(greeting()?.textContent).toBe("🦃 Happy Thanksgiving");
+    expect(greeting()).toBeNull();
+    expect(document.body.textContent).not.toContain("Happy Thanksgiving");
     act(() => root.unmount());
     container.remove();
     mount("winter");
-    expect(greeting()?.textContent).toBe("❄ Happy holidays");
-    expect(greeting()?.textContent).not.toContain("—");
+    expect(greeting()).toBeNull();
+    expect(document.body.textContent).not.toContain("Happy holidays");
   });
   it("control: no season, no greeting", () => {
     mount(null);

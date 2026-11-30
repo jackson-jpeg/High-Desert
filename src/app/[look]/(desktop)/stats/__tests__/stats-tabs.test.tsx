@@ -68,7 +68,9 @@ async function render(url: string) {
   act(() => r.render(<StatsPage />));
 }
 
-const widgets = () => [...host!.querySelectorAll("[data-widget]")].map((e) => e.getAttribute("data-widget"));
+const widgets = () =>
+  [...host!.querySelectorAll('[role="tabpanel"] [data-widget]')].map((e) => e.getAttribute("data-widget"));
+const sideCard = () => host!.querySelector('[data-testid="stats-supporters-card"] [data-widget="Supporters"]');
 const headings = () => [...host!.querySelectorAll("h2")].map((e) => e.textContent?.trim());
 const selected = () => host!.querySelector('[role="tab"][aria-selected="true"]')?.getAttribute("data-tab");
 
@@ -83,11 +85,22 @@ describe("the tab in the URL", () => {
   });
 });
 
+describe("Supporters, the side card (2026-11-30)", () => {
+  for (const url of ["/stats", "/stats?tab=you", "/stats?tab=archive"]) {
+    it(`is beside the panel, outside the tabs, on ${url}`, async () => {
+      await render(url);
+      expect(sideCard()).not.toBeNull();
+      expect(host!.querySelector('[role="tabpanel"] [data-widget="Supporters"]')).toBeNull();
+      expect(host!.querySelectorAll('[data-widget="Supporters"]').length).toBe(1);
+    });
+  }
+});
+
 describe("/stats's tabs", () => {
   it("Station is the default: the station's panels, nothing of yours or the catalog's", async () => {
     await render("/stats");
     expect(selected()).toBe("station");
-    expect(widgets()).toEqual(["On Air", "Signal Traffic", "Listeners", "Supporters", "Station sponsors"]);
+    expect(widgets()).toEqual(["On Air", "Signal Traffic", "Listeners", "Station sponsors"]);
     expect(host!.textContent).not.toContain("Your Listening");
     expect(host!.textContent).not.toContain("The Archive");
     // Nothing waits on IndexedDB here.

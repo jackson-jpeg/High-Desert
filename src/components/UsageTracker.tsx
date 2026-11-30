@@ -4,6 +4,12 @@ import { useEffect, useRef } from "react";
 import { useAppPathname } from "@/hooks/useAppPathname";
 import { reportView, takeArrival, viewPayload } from "@/services/stats/usage-client";
 import { noteVisitor } from "@/services/stats/visitor-client";
+import { countUi } from "@/services/stats/ui-client";
+
+/** /shows and /shows/<year>: counted on their own (route_daily files them under "other"). */
+export function isShowsPage(pathname: string): boolean {
+  return pathname === "/shows" || pathname.startsWith("/shows/");
+}
 
 /**
  * How long a tab must stay entered to count as a view. The welcome page sends
@@ -32,6 +38,7 @@ export function UsageTracker() {
     if (landing.current === null) landing.current = pathname;
     const timer = setTimeout(() => {
       reportView(viewPayload(pathname, takeArrival(landing.current ?? pathname)));
+      if (isShowsPage(pathname)) countUi("shows-page");
     }, VIEW_SETTLE_MS);
     return () => clearTimeout(timer);
   }, [pathname]);

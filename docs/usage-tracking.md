@@ -43,6 +43,30 @@ first party, aggregate only.
   never a 400). The funnel carries it too (`docs/funnel.md`, "By look"),
   which is where returns are compared.
 
+## Interface counters (2026-11-30)
+
+Jackson asked, before the Library redesign, which views people actually use.
+Some answers were not tracked, so `ui_daily` counts them: one row per UTC day
+per event, device (`phone`/`desktop`) and look (`win98`/`night`/`unknown`),
+and nothing else. The words are `UI_EVENTS` (`src/lib/usage/ui-events.ts`),
+held equal to the schema's CHECK by `src/app/api/stats/ui/__tests__/route.test.ts`.
+
+| Event | Sent when | From |
+|---|---|---|
+| `library-list` / `library-dial` | the Library is shown as the list / the dial | the Library page |
+| `boot-shown` | the boot sequence was drawn (desktop, first visit) | `useBootScreenGuard` |
+| `boot-left` | the page went while the boot screen was still up | the boot script, `sendBeacon` on `pagehide` |
+| `lines-open` | the phone's sheet opened, or a desktop's call box took focus | `LiveStation` |
+| `random-show` / `play-live` | the idle player's two buttons | `PlayerEmptyState` |
+| `shows-page` | `/shows` or `/shows/<year>` viewed (route_daily files them under "other") | `UsageTracker` |
+
+Each event is sent at most once per page load (`countUi`,
+`src/services/stats/ui-client.ts`), so a count is "page loads where it
+happened", not clicks. Kept out like everything here: `hd-not-counted` stops
+it in the browser, and the server answers an agent, Jackson's own browser and
+this box with `{ok}` and counts nothing (`isNotAudience`). Read it with
+`GET /api/stats/ui?days=7|30|90` (`{days, events, rows}`).
+
 ## What is never stored or sent
 
 No referrer, host, URL, query string, session id, address or user agent.

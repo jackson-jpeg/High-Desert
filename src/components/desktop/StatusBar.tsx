@@ -23,11 +23,6 @@ import { episodeCountLabel } from "@/lib/library/episode-count";
 /** Halloween's badge pumpkin: the same pixel jack-o'-lantern as Win98's tray. */
 const BADGE_PUMPKIN = trayPumpkinSprite();
 
-/** The status bar's hello outside Halloween (which has its Ghost to Ghost badge). */
-const SEASON_GREETING = {
-  thanksgiving: "🦃 Happy Thanksgiving",
-  winter: "❄ Happy holidays",
-} as const;
 
 export const CALLER_MESSAGES = [
   "East of the Rockies, you’re on the air...",
@@ -139,7 +134,8 @@ export function StatusBar({ episodeCount, presence, countTimedOut = false, onRet
   }, []);
 
   // The holiday season (docs/seasons.md): Halloween keeps its Ghost to Ghost
-  // badge; Thanksgiving and winter say hello. Null through hydration.
+  // badge. Thanksgiving and winter no longer say hello (2026-11-30, Jackson:
+  // the badge read as outdated). Null through hydration.
   const season = useSeason();
 
   // The now-playing text and the Ghost to Ghost badge both ask the library for
@@ -221,13 +217,6 @@ export function StatusBar({ episodeCount, presence, countTimedOut = false, onRet
             </button>
           ),
           width: "110px",
-        }] : season ? [{
-          content: (
-            <span className="text-hd-10 text-desert-amber" data-season-greeting={season}>
-              {SEASON_GREETING[season]}
-            </span>
-          ),
-          width: "150px",
         }] : []),
         ...((streak ?? 0) > 1 ? [{
           content: (

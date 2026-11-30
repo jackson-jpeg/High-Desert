@@ -58,8 +58,9 @@ hydration).
   `docs/UI-PLAN.md`). Nothing is
   drawn when the visitor asks for reduced motion, or while the tab is hidden.
 - **The status bar** (desktop): Halloween keeps its Ghost to Ghost badge,
-  now for the whole season and with the pixel pumpkin; Thanksgiving says "🦃 Happy Thanksgiving", winter
-  "❄ Happy holidays".
+  now for the whole season and with the pixel pumpkin. Thanksgiving and
+  winter used to say hello ("Happy Thanksgiving", "Happy holidays"); the
+  badge was removed on 2026-11-30 (Jackson: it read as outdated).
 - **The station:** a holiday show (`showSeason`: Ghost to Ghost or
   Halloween, Thanksgiving, Christmas, New Year's or the Millennium in the
   title) is a fan favorite only in its own season. It always airs on its own

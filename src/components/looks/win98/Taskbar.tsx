@@ -34,17 +34,18 @@ export const TASKS = [
 ] as const;
 
 /**
- * On a phone, Radio's old place goes to the Phone Lines (docs/live-qa.md):
- * between Live and Stats, opening the Live screen with the lines open. A
- * desktop has the lines beside the console already, so it keeps three.
+ * The Phone Lines, between Live and Stats, opening the Live screen with the
+ * lines open (docs/live-qa.md). A phone since 2026-10-12 (Radio's old place);
+ * a desktop too since 2026-11-30 (Jackson: visible in the taskbar on every
+ * route), where it focuses the call box beside the console.
  */
 export const PHONE_LINES_TASK = { label: "Phone Lines", path: PHONE_LINES_HREF, icon: "phone", testId: "phone-lines" } as const;
 
 type Task = { label: string; path: string; icon: (typeof TASKS)[number]["icon"] | "phone"; testId?: string };
 
-/** The task buttons for this screen: the three places, and on a phone the Phone Lines. */
-export function tasksFor(isMobile: boolean): readonly Task[] {
-  return isMobile ? [TASKS[0], TASKS[1], PHONE_LINES_TASK, TASKS[2]] : TASKS;
+/** The task buttons: the three places and the Phone Lines, on every screen and route. */
+export function tasksFor(): readonly Task[] {
+  return [TASKS[0], TASKS[1], PHONE_LINES_TASK, TASKS[2]];
 }
 
 type Overlay = "run" | "shutdown" | "help" | "mels-hole" | "off" | null;
@@ -211,7 +212,7 @@ export function Taskbar({ isAdmin, presence, onAbout, onShortcuts, onSettings, o
       <span className="hd-w98-taskbar-divider" aria-hidden="true" />
 
       <div className="flex items-center gap-[3px] flex-1 min-w-0" role="group" aria-label="Places">
-        {tasksFor(isMobile).map((t) => {
+        {tasksFor().map((t) => {
           const active = pathname === t.path;
           const lines = t.path === PHONE_LINES_HREF;
           return (

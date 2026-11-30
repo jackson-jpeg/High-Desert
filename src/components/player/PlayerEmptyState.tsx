@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAppPathname } from "@/hooks/useAppPathname";
 import { cn } from "@/lib/utils/cn";
 import { useLook } from "@/hooks/useLook";
@@ -9,6 +9,10 @@ import { useLiveStore } from "@/stores/live-store";
 import { tuneIn } from "@/audio/live-controller";
 import { episodeTitle } from "@/lib/library/display-title";
 import type { ProgramSlot } from "@/lib/live/schedule";
+import { emit } from "@/lib/events";
+import { pickRandomShow } from "@/lib/library/random-show";
+import { countUi } from "@/services/stats/ui-client";
+import type { Episode } from "@/db";
 
 /**
  * The player with nothing loaded (it used to draw nothing at all): what is on
@@ -26,6 +30,12 @@ import type { ProgramSlot } from "@/lib/live/schedule";
  * marquee that carries the whole line when it does not fit (still with
  * reduced motion, paused on hover and focus: src/styles/ticker.css). Win98
  * keeps Winamp's green LCD; Night glows in its amber.
+ *
+ * Two buttons (2026-11-30, Jackson): Play Live (the station, `tuneIn()`
+ * inside the tap) and Random Show (one show from the library, picked before
+ * the tap so it starts inside it: src/lib/library/random-show.ts). They
+ * replaced "Pick a show from the Library", which asked the listener to go and
+ * do the work.
  */
 export function PlayerEmptyState() {
   const pathname = useAppPathname();
@@ -40,7 +50,27 @@ export function PlayerEmptyState() {
 export function onAirLine(slot: ProgramSlot | null, haveProgram: boolean): { title: string; guest: string | null } {
   if (slot) return { title: episodeTitle({ title: slot.title, fileName: "" }), guest: slot.guestName };
   if (haveProgram) return { title: "Between shows. The next one starts in a moment.", guest: null };
-  return { title: "Nothing playing. Pick a show from the Library.", guest: null };
+  return { title: "Nothing playing yet.", guest: null };
+}
+
+/**
+ * A random show held ready for the tap: picked on mount and again after each
+ * start. `play()` returns false while nothing is ready (an empty library).
+ */
+export function useRandomShow(): { ready: boolean; play: () => boolean } {
+  const [next, setNext] = useState<Episode | null>(null);
+  const refill = useCallback(() => {
+    void pickRandomShow().then(setNext, () => setNext(null));
+  }, []);
+  useEffect(refill, [refill]);
+  const play = useCallback(() => {
+    if (!next) return false;
+    emit("play-episode", next);
+    setNext(null);
+    refill();
+    return true;
+  }, [next, refill]);
+  return { ready: next !== null, play };
 }
 
 /** The year the show on the air first aired ("1996"), or null. */
@@ -85,6 +115,7 @@ function OnAirStrip({ look, slot, canTune }: { look: "win98" | "night"; slot: Pr
   const year = airYear(slot);
   const { windowRef, lineRef, overflows } = useOverflows(`${line.title}|${line.guest}|${year}`);
   const win98 = look === "win98";
+  const random = useRandomShow();
   // Big phosphor type on a phone, where most plays start (push 1b, Jackson's
   // review at 390); the desktop strip keeps its caption size.
   const size = "hd-ticker-big text-hd-title md:text-hd-caption";
@@ -125,21 +156,41 @@ function OnAirStrip({ look, slot, canTune }: { look: "win98" | "night"; slot: Pr
           </span>
         </div>
       </div>
-      {canTune && (
+      <div className="flex-shrink-0 flex items-center gap-2" data-testid="player-empty-actions">
         <button
           type="button"
-          onClick={() => tuneIn()}
+          onClick={() => {
+            countUi("play-live");
+            tuneIn();
+          }}
+          disabled={!canTune}
           data-testid="player-empty-tune"
           className={cn(
-            "flex-shrink-0 cursor-pointer font-bold",
+            "cursor-pointer font-bold disabled:cursor-default",
             win98
               ? "hd-w98-idle-tune w98-raised-dark bg-raised-surface text-hd-12 px-3 min-h-touch md:min-h-[26px]"
               : "hd-night-ticker-tune min-h-touch md:min-h-[30px] px-4 rounded-full bg-desert-amber text-midnight text-hd-body md:text-hd-caption",
           )}
         >
-          Tune in
+          Play Live
         </button>
-      )}
+        <button
+          type="button"
+          onClick={() => {
+            if (random.play()) countUi("random-show");
+          }}
+          disabled={!random.ready}
+          data-testid="player-empty-random"
+          className={cn(
+            "cursor-pointer font-bold disabled:cursor-default",
+            win98
+              ? "hd-w98-idle-tune w98-raised-dark bg-raised-surface text-hd-12 px-3 min-h-touch md:min-h-[26px]"
+              : "min-h-touch md:min-h-[30px] px-4 rounded-full border border-desert-amber text-desert-amber text-hd-body md:text-hd-caption",
+          )}
+        >
+          Random Show
+        </button>
+      </div>
     </div>
   );
 }

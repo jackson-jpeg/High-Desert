@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import { countUi } from "@/services/stats/ui-client";
 
 declare global {
   interface Window {
     /** Set by the boot script (src/app/boot-script.ts) the moment it dismisses #app-loading. */
     __hdBootDismissed?: boolean;
+    /** Set by the boot script when it drew the boot sequence on this page load. */
+    __hdBootShown?: boolean;
   }
 }
 
@@ -25,6 +28,10 @@ declare global {
  * `data-hydrated`: the app layout and the welcome page.
  */
 export function useBootScreenGuard(): void {
+  // Counted (src/lib/usage/ui-events.ts): the boot sequence was drawn.
+  useEffect(() => {
+    if (window.__hdBootShown) countUi("boot-shown");
+  }, []);
   useEffect(() => {
     if (!window.__hdBootDismissed) return;
     const el = document.getElementById("app-loading");
