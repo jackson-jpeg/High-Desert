@@ -3,7 +3,6 @@ import { db, deletePreference } from "@/db";
 import { LAST_EPISODE_PREF } from "@/db/merge";
 import { stopPlayerForLive } from "@/audio/live-session";
 import { emit, onHdEvent } from "@/lib/events";
-import { usePlayerStore } from "@/stores/player-store";
 import { installLiveStation, skipStationBreak } from "@/audio/live-controller";
 import { endBridge, playBridge, stopBridge } from "@/audio/engine";
 import { breaksMuted, onBreaksMutedChange } from "@/lib/live/breaks-pref";
@@ -14,6 +13,7 @@ import { knownSlots, type LiveSchedule, type ProgramSlot } from "@/lib/live/sche
 import { useLiveStore } from "@/stores/live-store";
 import { withPlaySurface } from "@/audio/play-surface";
 import { requestStartAt } from "@/audio/requested-start";
+import { adoptRow } from "@/services/episodes/adopt-row";
 
 /**
  * The live station's real wiring, for the desktop layout: the schedule and
@@ -56,23 +56,6 @@ export async function readAheadRows(slots: readonly Pick<ProgramSlot, "fileHash"
     }
   } catch {
     /* no IndexedDB: slots stand in for rows */
-  }
-}
-
-/**
- * The player is on a slot-made stand-in for `row`'s show: hand it the real row.
- *
- * A first-time listener tunes in before the library has finished seeding, so
- * the show on the air has no row yet and plays from its slot. That episode has
- * no id, and an episode without one is never saved as `last-episode-id` nor
- * written to history — a reload came back to an empty player, with nothing
- * for ▶ to resume. Same show, same file: only the object changes, so nothing
- * restarts and the station does not read it as the listener picking a show.
- */
-function adoptRow(row: Episode): void {
-  const cur = usePlayerStore.getState().currentEpisode;
-  if (cur && cur.id == null && cur.fileHash === row.fileHash && row.id != null) {
-    usePlayerStore.setState({ currentEpisode: row });
   }
 }
 

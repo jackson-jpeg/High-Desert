@@ -204,3 +204,37 @@ describe("useLibraryView: List or Dial", () => {
     expect(view.view).toBe("dial");
   });
 });
+
+describe("the dial's year in the address bar (?year=)", () => {
+  const selectedYear = () =>
+    container.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.textContent?.match(/(?:19|20)\d\d$/)?.[0];
+
+  it("tunes to a year asked for from outside, over its own start", () => {
+    mount({ year: 1998 });
+    expect(selectedYear()).toBe("1998");
+    // Control: the same dial with no year starts in the middle, in 1997.
+    act(() => root.unmount());
+    root = createRoot(container);
+    useRadioDialStore.setState({ position: 50 });
+    mount();
+    expect(selectedYear()).toBe("1997");
+  });
+
+  it("reports its own year: a drag as a drag, a year tab as a tab", () => {
+    const onYearChange = vi.fn();
+    mount({ onYearChange });
+    expect(onYearChange).toHaveBeenLastCalledWith(1997, "drag");
+    const tab = Array.from(container.querySelectorAll<HTMLElement>('[role="tab"]')).find((t) => t.textContent?.includes("1998"))!;
+    act(() => { tab.click(); });
+    expect(onYearChange).toHaveBeenLastCalledWith(1998, "tab");
+  });
+
+  it("does not jump when its own reported year comes back as `year`", () => {
+    const onYearChange = vi.fn();
+    mount({ onYearChange });
+    const pos = useRadioDialStore.getState().position;
+    // The page puts the reported year in the address and hands it back.
+    mount({ onYearChange, year: 1997 });
+    expect(useRadioDialStore.getState().position).toBe(pos);
+  });
+});

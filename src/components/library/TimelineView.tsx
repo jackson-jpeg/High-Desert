@@ -59,7 +59,8 @@ interface TimelineViewProps {
 
 /** The DOM id of an episode's row, for `aria-activedescendant`. */
 export function optionIdFor(ep: Episode): string {
-  return `episode-option-${ep.id}`;
+  // A first-screen row (src/lib/library/first-screen.ts) has no id yet.
+  return ep.id != null ? `episode-option-${ep.id}` : `episode-option-h-${ep.fileHash.replace(/[^A-Za-z0-9_-]/g, "_")}`;
 }
 
 /** How long the mobile scrubber stays up after the list stops moving. */
@@ -354,14 +355,14 @@ export function TimelineView({
             ))}
             {virtualItems.map(({ item: ep, offsetTop, index }) => (
               <div
-                key={ep.id}
+                key={ep.id ?? ep.fileHash}
                 className="absolute left-2 right-2"
                 style={{ top: offsetTop, height: ITEM_HEIGHT }}
               >
                 <EpisodeCard
                   episode={ep}
-                  isPlaying={ep.id === currentEpisodeId}
-                  isSelected={ep.id === selectedEpisodeId}
+                  isPlaying={ep.id != null && ep.id === currentEpisodeId}
+                  isSelected={ep.id != null && ep.id === selectedEpisodeId}
                   isMultiSelected={selectedIds ? selectedIds.has(ep.id!) : false}
                   onClick={onEpisodeClick}
                   onDoubleClick={onEpisodeDoubleClick}

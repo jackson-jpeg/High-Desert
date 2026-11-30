@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { RouteHeading } from "@/components/desktop/RouteHeading";
+import { FirstScreenProvider } from "@/components/library/FirstScreenContext";
+import { readFirstScreen } from "@/lib/library/first-screen-server";
 
 /*
  * Title is the bare page name: the root layout applies the template
@@ -17,11 +19,16 @@ export const metadata: Metadata = {
   alternates: { canonical: "/library" },
 };
 
+/*
+ * The first screen of the catalog rides with the page, so the list draws at
+ * once instead of "Tuning in to the archive…" while IndexedDB answers and, on
+ * a first visit, while the seed imports (src/lib/library/first-screen.ts).
+ */
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <RouteHeading>Library</RouteHeading>
-      {children}
+      <FirstScreenProvider rows={readFirstScreen()}>{children}</FirstScreenProvider>
     </>
   );
 }

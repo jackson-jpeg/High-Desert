@@ -39,13 +39,32 @@ export function useLibraryFilters() {
   // must not overwrite it — a `?sort=` intent, a menu pick in the first few
   // milliseconds — so an explicit choice always wins over the remembered one.
   const sortChosen = useRef(false);
+  // The same, as state: whether the address bar names the sort
+  // (src/lib/library/intents.ts). A remembered or first sort is not put there.
+  const [sortExplicit, setSortExplicit] = useState(false);
+  // The sort the Library opened on (the remembered or first one): what Back
+  // returns to when it reaches an address that names no sort.
+  const baseSort = useRef<SortMode>("date");
 
   const setSortMode = useCallback((mode: SortMode) => {
     sortChosen.current = true;
+    setSortExplicit(true);
     setSortModeState(mode);
     // Remembered per visitor, in IndexedDB beside the rest of their library.
     // Best effort: a blocked or failing IndexedDB costs the memory, not the sort.
     setPreference(SORT_PREF_KEY, mode).catch(() => {});
+  }, []);
+
+  /** Back/forward: the address's sort, or none (the one the Library opened on). Not remembered. */
+  const setSortFromUrl = useCallback((mode: SortMode | null) => {
+    if (mode) {
+      sortChosen.current = true;
+      setSortExplicit(true);
+      setSortModeState(mode);
+    } else {
+      setSortExplicit(false);
+      setSortModeState(baseSort.current);
+    }
   }, []);
 
   useEffect(() => {
@@ -57,7 +76,10 @@ export function useLibraryFilters() {
         if (!live || sortChosen.current) return;
         const isDesktop = typeof window.matchMedia === "function" && window.matchMedia(DESKTOP_QUERY).matches;
         const first = firstSort({ stored: isSortMode(stored) ? stored : null, hasHistory, isDesktop });
-        if (first) setSortModeState(first);
+        if (first) {
+          baseSort.current = first;
+          setSortModeState(first);
+        }
       })
       .catch(() => {});
     return () => {
@@ -96,7 +118,7 @@ export function useLibraryFilters() {
 
   return {
     search, setSearch, deferredSearch,
-    sortMode, setSortMode,
+    sortMode, setSortMode, sortExplicit, setSortFromUrl,
     showFilter, setShowFilter,
     guestFilter, setGuestFilter,
     favoritesOnly, setFavoritesOnly,

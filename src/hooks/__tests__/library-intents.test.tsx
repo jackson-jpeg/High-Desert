@@ -53,13 +53,40 @@ const ep = (id: number, showType: Episode["showType"] = "coast") =>
   ({ id, title: `Show ${id}`, fileName: `${id}.mp3`, fileHash: `archive:x:${id}.mp3`, showType } as Episode);
 
 describe("LibraryIntentReader", () => {
-  it("hands over the intent and clears it from the URL, without a history entry", () => {
+  it("hands over the intent and clears the one-shot from the URL, without a history entry; the state stays", () => {
     const onIntent = vi.fn();
     search = "shuffle=coast&sort=played";
     render(createElement(LibraryIntentReader, { onIntent }));
     expect(onIntent).toHaveBeenCalledTimes(1);
     expect(onIntent).toHaveBeenCalledWith({ shuffle: "coast", sort: "played" } satisfies LibraryIntent);
-    expect(replaceState).toHaveBeenCalledWith(null, "", "/library");
+    // The sort is state (shareable, src/lib/library/intents.ts); the shuffle is not.
+    expect(replaceState).toHaveBeenCalledWith(null, "", "/library?sort=played");
+  });
+
+  it("leaves a state-only address in place and hands its state over", () => {
+    const onIntent = vi.fn();
+    search = "view=dial&year=1997&q=mel";
+    render(createElement(LibraryIntentReader, { onIntent }));
+    expect(onIntent).toHaveBeenCalledWith({ view: "dial", year: 1997, q: "mel" } satisfies LibraryIntent);
+    expect(replaceState).not.toHaveBeenCalled();
+  });
+
+  it("does not hand back the Library's own write, and says once that it has read the address", () => {
+    const onIntent = vi.fn();
+    const onRead = vi.fn();
+    const own = new Set(["tab=coast"]);
+    const isOwnSearch = (s: string) => own.has(s);
+    search = "";
+    render(createElement(LibraryIntentReader, { onIntent, onRead, isOwnSearch }));
+    expect(onRead).toHaveBeenCalledTimes(1);
+    search = "tab=coast";
+    render(createElement(LibraryIntentReader, { onIntent, onRead, isOwnSearch }));
+    expect(onIntent).not.toHaveBeenCalled();
+    // Control: an address the Library did not write is handed over.
+    search = "tab=dreamland";
+    render(createElement(LibraryIntentReader, { onIntent, onRead, isOwnSearch }));
+    expect(onIntent).toHaveBeenCalledWith({ tab: "dreamland" } satisfies LibraryIntent);
+    expect(onRead).toHaveBeenCalledTimes(1);
   });
 
   it("clears an invalid intent without acting on it", () => {
