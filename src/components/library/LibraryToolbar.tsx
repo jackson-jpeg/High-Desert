@@ -85,20 +85,25 @@ export function LibraryToolbar({
         )}
         {/* Browse-by-facet toggle. The sidebar itself already existed but was
             unreachable: showFacets was initialised false and all three
-            setShowFacets calls passed false, so there was no way to open it. */}
+            setShowFacets calls passed false, so there was no way to open it.
+            It says "Filters" (2026-11-30, Jackson): a bare ☰ read as a menu.
+            Its name is its visible word, so a voice command that says what
+            it sees ("click Filters") finds it; aria-pressed says open or not.
+            The 44 px floor is the phone's, should a look ever show it there. */}
         <button
+          type="button"
+          data-testid="library-filters-toggle"
           onClick={toggleFacets}
           className={cn(
-            "hidden md:flex items-center justify-center w-[28px] h-[28px] text-hd-11 cursor-pointer transition-colors-fast flex-shrink-0",
+            "hidden md:flex items-center justify-center min-h-touch md:min-h-0 md:h-[28px] px-2 text-hd-11 cursor-pointer transition-colors-fast flex-shrink-0 whitespace-nowrap",
             showFacets
               ? "text-desert-amber bg-desert-amber/15 w98-inset-dark"
-              : "text-bevel-dark/85 hover:text-desert-amber",
+              : "text-bevel-dark hover:text-desert-amber",
           )}
-          title={showFacets ? "Hide browse panel" : "Browse by guest, category or series"}
-          aria-label="Toggle browse panel"
+          title={showFacets ? "Hide filters" : "Filter by guest, category or series"}
           aria-pressed={showFacets}
         >
-          ☰
+          Filters
         </button>
       </div>
       {((allEpisodes && allEpisodes.length > 0) || trailing) && (
