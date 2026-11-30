@@ -87,7 +87,7 @@ import { knownSlots, locate, type LiveSchedule, type ProgramSlot } from "@/lib/l
 import { reportPlaybackFailure } from "@/services/stats/client";
 import { uaClass } from "@/lib/utils/platform";
 import { isNotAllowed } from "@/audio/play-session";
-import { syncClock } from "@/lib/live/time-sync";
+import { adoptClock, syncClock } from "@/lib/live/time-sync";
 import { safeGetItem, safeRemoveItem, safeSetItem } from "@/lib/utils/safe-storage";
 import { noteFunnelStep } from "@/services/stats/funnel-client";
 import { announceTuneIn } from "@/services/live/client";
@@ -359,6 +359,8 @@ export function createLiveStation(deps: LiveDeps): LiveStation {
   async function refreshClock(): Promise<void> {
     const est = await syncClock(deps.fetchServerNow, { now });
     if (!est) return;
+    // A slow sync (the server overloaded) keeps the clock already held.
+    if (!adoptClock(live().clockOffsetMs === null ? null : live().clockRttMs, est)) return;
     live().setClock(est.offsetMs, est.rttMs);
     lastClockSync = now();
   }

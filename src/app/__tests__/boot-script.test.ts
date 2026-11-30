@@ -120,6 +120,10 @@ describe("boot screen dismissal", () => {
   });
 
   it("counts a visitor who leaves while the boot screen is up, once, and not after it is gone", () => {
+    // Earlier cases ran the script too, each leaving a once-only pagehide
+    // listener: fire them now, with no sendBeacon, so only this case's counts.
+    Object.defineProperty(navigator, "sendBeacon", { value: undefined, configurable: true });
+    window.dispatchEvent(new Event("pagehide"));
     const beacon = vi.fn(() => true);
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(min-width: 768px)" }));
     Object.defineProperty(navigator, "sendBeacon", { value: beacon, configurable: true });

@@ -6672,6 +6672,22 @@ export const MUTATIONS = [
     why: "a late joiner lands mid-show, where everyone else is",
   },
   {
+    id: "live-clock-slow-kept",
+    test: "src/audio/__tests__/live-clock-slow.test.ts",
+    file: "src/audio/live-controller.ts",
+    find: "    if (!adoptClock(live().clockOffsetMs === null ? null : live().clockRttMs, est)) return;",
+    replace: "",
+    why: "a slow time API (every sample slow) does not replace a good clock",
+  },
+  {
+    id: "live-clock-slow-limit",
+    test: "src/audio/__tests__/live-clock-slow.test.ts",
+    file: "src/lib/live/time-sync.ts",
+    find: "  return next.rttMs <= MAX_RESYNC_RTT_MS || next.rttMs <= heldRttMs;",
+    replace: "  return true;",
+    why: "adoptClock refuses a slow re-sync",
+  },
+  {
     id: "live-drift-limit",
     test: "src/audio/__tests__/live-station.test.ts",
     file: "src/audio/live-controller.ts",

@@ -51,6 +51,21 @@ export function bestEstimate(samples: readonly ClockSample[]): ClockEstimate | n
 export const SYNC_SAMPLES = 5;
 
 /**
+ * A sync whose best sample took longer than this is not trusted to replace a
+ * clock already known. The offset is only good to half the round trip: a
+ * server answering in 5 s (overloaded, 2026-11-30) gives a clock that can be
+ * 2.5 s out, past DRIFT_LIMIT_SEC, and the drift check then seeks a listener
+ * who was in sync. The first sync is always taken: some clock beats none.
+ */
+export const MAX_RESYNC_RTT_MS = 1000;
+
+/** Pure: should `next` replace the clock now held (`heldRttMs`, null if none)? */
+export function adoptClock(heldRttMs: number | null, next: ClockEstimate): boolean {
+  if (heldRttMs === null) return true;
+  return next.rttMs <= MAX_RESYNC_RTT_MS || next.rttMs <= heldRttMs;
+}
+
+/**
  * Take `n` samples in sequence (never in parallel — concurrent requests queue
  * behind each other and every RTT is inflated) and return the best estimate.
  * Failed samples are skipped; null if none succeeded.
