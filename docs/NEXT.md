@@ -7,7 +7,7 @@ item deploys as soon as its checks pass.**
 
 ## Queue
 
-- [ ] **Next (2026-11-30):** the approved views plan in batches (`docs/sessions/plan-2026-11-30-views.md`); part B is live as `5aa127d`. Close problem c8fce546 when status `mutations` reads OK (run resumes 08:05 UTC). Skipping report: `docs/sessions/2026-11-30-skipping.md` (test Level on a low-end Android).
+- [ ] **Next (2026-11-30):** the approved views plan in batches from Thursday 2026-12-03 (the lead: the weekly Claude limit is tight; `docs/sessions/plan-2026-11-30-views.md`, worktree `/root/hd-views`); part B is live as `5aa127d`. Close problem c8fce546 when status `mutations` reads OK (run resumes 08:05 UTC). Skipping report: `docs/sessions/2026-11-30-skipping.md` (test Level on a low-end Android).
 - [ ] **Next (2026-11-29):** read the first full run with kept verdicts (started by hand on main, the lead's 16:45 mandate): `jq '{total,red,kept,fresh,error}' /var/lib/highdesert-mutations/result.json`, then status `mutations` should read OK. Handoff `docs/handoff-2026-11-29-mutations.md`
 - [x] **Win98 call box under the player on phones, fixed live 2026-11-29 as `1344382`** (the lead for Jackson): the Phone Lines sheet is portalled to the body; `e2e/phone-lines-reach.spec.ts` (375x812, 390x844, both looks, Chromium and WebKit) 8/8 on production. Caused by UI push 1b (`4bc82eb`, 11-27). Handoff `docs/handoff-2026-11-29-phone-lines.md`
 - [x] **Last night, live 2026-11-29 as `427ae46`** (the lead's 05:12 mandate): a fold under Tonight's log with the station day before, every show playing from the start, both looks, 390 and 1280; `GET /api/live/day`, read-only. 8 `last-night-*` mutations red, suite 3,628 passed, read back on production. Stats report checked: `finished` populated
