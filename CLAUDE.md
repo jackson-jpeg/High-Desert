@@ -417,12 +417,27 @@ heard. Keys that merely announce something (`HD_NOTIFICATIONS`: `seed-settled`,
 | `text-scale` | `applyTextScale` | `useTextScale` (notification) |
 | `status-message` | `toast-store` | `StatusBar` (notification) |
 
-**Library intents are URLs, not events** (`src/lib/library/intents.ts`):
-`/library?shuffle=all|coast|dreamland|special`, `?sort=<SortMode>`, `?q=<search>`,
-`?scroll=current`, `?show=<communityKey>` (select that show; a show page's "Open in High Desert"), with `&t=<seconds>` (a shared moment: play it from there), `?resume=<communityKey>` (start that show at its saved second through the library's play; the welcome page's Continue listening, which sits at the top of the Library too: `src/lib/library/continue-listening.ts`). Callers use `useOpenLibraryIntent()` — push from another route,
-replace on /library — never an event and never `setTimeout` waiting for the page to mount.
-`LibraryIntentReader` parses (invalid values ignored), clears the parameters with a
-replace, and `useLibraryIntents` applies them once the data they need exists.
+**Library intents are URLs, not events, and the Library's state lives in the URL**
+(`src/lib/library/intents.ts`, 2026-11-30). Two kinds of parameter:
+- **State** stays in the address bar so a view can be shared and Back undoes a change:
+  `view=list|dial`, `q=<search>`, `sort=<SortMode>` (only once the listener picks one),
+  `tab=coast|dreamland|special|unknown` (the show tab; `show` is a show key), `year=<yyyy>`
+  (the dial's year, written in Dial only), `category=`, `guest=`, `series=`, `fav=1`.
+  e.g. `/library?view=dial&year=1997&q=mel`. `useLibraryUrlState` writes it: a push for a
+  discrete change, one debounced replace while typing, a replace for a dial drag or for
+  anything that came from the URL; defaults are never written, so a plain visit stays
+  `/library`. Back/forward (popstate) applies the whole state of the entry (absent = default).
+  A state parameter arriving with the page or an intent is merged in.
+- **One-shot actions** are read once and cleared with a replace: `shuffle=all|coast|dreamland|special`,
+  `scroll=current`, `show=<communityKey>` (select that show; a show page's "Open in High Desert"),
+  with `&t=<seconds>` (a shared moment: play it from there), `resume=<communityKey>` (start that
+  show at its saved second through the library's play; the welcome page's Continue listening,
+  which sits at the top of the Library too: `src/lib/library/continue-listening.ts`).
+
+Callers use `useOpenLibraryIntent()` — push from another route, replace on /library — never an
+event and never `setTimeout` waiting for the page to mount. `LibraryIntentReader` parses (invalid
+values ignored, strict and silent), clears the one-shots, skips the Library's own writes
+(`isOwnSearch`), and `useLibraryIntents` applies what it hands over once the data it needs exists.
 `/`, Ctrl/Cmd+F and Q are registered by the library itself
 (`useLibrarySearchShortcuts`), so the browser's find works on every other route.
 

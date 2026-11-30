@@ -37,7 +37,7 @@ function dateToDayIndex(date: Date, earliest: Date): number {
   return Math.round((date.getTime() - earliest.getTime()) / MS_PER_DAY);
 }
 
-function dayIndexToDate(dayIndex: number, earliest: Date): Date {
+export function dayIndexToDate(dayIndex: number, earliest: Date): Date {
   return new Date(earliest.getTime() + dayIndex * MS_PER_DAY);
 }
 

@@ -173,7 +173,7 @@ describe("library keyboard — keys a focused control owns", () => {
   it("Enter on a focused toolbar button is the button's, not play", async () => {
     await seed();
     await mountAndSelect("Whitley Strieber");
-    const btn = container.querySelector<HTMLButtonElement>('button[aria-label="Toggle browse panel"]')!;
+    const btn = container.querySelector<HTMLButtonElement>('[data-testid="library-filters-toggle"]')!;
     btn.focus();
     expect(document.activeElement).toBe(btn);
     expect(press(btn, "Enter")).toBe(false);
@@ -227,7 +227,7 @@ describe("library keyboard — keys a focused control owns", () => {
     // Shift+Arrow must still reach the list.
     await seed();
     await mountAndSelect("Whitley Strieber");
-    const btn = container.querySelector<HTMLButtonElement>('button[aria-label="Toggle browse panel"]')!;
+    const btn = container.querySelector<HTMLButtonElement>('[data-testid="library-filters-toggle"]')!;
     btn.focus();
     expect(document.activeElement).toBe(btn);
     const ev = new KeyboardEvent("keydown", { key: "ArrowDown", code: "ArrowDown", shiftKey: true, bubbles: true, cancelable: true });

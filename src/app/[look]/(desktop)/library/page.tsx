@@ -1,9 +1,10 @@
 "use client";
 
-import { Suspense, useState, useMemo, useCallback, useRef } from "react";
+import { Suspense, useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useRouter } from "next/navigation";
 import { db } from "@/db";
+import type { Episode } from "@/db/schema";
 import { useLibraryEpisodes } from "@/hooks/library/useLibraryEpisodes";
 import { LoadTimeout } from "@/components/LoadTimeout";
 import { usePlayerStore } from "@/stores/player-store";
@@ -43,6 +44,11 @@ import { LibraryIntentReader } from "@/components/library/LibraryIntentReader";
 import { LibraryDial } from "@/components/library/LibraryDial";
 import { LibraryViewSwitch } from "@/components/library/LibraryViewSwitch";
 import { useLibraryView } from "@/hooks/library/useLibraryView";
+import { useLibraryUrlState } from "@/hooks/library/useLibraryUrlState";
+import type { LibraryIntent, LibraryUrlState } from "@/lib/library/intents";
+import { countUi } from "@/services/stats/ui-client";
+import { useFirstScreen } from "@/components/library/FirstScreenContext";
+import { adoptPlayingRow } from "@/services/episodes/adopt-row";
 
 /**
  * The library. A composition: the list pipeline is `selectLibraryView`
@@ -65,8 +71,22 @@ export default function LibraryPage() {
   // List or Dial: the radio dial is a Library mode (src/lib/look/nav.ts).
   const libraryView = useLibraryView();
   const dialMode = libraryView.view === "dial";
+  // Which view people use (src/lib/usage/ui-events.ts): once per page load each.
+  useEffect(() => {
+    countUi(dialMode ? "library-dial" : "library-list");
+  }, [dialMode]);
+  // The dial's year, as the address bar has it (`?year=`, intents.ts).
+  const [dialYear, setDialYear] = useState<number | null>(null);
 
   const { value: allEpisodes, timedOut: episodesTimedOut, retry: retryEpisodes } = useLibraryEpisodes();
+  // The catalog's first screen from the server, drawn until the library's own
+  // rows arrive (src/lib/library/first-screen.ts).
+  const firstScreen = useFirstScreen();
+  // A first-screen show started before the rows came: the player takes the
+  // real row now (player store only, never IndexedDB).
+  useEffect(() => {
+    if (allEpisodes && allEpisodes.length > 0) adoptPlayingRow(allEpisodes);
+  }, [allEpisodes]);
 
   // From the `progress` table (HD-016): position saves wake this small query,
   // never the full-table one above.
@@ -161,7 +181,52 @@ export default function LibraryPage() {
     onShuffle: actions.handleShuffle,
     setView: libraryView.setView,
     onPlay: handlePlay,
+    setShowFilter: filters.setShowFilter,
+    setDialYear,
+    setCategoryFilter: filters.setCategoryFilter,
+    setGuestFilter: filters.setGuestFilter,
+    setSeriesFilter: filters.setSeriesFilter,
+    setFavoritesOnly: filters.setFavoritesOnly,
   });
+
+  // The state in the address bar, so a view can be shared and Back undoes a
+  // change (src/lib/library/intents.ts, "State").
+  const urlStateValue = useMemo<LibraryUrlState>(() => ({
+    view: libraryView.view,
+    q: search,
+    sort: filters.sortExplicit ? sortMode : null,
+    tab: showFilter,
+    year: dialYear,
+    category: categoryFilter,
+    guest: guestFilter,
+    series: seriesFilter,
+    fav: favoritesOnly,
+  }), [libraryView.view, search, filters.sortExplicit, sortMode, showFilter, dialYear, categoryFilter, guestFilter, seriesFilter, favoritesOnly]);
+  const { setView } = libraryView;
+  const { setShowFilter: applyTab, setGuestFilter: applyGuest, setCategoryFilter: applyCategory, setSeriesFilter: applySeries, setFavoritesOnly: applyFav, setSortFromUrl } = filters;
+  // Back/forward: the whole state the address describes.
+  const applyFullState = useCallback((s: LibraryUrlState) => {
+    setView(s.view);
+    setSearch(s.q);
+    setSortFromUrl(s.sort);
+    applyTab(s.tab);
+    setDialYear(s.year);
+    applyCategory(s.category);
+    applyGuest(s.guest);
+    applySeries(s.series);
+    applyFav(s.fav);
+  }, [setView, setSearch, setSortFromUrl, applyTab, applyCategory, applyGuest, applySeries, applyFav]);
+  const urlState = useLibraryUrlState({ state: urlStateValue, applyFull: applyFullState });
+  const { noteExternal, replaceNextWrite } = urlState;
+  const onIntent = useCallback((intent: LibraryIntent) => {
+    // Whatever the address brought is not a change to push.
+    noteExternal();
+    applyIntent(intent);
+  }, [noteExternal, applyIntent]);
+  const onDialYear = useCallback((year: number, how: "tab" | "drag") => {
+    if (how === "drag") replaceNextWrite(["year"]);
+    setDialYear(year);
+  }, [replaceNextWrite]);
 
   useLibrarySearchShortcuts({
     focusSearch: () => searchBarRef.current?.focus(),
@@ -192,6 +257,13 @@ export default function LibraryPage() {
     seriesFilter,
   });
 
+  const showFirstScreen = firstScreen.length > 0 && !dialMode && !search.trim() && !hasActiveFilters;
+  // One start per show: a double click on a first-screen row is two clicks.
+  const playFirstScreen = useCallback((ep: Episode) => {
+    if (usePlayerStore.getState().currentEpisode?.fileHash === ep.fileHash) return;
+    handlePlay(ep);
+  }, [handlePlay]);
+
   const { setShowFilter, setGuestFilter, setSeriesFilter } = filters;
   const onShowTab = useCallback((key: ShowFilter) => {
     setShowFilter(key);
@@ -202,7 +274,7 @@ export default function LibraryPage() {
   return (
     <div className="flex flex-col h-full overflow-y-auto overflow-x-hidden overscroll-contain">
       <Suspense fallback={null}>
-        <LibraryIntentReader onIntent={applyIntent} />
+        <LibraryIntentReader onIntent={onIntent} isOwnSearch={urlState.isOwnSearch} onRead={urlState.markRead} />
       </Suspense>
       {/* Continue listening, front and centre: where a returning listener
           lands (a returning visit to / comes here), above the search and filters.
@@ -297,7 +369,23 @@ export default function LibraryPage() {
             <LoadTimeout what="Your library" onRetry={retryEpisodes} />
           </div>
         ) : (
-          (allEpisodes === undefined || (allEpisodes.length === 0 && !seedSettled)) && <LibraryListSkeleton />
+          (allEpisodes === undefined || (allEpisodes.length === 0 && !seedSettled)) && (
+            // The first screen stands in for the list while the read is out:
+            // the catalog's newest shows, a tap plays one. Not under a search
+            // or a filter (thirty rows cannot answer those), nor in the dial.
+            showFirstScreen ? (
+              <div className="flex-1 overflow-hidden min-w-0" data-testid="library-first-screen">
+                <TimelineView
+                  episodes={firstScreen}
+                  sortMode="date"
+                  onEpisodeClick={playFirstScreen}
+                  onEpisodeDoubleClick={undefined}
+                />
+              </div>
+            ) : (
+              <LibraryListSkeleton />
+            )
+          )
         )}
 
         {/* The Library's Dial mode (preview looks): the radio dial over the
@@ -311,6 +399,8 @@ export default function LibraryPage() {
               onOpen={setSelectedEpisode}
               onEscape={() => (selectedEpisode ? selection.handleCloseDetail() : libraryView.setView("list"))}
               onClearFilters={hasActiveFilters || search.trim() ? () => { filters.clearAllFilters(); setSearch(""); } : undefined}
+              year={dialYear}
+              onYearChange={onDialYear}
             />
           </div>
         )}

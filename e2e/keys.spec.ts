@@ -47,7 +47,7 @@ test("Enter on a focused toolbar button presses the button and plays nothing", a
   await countPlays(page);
   await openLibrary(page);
   await selectFirstRow(page);
-  const toggle = page.getByRole("button", { name: "Toggle browse panel" });
+  const toggle = page.getByRole("button", { name: "Filters", exact: true });
   const before = await toggle.getAttribute("title");
   await toggle.focus();
   await page.keyboard.press("Enter");

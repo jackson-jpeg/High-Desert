@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Episode } from "@/db/schema";
-import type { SortMode } from "@/lib/library/filter-episodes";
+import type { ShowFilter, SortMode } from "@/lib/library/filter-episodes";
 import type { LibraryIntent, LibraryView, ShuffleScope } from "@/lib/library/intents";
 import { scrollListToRow } from "@/lib/library/list-scroll";
 import { communityKey } from "@/lib/utils/community-key";
@@ -60,6 +60,12 @@ export function useLibraryIntents({
   onShuffle,
   setView,
   onPlay,
+  setShowFilter,
+  setDialYear,
+  setCategoryFilter,
+  setGuestFilter,
+  setSeriesFilter,
+  setFavoritesOnly,
 }: {
   allEpisodes: Episode[] | undefined;
   visibleEpisodes: Episode[];
@@ -74,6 +80,13 @@ export function useLibraryIntents({
   setView?: (view: LibraryView) => void;
   /** Start a show: the library's play-episode emit. */
   onPlay?: (episode: Episode) => void;
+  /** The state parameters (src/lib/library/intents.ts, "State"): each merged in when present. */
+  setShowFilter?: (tab: ShowFilter) => void;
+  setDialYear?: (year: number) => void;
+  setCategoryFilter?: (category: string) => void;
+  setGuestFilter?: (guest: string) => void;
+  setSeriesFilter?: (series: string) => void;
+  setFavoritesOnly?: (on: boolean) => void;
 }) {
   const scrollToCurrent = useCallback(() => {
     if (!currentEpisodeId || !visibleEpisodes.length) return;
@@ -105,9 +118,15 @@ export function useLibraryIntents({
       }
       if (intent.view) setView?.(intent.view);
       if (intent.resume) pending.current.resume = intent.resume;
+      if (intent.tab) setShowFilter?.(intent.tab);
+      if (intent.year) setDialYear?.(intent.year);
+      if (intent.category) setCategoryFilter?.(intent.category);
+      if (intent.guest) setGuestFilter?.(intent.guest);
+      if (intent.series) setSeriesFilter?.(intent.series);
+      if (intent.fav) setFavoritesOnly?.(true);
       setReceived((n) => n + 1);
     },
-    [setSortMode, setSearch, setSelectedEpisode, setView],
+    [setSortMode, setSearch, setSelectedEpisode, setView, setShowFilter, setDialYear, setCategoryFilter, setGuestFilter, setSeriesFilter, setFavoritesOnly],
   );
 
   useEffect(() => {

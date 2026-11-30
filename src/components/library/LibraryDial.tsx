@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { Episode } from "@/db/schema";
 import { useRadioDialStore } from "@/stores/radio-dial-store";
-import { useRadioDial } from "@/hooks/useRadioDial";
+import { useRadioDial, dayIndexToDate } from "@/hooks/useRadioDial";
 import { useRadioStatic } from "@/hooks/useRadioStatic";
 import { useRadioDialKeys } from "@/hooks/useRadioDialKeys";
 import { useOnAirSlot } from "@/hooks/useLiveStation";
@@ -42,6 +42,8 @@ export function LibraryDial({
   onOpen,
   onEscape,
   onClearFilters,
+  year = null,
+  onYearChange,
 }: {
   /** The library's visible shows, in any order (the dial sorts by air date). */
   episodes: Episode[];
@@ -54,6 +56,14 @@ export function LibraryDial({
   onEscape: () => void;
   /** Offered when the filters leave the dial empty. */
   onClearFilters?: () => void;
+  /** A year asked for from outside (the address bar, Back): the dial tunes to it. */
+  year?: number | null;
+  /**
+   * The year the dial is tuned to changed: from a year tab ("tab", a
+   * discrete choice) or by dragging, scanning or keys ("drag"). The page
+   * keeps it in the address bar (src/lib/library/intents.ts).
+   */
+  onYearChange?: (year: number, how: "tab" | "drag") => void;
 }) {
   const isMobile = useIsMobile();
   const zoom = useRadioDialStore((s) => s.zoom);
@@ -105,6 +115,45 @@ export function LibraryDial({
     if (day !== null) useRadioDialStore.getState().setPosition(Math.max(0, Math.min(day, index.totalDays)));
   }, [index]);
 
+  // The year in the address bar (`?year=`), both ways. A year asked for
+  // from outside tunes the dial to it, after the "start" effects above so it
+  // wins over them; the dial's own year changes are reported back. The two
+  // refs keep them from chasing each other: a reported year coming back as
+  // `year` is not jumped to (that would yank a dragged needle to 1 January),
+  // and while a jump is landing nothing is reported.
+  const currentYear = currentDate ? currentDate.getFullYear() : null;
+  const currentYearRef = useRef(currentYear);
+  const reportedYear = useRef<number | null>(null);
+  const landingYear = useRef<number | null>(null);
+  const fromTab = useRef(false);
+  useEffect(() => {
+    if (!index || year === null || year === reportedYear.current) return;
+    reportedYear.current = year;
+    if (year === currentYearRef.current) return;
+    jumpToYear(year);
+    // Where the jump landed (a year outside the dial's range clamps to its
+    // end): the year to wait for before reporting again.
+    const landed = dayIndexToDate(useRadioDialStore.getState().position, index.earliest).getFullYear();
+    if (landed !== currentYearRef.current) landingYear.current = landed;
+  }, [index, year, jumpToYear]);
+  const onYearChangeRef = useRef(onYearChange);
+  useEffect(() => {
+    onYearChangeRef.current = onYearChange;
+  }, [onYearChange]);
+  useEffect(() => {
+    currentYearRef.current = currentYear;
+    if (currentYear === null) return;
+    if (landingYear.current !== null) {
+      if (currentYear === landingYear.current) landingYear.current = null;
+      return;
+    }
+    if (currentYear === reportedYear.current) return;
+    reportedYear.current = currentYear;
+    const how = fromTab.current ? "tab" : "drag";
+    fromTab.current = false;
+    onYearChangeRef.current?.(currentYear, how);
+  }, [currentYear]);
+
   // A locked show opens in the detail panel as the dial passes it, after a
   // beat so dragging past a run of shows does not open each one. Once per
   // show: closing the panel on a show does not reopen it.
@@ -133,9 +182,11 @@ export function LibraryDial({
   }, []);
 
   const selectYear = useCallback(
-    (year: number) => {
+    (picked: number) => {
       ensureInitialized();
-      jumpToYear(year);
+      // A year tab is a choice the listener can undo with Back (a push).
+      fromTab.current = picked !== currentYearRef.current;
+      jumpToYear(picked);
     },
     [ensureInitialized, jumpToYear],
   );
