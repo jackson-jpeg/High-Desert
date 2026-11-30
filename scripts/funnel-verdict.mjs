@@ -11,7 +11,7 @@
 //      its own checkout ($STATE/repo, never the production tree, whose HEAD
 //      must stay the deployed commit), commits that one file and pushes it to
 //      main; the production tree picks it up with its next pull;
-//   4. copies docs/funnel.md to the Mac's ~/Downloads/high-desert-funnel/.
+//   4. copies docs/funnel.md to the Mac's ~/Studio/For Jackson/High Desert funnel/ (~/Downloads until 2026-11-30).
 // Steps 3 and 4 are retried on every run until they have happened: the Mac is
 // often asleep, and a push can lose a race. $STATE/status.json says where it
 // is; highdesert-status's funnel line reads it.
@@ -19,7 +19,7 @@
 // Environment (defaults are production):
 //   HD_API (http://127.0.0.1:3003), HD_FUNNEL_STATE (/var/lib/highdesert-funnel),
 //   HD_FUNNEL_REMOTE (origin of /root/High-Desert), HD_FUNNEL_MAC_DEST
-//   (macbook:Downloads/high-desert-funnel/), HD_SCP (scp), HD_SSH (ssh),
+//   (macbook:Studio/For Jackson/High Desert funnel/), HD_SCP (scp), HD_SSH (ssh),
 //   HD_FUNNEL_THRESHOLD (300), HD_NOW (for tests)
 
 import { execFile } from "node:child_process";
@@ -152,7 +152,7 @@ export async function main(env = process.env) {
   const api = env.HD_API ?? "http://127.0.0.1:3003";
   const state = env.HD_FUNNEL_STATE ?? "/var/lib/highdesert-funnel";
   const threshold = Number(env.HD_FUNNEL_THRESHOLD ?? THRESHOLD);
-  const macDest = env.HD_FUNNEL_MAC_DEST ?? "macbook:Downloads/high-desert-funnel/";
+  const macDest = env.HD_FUNNEL_MAC_DEST ?? "macbook:Studio/For Jackson/High Desert funnel/";
   const now = env.HD_NOW ?? new Date().toISOString();
   await mkdir(state, { recursive: true });
 

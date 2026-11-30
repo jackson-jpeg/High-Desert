@@ -14,7 +14,7 @@
 //   3. commits that one file to main from its own checkout ($STATE/repo, never
 //      the production tree, whose HEAD must stay the deployed commit) and
 //      pushes it;
-//   4. copies it to the Mac's ~/Downloads/high-desert-digest/.
+//   4. copies it to the Mac's ~/Studio/For Jackson/High Desert digest/ (~/Downloads until 2026-11-30).
 // A written week is frozen: it is never regenerated. Steps 3 and 4 are retried
 // on every run until they have happened (the Mac is often asleep). A Tuesday
 // run writes Monday's if Monday's run never happened. $STATE/status.json says
@@ -23,7 +23,7 @@
 // Environment (defaults are production):
 //   HD_ROOT (/root/High-Desert), HD_API (http://127.0.0.1:3003),
 //   HD_DIGEST_STATE (/var/lib/highdesert-digest), HD_DIGEST_REMOTE (origin of
-//   HD_ROOT), HD_DIGEST_MAC_DEST (macbook:Downloads/high-desert-digest/),
+//   HD_ROOT), HD_DIGEST_MAC_DEST (macbook:Studio/For Jackson/High Desert digest/),
 //   HD_STATUS_CMD (highdesert-status), HD_FUNNEL_STATUS
 //   (/var/lib/highdesert-funnel/status.json), DATABASE_URL, HD_SCP, HD_SSH,
 //   HD_NOW (for tests)
@@ -768,7 +768,7 @@ async function publish(state, day, render, remote) {
 
 export async function main(env = process.env, sources = productionSources(env)) {
   const state = env.HD_DIGEST_STATE ?? "/var/lib/highdesert-digest";
-  const macDest = env.HD_DIGEST_MAC_DEST ?? "macbook:Downloads/high-desert-digest/";
+  const macDest = env.HD_DIGEST_MAC_DEST ?? "macbook:Studio/For Jackson/High Desert digest/";
   const now = env.HD_NOW ?? new Date().toISOString();
   await mkdir(state, { recursive: true });
   const statusFile = path.join(state, "status.json");

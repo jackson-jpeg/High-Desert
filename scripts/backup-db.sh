@@ -38,7 +38,7 @@
 #   HD_BACKUP_LOG           /var/log/highdesert-backup.log
 #   HD_BACKUP_RETENTION     14 (days)
 #   HD_BACKUP_MAC_HOST      macbook (Tailscale ssh alias; "" disables the Mac leg)
-#   HD_BACKUP_MAC_DEST      /Users/jackson/Downloads/highdesert-db-backups
+#   HD_BACKUP_MAC_DEST      /Users/jackson/Studio/Backups/highdesert-db-backups
 #   HD_BACKUP_MAC_MIN_MB    5120
 #   HD_BACKUP_SSH           ssh
 #   HD_BACKUP_RSYNC         rsync
@@ -53,7 +53,7 @@ STATUS_FILE="${HD_BACKUP_STATUS:-/var/lib/highdesert-backup/STATUS}"
 LOG_FILE="${HD_BACKUP_LOG:-/var/log/highdesert-backup.log}"
 RETENTION_DAYS="${HD_BACKUP_RETENTION:-14}"
 MAC_HOST="${HD_BACKUP_MAC_HOST-macbook}"
-MAC_DEST="${HD_BACKUP_MAC_DEST:-/Users/jackson/Downloads/highdesert-db-backups}"
+MAC_DEST="${HD_BACKUP_MAC_DEST:-/Users/jackson/Studio/Backups/highdesert-db-backups}"
 MAC_HEADROOM_MB="${HD_BACKUP_MAC_HEADROOM_MB:-500}"
 SSH="${HD_BACKUP_SSH:-ssh}"
 RSYNC="${HD_BACKUP_RSYNC:-rsync}"
