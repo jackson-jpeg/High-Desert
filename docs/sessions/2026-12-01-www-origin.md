@@ -13,7 +13,7 @@
 - 18:13:19 UTC, Jackson's notice posted as the station (read back): "Sorry about that! A change on our end Sunday night sent www.highdesert.space listeners to a fresh copy of the site, so your stats looked wiped. Nothing was deleted. It's undone now, so reload www.highdesert.space and your hours should be back. If they're not, tell me here."
 - Not done: a browser readback of www (cancelled with the heavy queue at the lead's word, 18:22). Curl shows 200 and the build meta; load it in a browser first thing.
 
-## Next (Wednesday night): the one-time move, www to bare
+## Next (Wednesday night, 2026-12-02): the one-time move, www to bare
 - A www page that reads its IndexedDB (episodes' user fields, progress, history, bookmarks, playlists, userPrefs) and the hd-* localStorage keys, and hands them to a hidden bare iframe by postMessage (exact origin checks both ways). The bare side merges add-only with the existing Import (`src/services/user-data/portable.ts`, `plan()`/apply: local values win, positions to the later listen), so the few days some listeners spent on bare since 2026-11-30 survive.
 - Verify on bare (counts per table, a digest) before marking www done; never delete the www data. Mark done on both sides so it runs once.
 - Only after it is proven on real browsers (Chromium, WebKit/iOS, an installed PWA from www), consider the redirect again: www then does the move first, and only then redirects. The vhost test and mutation must change with it, deliberately.
