@@ -6672,6 +6672,14 @@ export const MUTATIONS = [
     why: "a late joiner lands mid-show, where everyone else is",
   },
   {
+    id: "nginx-www-no-redirect",
+    test: "scripts/__tests__/nginx-vhost.test.ts",
+    file: "deploy/nginx/highdesert.conf",
+    find: "    # No www -> bare redirect here (removed 2026-12-01, the lead for Jackson):",
+    replace: "    if ($www_to_bare = 301) { return 301 https://$www_bare_host$request_uri; }",
+    why: "www keeps its own origin: a redirect to bare hides every www listener's stored history",
+  },
+  {
     id: "live-clock-slow-kept",
     test: "src/audio/__tests__/live-clock-slow.test.ts",
     file: "src/audio/live-controller.ts",

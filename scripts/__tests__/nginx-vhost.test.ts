@@ -194,3 +194,15 @@ describe("nginx vhost — the archive.org outage mirror", () => {
     expect(httpConf).toMatch(/proxy_cache_path \/var\/cache\/highdesert-mirror\/proxy .*max_size=20g min_free=12g/);
   });
 });
+
+describe("www keeps its own origin (2026-12-01)", () => {
+  // www and bare are different origins, and a listener's library, history and
+  // Listened hours live in the origin's IndexedDB. ba24fc1 sent www to bare
+  // and every www listener's stats looked wiped. Until a one-time move carries
+  // the data across, the 443 server answers www itself.
+  it("serves www.highdesert.space and never redirects it to the bare domain", () => {
+    expect(conf).toMatch(/server_name highdesert\.space www\.highdesert\.space;/);
+    expect(conf).not.toMatch(/www_to_bare|www_bare_host/);
+    expect(conf).not.toMatch(/return 30[178] https:\/\/highdesert\.space/);
+  });
+});
