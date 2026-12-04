@@ -10,6 +10,7 @@
  * and the next visit tries again. It never deletes or changes www's data.
  */
 import { buildUserDataExport } from "@/services/user-data/portable";
+import { safeSetItem } from "@/lib/utils/safe-storage";
 import {
   MOVE_DONE_KEY,
   RECEIVER_PATH,
@@ -98,10 +99,7 @@ export async function moveToBare(timeoutMs: number = MOVE_TIMEOUT_MS): Promise<M
   }
 }
 
+/** Storage full or blocked: not marked, so the next visit moves again, which is add-only. */
 function markMoved(record: object): void {
-  try {
-    window.localStorage.setItem(MOVE_DONE_KEY, JSON.stringify(record));
-  } catch {
-    /* storage full or blocked: the next visit moves again, which is add-only */
-  }
+  safeSetItem("local", MOVE_DONE_KEY, JSON.stringify(record));
 }
