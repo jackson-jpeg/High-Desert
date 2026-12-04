@@ -9,7 +9,15 @@
  * fails on any CSP violation, so a dependency that starts needing eval shows
  * up in CI rather than as a blank page.
  */
-export function contentSecurityPolicy(dev: boolean): string[] {
+export const BARE_ORIGIN = "https://highdesert.space";
+export const WWW_ORIGIN = "https://www.highdesert.space";
+
+/**
+ * `frame-src`: the app frames only itself and, from www, the bare origin's
+ * `/move-receiver` (the www to bare move, src/services/origin-move/).
+ * `receiver`: that page's own policy, framable by www as well.
+ */
+export function contentSecurityPolicy(dev: boolean, { receiver = false }: { receiver?: boolean } = {}): string[] {
   return [
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
@@ -22,6 +30,9 @@ export function contentSecurityPolicy(dev: boolean): string[] {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-ancestors 'self' https://sang3r.com https://www.sang3r.com",
+    `frame-src 'self' ${BARE_ORIGIN}`,
+    receiver
+      ? `frame-ancestors 'self' ${WWW_ORIGIN}`
+      : "frame-ancestors 'self' https://sang3r.com https://www.sang3r.com",
   ];
 }

@@ -36,10 +36,33 @@ describe("Content-Security-Policy", () => {
 
   it("is the policy next.config.ts sends on every route", async () => {
     const rules = await nextConfig.headers!();
-    const all = rules.find((r) => r.source === "/(.*)");
+    const all = rules.find((r) => r.source === "/((?!move-receiver(?:/|$)).*)");
     const csp = all?.headers.find((h) => h.key === "Content-Security-Policy")?.value;
     // vitest runs with NODE_ENV=test, i.e. not production → the dev policy.
     expect(csp).toBe(contentSecurityPolicy(process.env.NODE_ENV !== "production").join("; "));
+  });
+});
+
+describe("the www to bare move's frame (src/services/origin-move/)", () => {
+  it("the app may frame only itself and the bare origin", () => {
+    expect(directive(contentSecurityPolicy(false), "frame-src")).toBe("frame-src 'self' https://highdesert.space");
+  });
+
+  it("only the receiver may be framed by www; every other route keeps sang3r only", async () => {
+    expect(directive(contentSecurityPolicy(false), "frame-ancestors")).toBe(
+      "frame-ancestors 'self' https://sang3r.com https://www.sang3r.com",
+    );
+    expect(directive(contentSecurityPolicy(false, { receiver: true }), "frame-ancestors")).toBe(
+      "frame-ancestors 'self' https://www.highdesert.space",
+    );
+    const rules = await nextConfig.headers!();
+    const receiver = rules.find((r) => r.source === "/move-receiver");
+    const csp = receiver?.headers.find((h) => h.key === "Content-Security-Policy")?.value;
+    expect(csp).toContain("frame-ancestors 'self' https://www.highdesert.space");
+    // The catch-all never matches the receiver, so it cannot add a second policy.
+    const all = rules.find((r) => r.source.startsWith("/((?!move-receiver"))!;
+    expect(new RegExp(`^${all.source}$`).test("/move-receiver")).toBe(false);
+    expect(new RegExp(`^${all.source}$`).test("/library")).toBe(true);
   });
 });
 

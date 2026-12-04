@@ -95,10 +95,17 @@ const LOOK_COOKIE_NAME = "hd_look";
  * /library by src/proxy.ts, which sees the URL before any rewrite.
  */
 const LOOK_PAGES =
-  "/:path((?!api/|live-api/|mirror/|_next/|seed/|fonts/|icons/|audio/|win98(?:/|$)|night(?:/|$)|.*opengraph-image|.*twitter-image|.*\\.[a-zA-Z0-9]+$).+)";
+  "/:path((?!api/|live-api/|mirror/|_next/|seed/|fonts/|icons/|audio/|win98(?:/|$)|night(?:/|$)|move-receiver(?:/|$)|.*opengraph-image|.*twitter-image|.*\\.[a-zA-Z0-9]+$).+)";
 
 /** A moment's `t`: 1 to 5 digits (src/lib/shows/share.ts, MOMENT_DIGITS), captured for the destination. */
 const MOMENT_T = "(?<t>\\d{1,5})";
+
+const COMMON_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-DNS-Prefetch-Control", value: "on" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
 
 const nextConfig: NextConfig = {
   distDir: DIST_DIR,
@@ -148,18 +155,25 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/(.*)",
+        // Every route but the move's receiver, which has its own policy below.
+        source: "/((?!move-receiver(?:/|$)).*)",
         headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-DNS-Prefetch-Control", value: "on" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          {
-            key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
-          },
+          ...COMMON_HEADERS,
           {
             key: "Content-Security-Policy",
             value: contentSecurityPolicy(process.env.NODE_ENV !== "production").join("; "),
+          },
+        ],
+      },
+      {
+        // The www to bare move's hidden frame (src/services/origin-move/):
+        // framable by www.highdesert.space, and nothing else new.
+        source: "/move-receiver",
+        headers: [
+          ...COMMON_HEADERS,
+          {
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy(process.env.NODE_ENV !== "production", { receiver: true }).join("; "),
           },
         ],
       },

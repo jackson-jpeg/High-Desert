@@ -26,6 +26,7 @@ import { db, getPreference, setPreference } from "@/db";
 import type { Episode } from "@/db/schema";
 import { getCachedAudio, cacheAudioBlob } from "@/audio/cache";
 import { seedLibraryIfEmpty, reconcileLibrary } from "@/db/seed";
+import { startMoveToBare } from "@/services/origin-move/www-side";
 import { refreshCatalogFlags, refreshCatalogCategories } from "@/db/catalog-flags";
 import { healDoubledLibrary } from "@/db/heal";
 import { DBErrorBoundary } from "@/components/DBErrorBoundary";
@@ -361,6 +362,14 @@ export default function DesktopLayout({
       }
     };
   }, []);
+
+  // On www only: carry this origin's library, history and settings to
+  // highdesert.space, add-only and verified, never deleting anything here
+  // (src/services/origin-move/, docs/sessions/2026-12-01-www-origin.md).
+  // After the seed, so the export names every show by its fileHash.
+  useEffect(() => {
+    if (seedSettled) void startMoveToBare();
+  }, [seedSettled]);
 
   // Service-worker fallback notice.
   //
