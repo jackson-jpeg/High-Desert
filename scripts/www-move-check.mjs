@@ -10,7 +10,8 @@
  *   key), plus a listen of its own on bare (the days spent there since the
  *   redirect). Run it against a build WITHOUT the move, before deploying one.
  * check: the same profile visits www again on the build WITH the move, waits
- *   for www to mark itself moved, then opens bare and asserts every one of
+ *   for www to mark itself moved (a v 2 marker; in WebKit after the top-level
+ *   hand-off, which waits for 2 minutes without input), then opens bare and asserts every one of
  *   www's writes is there, bare's own listen is still there, and www still
  *   holds all of its own data. Exit 1 on any miss.
  *
@@ -119,8 +120,18 @@ if (mode === "prime") {
 // check
 const www = await openLibrary(WWW);
 const wwwBefore = await snapshot(www);
-await www.waitForFunction(() => !!localStorage.getItem("hd-moved-to-bare"), null, { timeout: 120_000, polling: 1000 });
+// A proven move only: a marker with v 2 (an older one predates the partition
+// check). WebKit goes top level at a break (idle 2 min here, no input), so the
+// page navigates away and back meanwhile: poll, and ride out the navigations.
+const proven = () => { try { return JSON.parse(localStorage.getItem("hd-moved-to-bare") ?? "null")?.v === 2; } catch { return false; } };
+const markerDeadline = Date.now() + 300_000;
+for (;;) {
+  if (await www.evaluate(proven).catch(() => false)) break;
+  if (Date.now() > markerDeadline) { console.log(JSON.stringify({ mode, browser: browserName, misses: ["www never marked a proven move (v 2)"], url: www.url() })); await ctx.close(); process.exit(1); }
+  await www.waitForTimeout(2000);
+}
 const marker = await www.evaluate(() => localStorage.getItem("hd-moved-to-bare"));
+const handedOff = marker.includes('"handoff"');
 const wwwAfter = await snapshot(www);
 const bare = await openLibrary(BARE);
 const bareAfter = await snapshot(bare);
@@ -134,5 +145,5 @@ if (bareAfter.local["hd-move-check"] !== "from-www") misses.push("bare lacks the
 if (!bareAfter.history.some((h) => h.includes(`@${STAMP + 2000}+`))) misses.push("bare lost its own listen");
 for (const h of wwwBefore.history) if (!wwwAfter.history.includes(h)) misses.push(`www lost ${h}`);
 for (const f of wwwBefore.favourites) if (!wwwAfter.favourites.includes(f)) misses.push(`www lost favourite ${f}`);
-console.log(JSON.stringify({ mode, browser: browserName, marker, misses, wwwHistory: ours(wwwBefore.history), bareHistory: ours(bareAfter.history) }));
+console.log(JSON.stringify({ mode, browser: browserName, handedOff, marker, misses, wwwHistory: ours(wwwBefore.history), bareHistory: ours(bareAfter.history) }));
 process.exit(misses.length ? 1 : 0);

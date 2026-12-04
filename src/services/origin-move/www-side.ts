@@ -8,9 +8,16 @@
  * marks itself moved only when the frame reports the merge verified. Anything
  * else (a timeout, a refusal, a frame that never loads) leaves www untouched,
  * and the next visit tries again. It never deletes or changes www's data.
+ *
+ * WebKit: the frame answers `partitioned`, and the move goes top level at
+ * the next break instead (handoff.ts). The page that comes back from it is
+ * marked moved here, only on this tab's own nonce.
  */
 import { buildUserDataExport } from "@/services/user-data/portable";
-import { safeSetItem } from "@/lib/utils/safe-storage";
+import { safeGetItem, safeSetItem } from "@/lib/utils/safe-storage";
+import { usePlayerStore } from "@/stores/player-store";
+import { useLiveStore } from "@/stores/live-store";
+import { HANDOFF_AT, handoffBreak, handoffDue, leaveForBare, takeReturn, type BreakState } from "./handoff";
 import {
   MOVE_DONE_KEY,
   MOVE_RECORD_VERSION,
@@ -27,6 +34,7 @@ export const MOVE_TIMEOUT_MS = 60_000;
 
 export type MoveOutcome =
   | { moved: true; history: number; favourites: number; localCopied: number }
+  | { moved: true; via: "handoff" }
   | { moved: false; reason: string };
 
 let running: Promise<MoveOutcome> | null = null;
@@ -46,6 +54,12 @@ export async function moveToBare(timeoutMs: number = MOVE_TIMEOUT_MS): Promise<M
   if (typeof window === "undefined") return { moved: false, reason: "no-window" };
   const bare = bareOriginFor(window.location);
   if (!bare) return { moved: false, reason: "not-www" };
+  const back = takeReturn(window.location, window.history);
+  if (back?.ok) {
+    markMoved({ at: back.at, via: "handoff" });
+    return { moved: true, via: "handoff" };
+  }
+  if (back) return { moved: false, reason: `handoff: ${back.reason}` };
   // The record's time is when the snapshot was taken, so a listen written
   // while the move runs is newer than it and moves next time.
   const snapshotAt = Date.now();
@@ -85,7 +99,10 @@ export async function moveToBare(timeoutMs: number = MOVE_TIMEOUT_MS): Promise<M
       window.addEventListener("message", onMessage);
       document.body.appendChild(frame);
     });
-    if (!result.ok) return { moved: false, reason: result.reason };
+    if (!result.ok) {
+      if (result.reason === "partitioned") scheduleHandoff(bare);
+      return { moved: false, reason: result.reason };
+    }
     markMoved({ at: snapshotAt, summary: result.summary, localCopied: result.localCopied });
     return {
       moved: true,
@@ -98,6 +115,46 @@ export async function moveToBare(timeoutMs: number = MOVE_TIMEOUT_MS): Promise<M
   } finally {
     frame.remove();
   }
+}
+
+/** The page's own state for handoffBreak, from the stores and the document. */
+function breakState(lastInput: number): BreakState {
+  const el = document.activeElement as HTMLInputElement | HTMLTextAreaElement | null;
+  const typing = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA") && !!el.value;
+  return {
+    playing: usePlayerStore.getState().playing,
+    liveTuned: useLiveStore.getState().tuned,
+    hidden: document.visibilityState === "hidden",
+    idleMs: Date.now() - lastInput,
+    typing,
+  };
+}
+
+const INPUTS = ["pointerdown", "keydown", "touchstart", "wheel", "scroll"] as const;
+export const HANDOFF_CHECK_MS = 15_000;
+
+/** WebKit: watch for a break (at most one hand-off a day), then go top level with a fresh export. */
+function scheduleHandoff(bare: string): void {
+  if (!handoffDue(safeGetItem("local", HANDOFF_AT), Date.now())) return;
+  let lastInput = Date.now();
+  let leaving = false;
+  const touch = () => void (lastInput = Date.now());
+  const stop = () => {
+    window.clearInterval(timer);
+    document.removeEventListener("visibilitychange", consider);
+    for (const t of INPUTS) window.removeEventListener(t, touch, true);
+  };
+  async function consider() {
+    if (leaving || !handoffBreak(breakState(lastInput))) return;
+    leaving = true;
+    stop();
+    const snapshotAt = Date.now();
+    const data = await buildUserDataExport();
+    await leaveForBare(bare, { type: "hd-move", data, local: carriedLocal(window.localStorage) }, snapshotAt, window.location);
+  }
+  for (const t of INPUTS) window.addEventListener(t, touch, { capture: true, passive: true });
+  document.addEventListener("visibilitychange", consider);
+  const timer = window.setInterval(consider, HANDOFF_CHECK_MS);
 }
 
 /** Storage full or blocked: not marked, so the next visit moves again, which is add-only. */
