@@ -55,14 +55,20 @@ const IDB = `(fn) => new Promise((res, rej) => { const q = indexedDB.open("HighD
 async function openLibrary(origin) {
   const page = await ctx.newPage();
   await page.goto(`${origin}/library`, { waitUntil: "load" });
-  // The seed: wait until the library has rows.
-  await page.waitForFunction(
-    `(${IDB})((db) => new Promise((r) => { if (!db.objectStoreNames.contains("episodes")) return r(0);
-      const c = db.transaction("episodes").objectStore("episodes").count(); c.onsuccess = () => r(c.result); }))
-      .then((n) => n > 1000).catch(() => false)`,
-    null,
-    { timeout: 90_000, polling: 1000 },
-  );
+  // The seed: wait until the library has rows. Polled here: waitForFunction
+  // would take the promise itself as truthy and never wait.
+  const deadline = Date.now() + 90_000;
+  for (;;) {
+    // Never open it first: that would create an empty database under the app.
+    const exists = await page.evaluate(async () => (await indexedDB.databases()).some((d) => d.name === "HighDesertDB")).catch(() => false);
+    const n = !exists ? 0 : await page.evaluate(
+      `(${IDB})((db) => new Promise((r) => { if (!db.objectStoreNames.contains("episodes")) return r(0);
+        const c = db.transaction("episodes").objectStore("episodes").count(); c.onsuccess = () => r(c.result); }))`,
+    ).catch(() => 0);
+    if (n > 1000) break;
+    if (Date.now() > deadline) throw new Error(`${origin}: library never seeded (${n} rows)`);
+    await page.waitForTimeout(1000);
+  }
   return page;
 }
 
