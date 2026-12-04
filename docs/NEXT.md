@@ -11,6 +11,14 @@ item deploys as soon as its checks pass.**
 - [ ] **The www move, step 3 of 3:** the real proof on a www profile in Chromium and WebKit (`scripts/www-move-check.mjs check`; no false "moved" marker may stick), read back at 390 and 1280, two lines to the lead. Follow-ups: the redirect stays off until Jackson says; the home-screen app installed from www.
 - [x] **The www move, step 1 of 3:** the hidden-frame move, shipped d85bb40 (2026-12-04) and proven on production in Chromium. `docs/sessions/2026-12-01-www-origin.md`.
 - [ ] **Thursday 2026-12-03, first (Jackson approved 11-30 21:18 ET):** supporters. New tiers by total (Area 51 Caller $100+, Mel's Hole $50+, Wild Card Line $10+, First-Time Caller); a fourth Stats tab at `/stats/supporters` with a small desktop side card; the open Area 51 line and the tier perks (monthly pick, chat badges, own thank-you). Plan: `docs/sessions/plan-2026-12-03-supporters.md`.
+- [ ] **After the Supporters tab, in this order (the lead, 2026-12-04 21:58 UTC, from the last 7 days of call-in lines):**
+  1. Rate and favorite the show on the air right from the Live player.
+  2. Make "Last night" easier to find (a listener found it only by accident).
+  3. Audio for far-away listeners: two UK listeners heard skipping every few seconds and "terrible" quality; check bitrate, source (archive.org vs mirror) and buffering by distance.
+  4. A thumbs-down on a guest on Live, fed into how fan favorites are picked (two complaints about Linda Moulton Howe, one about Sean David Morton).
+  5. Cross-device sync without passwords (a sync code or a passkey); a good supporter perk.
+  6. A small feedback link.
+  7. December: work the Christmas shows into the schedule.
 - [ ] **Next (2026-11-30):** the approved views plan in batches from Thursday 2026-12-03 (the lead: the weekly Claude limit is tight; `docs/sessions/plan-2026-11-30-views.md`, worktree `/root/hd-views`); part B is live as `5aa127d`. Close problem c8fce546 when status `mutations` reads OK (run resumes 08:05 UTC). Skipping report: `docs/sessions/2026-11-30-skipping.md` (test Level on a low-end Android).
 - [ ] **Next (2026-11-29):** read the first full run with kept verdicts (started by hand on main, the lead's 16:45 mandate): `jq '{total,red,kept,fresh,error}' /var/lib/highdesert-mutations/result.json`, then status `mutations` should read OK. Handoff `docs/handoff-2026-11-29-mutations.md`
 - [x] **Win98 call box under the player on phones, fixed live 2026-11-29 as `1344382`** (the lead for Jackson): the Phone Lines sheet is portalled to the body; `e2e/phone-lines-reach.spec.ts` (375x812, 390x844, both looks, Chromium and WebKit) 8/8 on production. Caused by UI push 1b (`4bc82eb`, 11-27). Handoff `docs/handoff-2026-11-29-phone-lines.md`
