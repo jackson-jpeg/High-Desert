@@ -39,6 +39,13 @@ export type MoveOutcome =
 
 let running: Promise<MoveOutcome> | null = null;
 
+/**
+ * The fragment the page arrived with, read when this module loads: by the
+ * time the library settles, the Library's own URL writes may have replaced
+ * the address and dropped a hand-off's `#hd-moved=`.
+ */
+let arrivedHash = typeof window === "undefined" ? "" : window.location.hash;
+
 /** The layout's call: once per page, on www only, until proven. */
 export function startMoveToBare(): Promise<MoveOutcome> {
   running ??= moveToBare().catch((err) => ({ moved: false as const, reason: String(err) }));
@@ -46,15 +53,29 @@ export function startMoveToBare(): Promise<MoveOutcome> {
 }
 
 /** Tests only. */
-export function resetMoveForTests(): void {
+export function resetMoveForTests(hash = ""): void {
   running = null;
+  arrivedHash = hash;
 }
 
 export async function moveToBare(timeoutMs: number = MOVE_TIMEOUT_MS): Promise<MoveOutcome> {
   if (typeof window === "undefined") return { moved: false, reason: "no-window" };
   const bare = bareOriginFor(window.location);
   if (!bare) return { moved: false, reason: "not-www" };
-  const back = takeReturn(window.location, window.history);
+  const hash = arrivedHash;
+  arrivedHash = "";
+  const back = takeReturn(
+    { hash, pathname: window.location.pathname, search: window.location.search },
+    {
+      get state() {
+        return window.history.state;
+      },
+      // Clear the fragment only if it is still the address's own.
+      replaceState: (state, unused, url) => {
+        if (window.location.hash === hash) window.history.replaceState(state, unused, url);
+      },
+    },
+  );
   if (back?.ok) {
     markMoved({ at: back.at, via: "handoff" });
     return { moved: true, via: "handoff" };

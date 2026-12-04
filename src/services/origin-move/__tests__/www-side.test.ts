@@ -19,7 +19,8 @@ const EXPORT = {
 };
 vi.mock("@/services/user-data/portable", () => ({ buildUserDataExport: vi.fn(async () => structuredClone(EXPORT)) }));
 
-const { moveToBare } = await import("../www-side");
+const { moveToBare, resetMoveForTests } = await import("../www-side");
+const { HANDOFF_AT, HANDOFF_PENDING } = await import("../handoff");
 const { MOVE_DONE_KEY, MOVE_RECORD_VERSION } = await import("../protocol");
 const BARE = "https://highdesert.space";
 
@@ -45,6 +46,8 @@ function reply(frame: HTMLIFrameElement, data: unknown, origin = BARE) {
 const OK = { type: "hd-move-result", ok: true, localCopied: 2, summary: { history: 1, favourites: 0 } };
 
 beforeEach(() => {
+  resetMoveForTests();
+  sessionStorage.clear();
   localStorage.clear();
   localStorage.setItem("hd-visitor", "v1");
 });
@@ -96,5 +99,29 @@ describe("moveToBare (on www)", () => {
       reply(frame, OK);
     });
     expect(outcome).toMatchObject({ moved: true });
+  });
+
+  it("WebKit: a hand-off coming back with this tab's nonce marks moved (v 2)", async () => {
+    sessionStorage.setItem(HANDOFF_PENDING, JSON.stringify({ nonce: "n-1", at: 777 }));
+    resetMoveForTests("#hd-moved=n-1");
+    expect(await moveToBare(50)).toEqual({ moved: true, via: "handoff" });
+    expect(JSON.parse(localStorage.getItem(MOVE_DONE_KEY)!)).toMatchObject({ v: MOVE_RECORD_VERSION, at: 777, via: "handoff" });
+  });
+
+  it("control: a forged return never leaves a marker", async () => {
+    sessionStorage.setItem(HANDOFF_PENDING, JSON.stringify({ nonce: "n-1", at: 777 }));
+    resetMoveForTests("#hd-moved=someone-else");
+    expect(await moveToBare(50)).toEqual({ moved: false, reason: "handoff: nonce" });
+    expect(localStorage.getItem(MOVE_DONE_KEY)).toBeNull();
+  });
+
+  it("a frame that answers partitioned leaves no marker", async () => {
+    localStorage.setItem(HANDOFF_AT, String(Date.now())); // no hand-off scheduled in this test
+    const { outcome } = await run((frame) => {
+      reply(frame, { type: "hd-move-ready" });
+      reply(frame, { type: "hd-move-result", ok: false, reason: "partitioned" });
+    });
+    expect(outcome).toEqual({ moved: false, reason: "partitioned" });
+    expect(localStorage.getItem(MOVE_DONE_KEY)).toBeNull();
   });
 });
