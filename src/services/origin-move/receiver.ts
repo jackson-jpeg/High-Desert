@@ -12,6 +12,8 @@
  *   4. proves it: an import of the same data must now change nothing;
  *   5. copies the `hd-*` localStorage keys this profile lacks (never overwrites);
  * and answers with the summary, or with why it refused. Nothing is deleted.
+ * Before any of it: without first-party storage access (WebKit partitions a
+ * frame's IndexedDB) it refuses `partitioned`, writing nothing.
  */
 import { db } from "@/db";
 import { seedLibraryIfEmpty } from "@/db/seed";
@@ -24,6 +26,8 @@ import {
 import { mergeLocal, wwwOriginFor, type FromReceiver, type ToReceiver } from "./protocol";
 
 export interface ReceiverDeps {
+  /** Does this frame see bare's own storage? False in WebKit (protocol.ts). */
+  storageAccess: () => Promise<boolean>;
   seed: () => Promise<unknown>;
   /** Episodes in this library after the seed: none means nothing could match. */
   libraryCount: () => Promise<number>;
@@ -32,6 +36,8 @@ export interface ReceiverDeps {
 }
 
 const realDeps: ReceiverDeps = {
+  storageAccess: async () =>
+    typeof document.hasStorageAccess !== "function" || (await document.hasStorageAccess()),
   seed: seedLibraryIfEmpty,
   libraryCount: () => db.episodes.count(),
   importData: importUserData,
@@ -48,6 +54,7 @@ export async function receiveMove(
   if (!m || m.type !== "hd-move") return { type: "hd-move-result", ok: false, reason: "not-a-move" };
   const parsed = parseUserData(JSON.stringify(m.data ?? null));
   if (!parsed.ok) return { type: "hd-move-result", ok: false, reason: `invalid: ${parsed.reason}` };
+  if (!(await deps.storageAccess())) return { type: "hd-move-result", ok: false, reason: "partitioned" };
   await deps.seed();
   // An empty library matches nothing, and "nothing left to import" would
   // then read as verified with nothing moved.

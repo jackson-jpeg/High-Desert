@@ -20,7 +20,7 @@ const EXPORT = {
 vi.mock("@/services/user-data/portable", () => ({ buildUserDataExport: vi.fn(async () => structuredClone(EXPORT)) }));
 
 const { moveToBare } = await import("../www-side");
-const { MOVE_DONE_KEY } = await import("../protocol");
+const { MOVE_DONE_KEY, MOVE_RECORD_VERSION } = await import("../protocol");
 const BARE = "https://highdesert.space";
 
 /** Run the move, answering from the frame with `respond` once it is in the page. */
@@ -59,7 +59,7 @@ describe("moveToBare (on www)", () => {
     });
     expect(posted).toHaveLength(1);
     expect(outcome).toEqual({ moved: true, history: 1, favourites: 0, localCopied: 2 });
-    expect(JSON.parse(localStorage.getItem(MOVE_DONE_KEY)!).at).toBeGreaterThan(0);
+    expect(JSON.parse(localStorage.getItem(MOVE_DONE_KEY)!)).toMatchObject({ v: MOVE_RECORD_VERSION, at: expect.any(Number) });
     expect(document.querySelector("iframe")).toBeNull(); // the frame is removed
     expect(localStorage.getItem("hd-visitor")).toBe("v1"); // www's own data untouched
   });
@@ -84,13 +84,13 @@ describe("moveToBare (on www)", () => {
   });
 
   it("does not move again while nothing on www is newer than the last move", async () => {
-    localStorage.setItem(MOVE_DONE_KEY, JSON.stringify({ at: 1_000 + 3600 * 1000 + 1 }));
+    localStorage.setItem(MOVE_DONE_KEY, JSON.stringify({ v: MOVE_RECORD_VERSION, at: 1_000 + 3600 * 1000 + 1 }));
     expect(await moveToBare(50)).toEqual({ moved: false, reason: "already-moved" });
     expect(document.querySelector("iframe")).toBeNull();
   });
 
   it("control: moves again once www holds something newer than the last move", async () => {
-    localStorage.setItem(MOVE_DONE_KEY, JSON.stringify({ at: 500 }));
+    localStorage.setItem(MOVE_DONE_KEY, JSON.stringify({ v: MOVE_RECORD_VERSION, at: 500 }));
     const { outcome } = await run((frame) => {
       reply(frame, { type: "hd-move-ready" });
       reply(frame, OK);

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { bareOriginFor, carriedLocal, mergeLocal, needsMove, newestStamp, wwwOriginFor, MOVE_DONE_KEY } from "../protocol";
+import { bareOriginFor, carriedLocal, mergeLocal, needsMove, newestStamp, wwwOriginFor, MOVE_DONE_KEY, MOVE_RECORD_VERSION } from "../protocol";
+const rec = (at: number, v: unknown = MOVE_RECORD_VERSION) => JSON.stringify({ v, at });
 import type { UserDataFile } from "@/services/user-data/portable";
 
 const loc = (hostname: string, port = "", protocol = "https:") => ({ hostname, port, protocol });
@@ -47,10 +48,15 @@ describe("needsMove", () => {
   it("moves with no record, or a record older than www's newest write", () => {
     expect(newestStamp(d)).toBe(11_000);
     expect(needsMove(null, d)).toBe(true);
-    expect(needsMove(JSON.stringify({ at: 10_999 }), d)).toBe(true);
+    expect(needsMove(rec(10_999), d)).toBe(true);
     expect(needsMove("not json", d)).toBe(true);
   });
   it("does not move while the record is newer than everything", () => {
-    expect(needsMove(JSON.stringify({ at: 11_000 }), d)).toBe(false);
+    expect(needsMove(rec(11_000), d)).toBe(false);
+  });
+  it("a record from before the partition check (no version) proves nothing: move again", () => {
+    // WebKit wrote these 2026-12-04 after merging into a partitioned frame.
+    expect(needsMove(JSON.stringify({ at: 99_999 }), d)).toBe(true);
+    expect(needsMove(rec(99_999, 1), d)).toBe(true);
   });
 });

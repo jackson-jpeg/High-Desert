@@ -46,6 +46,7 @@ function memoryStorage(init: Record<string, string> = {}) {
 }
 
 const deps = {
+  storageAccess: () => Promise.resolve(true),
   seed: () => Promise.resolve(false),
   libraryCount: () => db.episodes.count(),
   importData: portable.importUserData,
@@ -106,6 +107,22 @@ describe("receiveMove", () => {
       importData: async () => ({ favourites: 0, ratings: 0, flags: 0, positions: 0, history: 0, bookmarks: 0, playlistsCreated: 0, playlistsExtended: 0, prefs: 0, unmatched: 0 }),
     });
     expect(reply).toEqual({ type: "hd-move-result", ok: false, reason: "not-verified" });
+  });
+
+  it("refuses in a partitioned frame (WebKit) before writing anything", async () => {
+    const data = await wwwEvening();
+    await profile("reversed");
+    const seed = vi.fn(() => Promise.resolve(false));
+    const storage = memoryStorage();
+    const reply = await receiveMove({ type: "hd-move", data, local: { "hd-visitor": "abc" } }, storage, {
+      ...deps,
+      seed,
+      storageAccess: () => Promise.resolve(false),
+    });
+    expect(reply).toEqual({ type: "hd-move-result", ok: false, reason: "partitioned" });
+    expect(seed).not.toHaveBeenCalled();
+    expect(await db.history.count()).toBe(0);
+    expect(storage.map.size).toBe(0);
   });
 
   it("refuses with no library (nothing could match, which would read as verified)", async () => {

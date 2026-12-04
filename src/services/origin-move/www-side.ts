@@ -13,6 +13,7 @@ import { buildUserDataExport } from "@/services/user-data/portable";
 import { safeSetItem } from "@/lib/utils/safe-storage";
 import {
   MOVE_DONE_KEY,
+  MOVE_RECORD_VERSION,
   RECEIVER_PATH,
   bareOriginFor,
   carriedLocal,
@@ -101,5 +102,5 @@ export async function moveToBare(timeoutMs: number = MOVE_TIMEOUT_MS): Promise<M
 
 /** Storage full or blocked: not marked, so the next visit moves again, which is add-only. */
 function markMoved(record: object): void {
-  safeSetItem("local", MOVE_DONE_KEY, JSON.stringify(record));
+  safeSetItem("local", MOVE_DONE_KEY, JSON.stringify({ v: MOVE_RECORD_VERSION, ...record }));
 }

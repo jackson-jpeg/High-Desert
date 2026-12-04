@@ -13,14 +13,22 @@
  * nothing. Only then does www mark itself moved. **www's data is never
  * deleted**, so a move that fails is simply tried again on the next visit.
  *
- * www and bare are the same site, so the frame reads bare's own (unpartitioned)
- * storage. Every message is checked on both ends by exact origin.
+ * www and bare are the same site, so in Chromium and Firefox the frame reads
+ * bare's own storage. **WebKit (Safari, every iOS browser) partitions a
+ * cross-origin frame's IndexedDB even when it is same-site** (localStorage it
+ * does not): measured 2026-12-04, `document.hasStorageAccess()` false in the
+ * frame and bare's own database invisible. A merge there lands in a partition
+ * and "verifies" against it, so the receiver refuses (`partitioned`) without
+ * storage access, and records written before that check (no `v`) count as
+ * no move at all. Every message is checked on both ends by exact origin.
  */
 import type { ImportSummary, UserDataFile } from "@/services/user-data/portable";
 
 /** localStorage on www: set once the move is proven, never cleared by the move. */
 export const MOVE_DONE_KEY = "hd-moved-to-bare";
 export const RECEIVER_PATH = "/move-receiver";
+/** A record without this version predates the partition check and proves nothing. */
+export const MOVE_RECORD_VERSION = 2;
 
 /** localStorage keys that are this move's own bookkeeping, never carried. */
 const NOT_CARRIED = new Set([MOVE_DONE_KEY]);
@@ -103,7 +111,9 @@ export function needsMove(record: string | null, data: UserDataFile): boolean {
   if (!record) return true;
   let at = 0;
   try {
-    at = Number((JSON.parse(record) as { at?: unknown }).at) || 0;
+    const r = JSON.parse(record) as { at?: unknown; v?: unknown };
+    if (r?.v !== MOVE_RECORD_VERSION) return true;
+    at = Number(r.at) || 0;
   } catch {
     return true;
   }

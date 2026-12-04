@@ -6720,6 +6720,22 @@ export const MUTATIONS = [
     why: "www is marked moved only on a verified reply",
   },
   {
+    id: "move-refuse-partitioned",
+    test: "src/services/origin-move/__tests__/receiver.test.ts",
+    file: "src/services/origin-move/receiver.ts",
+    find: '  if (!(await deps.storageAccess())) return { type: "hd-move-result", ok: false, reason: "partitioned" };',
+    replace: "",
+    why: "WebKit partitions the frame's IndexedDB: a merge there is not bare's, refuse it",
+  },
+  {
+    id: "move-record-version",
+    test: "src/services/origin-move/__tests__/protocol.test.ts",
+    file: "src/services/origin-move/protocol.ts",
+    find: "    if (r?.v !== MOVE_RECORD_VERSION) return true;",
+    replace: "",
+    why: "a marker written before the partition check proves nothing",
+  },
+  {
     id: "move-again-when-newer",
     test: "src/services/origin-move/__tests__/protocol.test.ts",
     file: "src/services/origin-move/protocol.ts",
