@@ -7,8 +7,8 @@ item deploys as soon as its checks pass.**
 
 ## Queue
 
-- [ ] **The www to bare move, step 2 of 3 (Jackson's top priority):** ship WebKit's top-level hand-off (branch `www-move` in `/root/hd-views`: WebKit partitions a framed bare's IndexedDB, so the frame now refuses and www hands off at a quiet break). Checks through heavy, the production build, push, `scripts/deploy.sh`. www data never deleted; the redirect stays off (`nginx-www-no-redirect`).
-- [ ] **The www move, step 3 of 3:** the real proof on a www profile in Chromium and WebKit (`scripts/www-move-check.mjs check`; no false "moved" marker may stick), read back at 390 and 1280, two lines to the lead. Follow-ups: the redirect stays off until Jackson says; the home-screen app installed from www.
+- [ ] **After the www move (follow-ups):** the www to bare redirect stays off until Jackson says (`nginx-www-no-redirect`); a home-screen app installed from www keeps opening www, which keeps moving anything newer, so decide with Jackson before any redirect. WebKit visitors move at a quiet break (hand-off at most once a day).
+- [x] **The www move, steps 2 and 3 (2026-12-05):** WebKit's top-level hand-off shipped 80d4f06; the real proof passed on www profiles in Chromium (frame) and WebKit (hand-off; the old v-less false marker ignored and replaced by a v 2 one), nothing missing, bare's own listen kept, www untouched; read back at 390 and 1280; check:csp and check:seo clean.
 - [x] **The www move, step 1 of 3:** the hidden-frame move, shipped d85bb40 (2026-12-04) and proven on production in Chromium. `docs/sessions/2026-12-01-www-origin.md`.
 - [ ] **Thursday 2026-12-03, first (Jackson approved 11-30 21:18 ET):** supporters. New tiers by total (Area 51 Caller $100+, Mel's Hole $50+, Wild Card Line $10+, First-Time Caller); a fourth Stats tab at `/stats/supporters` with a small desktop side card; the open Area 51 line and the tier perks (monthly pick, chat badges, own thank-you). Plan: `docs/sessions/plan-2026-12-03-supporters.md`.
 - [ ] **After the Supporters tab, in this order (the lead, 2026-12-04 21:58 UTC, from the last 7 days of call-in lines):**
