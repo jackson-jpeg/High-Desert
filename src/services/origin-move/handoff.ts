@@ -50,7 +50,7 @@ function fromB64url(s: string): Uint8Array {
   return out;
 }
 async function pipe(bytes: Uint8Array, stream: ReadableWritablePair<Uint8Array, BufferSource>): Promise<Uint8Array> {
-  const source = new ReadableStream<Uint8Array>({
+  const source = new ReadableStream<BufferSource>({
     start(c) {
       c.enqueue(bytes);
       c.close();
