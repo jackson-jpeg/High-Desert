@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { installReceiver, receiveMove } from "@/services/origin-move/receiver";
 import { receiveHandoff } from "@/services/origin-move/handoff";
 import { wwwOriginFor } from "@/services/origin-move/protocol";
@@ -11,11 +11,13 @@ import { PALETTE } from "@/lib/palette";
  * nothing to see. At top level (WebKit's hand-off, handoff.ts): one line
  * while the library moves, then back to www.
  */
+const noop = () => () => {};
+
 export default function MoveReceiverPage() {
-  const [topLevel, setTopLevel] = useState(false);
+  // Top level, not in a frame: known only in the browser (false on the server).
+  const topLevel = useSyncExternalStore(noop, () => window.parent === window, () => false);
   useEffect(() => {
     if (window.parent !== window) return installReceiver();
-    setTopLevel(true);
     const receive = async (msg: Parameters<typeof receiveMove>[0]) => {
       const r = await receiveMove(msg, window.localStorage);
       if (r.type !== "hd-move-result") return { ok: false, reason: "no-result" };
