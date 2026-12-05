@@ -76,7 +76,10 @@ export function parseArgs(argv) {
  * the page failing; anything else is judged. The station's clock sync
  * (`/api/live/time`, src/lib/live/time-sync.ts) is cut off the same way and
  * is caught too: syncClock skips a lost sample (deploy of 68e7565, WebKit,
- * 2026-11-17, rolled back on this alone).
+ * 2026-11-17, rolled back on this alone). So is the Library's Request Line
+ * read (`/live-api/requests`, src/services/live/request-client.ts, whose
+ * call() catches it: deploy of 1ea40a5, WebKit, 2026-12-05, rolled back on
+ * this alone).
  */
 /**
  * Where Stats shows this browser's numbers (read from IndexedDB): the You tab
@@ -86,7 +89,7 @@ export function parseArgs(argv) {
  */
 export const STATS_PATH = "/stats?tab=you";
 
-export const NAVIGATION_NOISE = /\/api\/(?:stats\/[a-z]+|live\/time) due to access control checks/;
+export const NAVIGATION_NOISE = /(?:\/api\/(?:stats\/[a-z]+|live\/time)|\/live-api\/requests) due to access control checks/;
 
 export function judgeRevisit(r) {
   const problems = [];

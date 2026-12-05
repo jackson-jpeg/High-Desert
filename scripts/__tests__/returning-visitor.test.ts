@@ -56,6 +56,13 @@ describe("judgeRevisit", () => {
     const schedule = "Fetch API cannot load http://127.0.0.1:3003/api/live/schedule due to access control checks.";
     expect(judgeRevisit({ ...good, pageErrors: [schedule] }).ok).toBe(false);
   });
+
+  it("the Library's Request Line read cut off by the navigation is noise; another chat route is not", () => {
+    const requests = "Fetch API cannot load http://127.0.0.1:3003/live-api/requests due to access control checks.";
+    expect(judgeRevisit({ ...good, pageErrors: [requests] }).ok).toBe(true);
+    const messages = "Fetch API cannot load http://127.0.0.1:3003/live-api/messages due to access control checks.";
+    expect(judgeRevisit({ ...good, pageErrors: [messages] }).ok).toBe(false);
+  });
 });
 
 describe("parseArgs", () => {
