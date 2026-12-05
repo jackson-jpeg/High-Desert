@@ -60,7 +60,8 @@ function OwnNotepad({ onClose }: { onClose?: () => void }) {
 function Notepad({ onClose, chat }: { onClose?: () => void; chat: Chat }) {
   const isMobile = useIsMobile();
   const now = useCommunityNow() as Presence;
-  const live = typeof now.live === "number" ? now.live : undefined;
+  // Before the first answer the feed holds zeros: show no count, never "0".
+  const live = !now.loading && typeof now.live === "number" ? now.live : undefined;
   const [hideTuneins, toggleTuneins] = useHideTuneins();
   const [wrap, setWrap] = useState(true);
   const [dialog, setDialog] = useState<"name" | "place" | "about" | null>(null);
@@ -532,7 +533,7 @@ function CallBox({ chat, large }: { chat: Chat; large: boolean }) {
 /** Who would hear the call: the one presence feed's live figure. */
 function CallBoxListeners() {
   const presence = useCommunityNow() as Presence;
-  if (typeof presence.live !== "number") return null;
+  if (presence.loading || typeof presence.live !== "number") return null;
   return (
     <span data-testid="call-box-listeners" {...presenceAttrs("live", presence)}>
       {presence.live} tuned in now

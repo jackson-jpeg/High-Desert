@@ -68,6 +68,14 @@ const ROOT = path.resolve(import.meta.dirname, "..");
  */
 export const MUTATIONS = [
   {
+    id: "chat-count-waits-for-answer",
+    test: "src/components/live/__tests__/live-chat.test.tsx",
+    file: "src/components/live/LiveChat.tsx",
+    find: "  const live = !now.loading && typeof now.live === \"number\" ? now.live : undefined;",
+    replace: "  const live = typeof now.live === \"number\" ? now.live : undefined;",
+    why: "the phone lines drew 0 tuned in live before the presence feed had answered (2026-12-05)",
+  },
+  {
     id: "now-feed-keeps-last-good",
     test: "src/services/stats/__tests__/now-feed.test.ts",
     file: "src/services/stats/now-feed.ts",

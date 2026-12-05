@@ -89,7 +89,8 @@ function LiveChatView({ chat }: { chat: Chat }) {
   const isMobile = useIsMobile();
   const variant: Variant = isMobile ? "glass" : "w98";
   const now = useCommunityNow() as Presence;
-  const live = typeof now.live === "number" ? now.live : undefined;
+  // Before the first answer the feed holds zeros: show no count, never "0".
+  const live = !now.loading && typeof now.live === "number" ? now.live : undefined;
   const [hideTuneins, toggleTuneins] = useHideTuneins();
   const inset = useKeyboardInset(isMobile);
   const composerRef = useRef<HTMLFormElement>(null);
@@ -681,7 +682,7 @@ function Composer({
         >
           {n}/{MAX_CHARS}
         </span>
-        {typeof presence.live === "number" && (
+        {!presence.loading && typeof presence.live === "number" && (
           // Where someone decides whether to speak: who would hear it. The one
           // presence feed, tagged like every other surface that shows it.
           <span

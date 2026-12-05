@@ -47,9 +47,9 @@ function stubMedia() {
 // The presence feed is the other half of the site (src/services/stats/now-feed.ts);
 // here it is a value the test controls. `live` is the one presence number for
 // the live broadcast; until /api/stats/now carries it, it is undefined.
-const presence: { online: number; listening: number; live?: number } = { online: 5, listening: 3 };
+const presence: { online: number; listening: number; live?: number; loading?: boolean } = { online: 5, listening: 3 };
 vi.mock("@/hooks/useCommunityNow", () => ({
-  useCommunityNow: () => ({ ...presence, onAir: [], recent: [], loading: false, poll: 1 }),
+  useCommunityNow: () => ({ loading: false, ...presence, onAir: [], recent: [], poll: 1 }),
 }));
 
 // The archive card's "Find the show" opens a library intent through the router.
@@ -321,6 +321,22 @@ describe("LiveChat (desktop)", () => {
     act(() => second.es().emit("hello", { you, slowMode: slowOff, recent: [], resumed: false, hidden: [] }));
     expect(q(second.host, "live-listeners")!.dataset.live).toBe("7");
     expect(q(second.host, "live-listeners")!.textContent).toBe("7 tuned in live");
+
+    // Before the feed's first answer it holds zeros: no count, never "0 tuned in live"
+    // (2026-12-05, Jackson saw 0 with people on the station).
+    presence.loading = true;
+    presence.live = 0;
+    const third = render();
+    act(() => third.es().emit("hello", { you, slowMode: slowOff, recent: [], resumed: false, hidden: [] }));
+    expect(q(third.host, "live-listeners")).toBeNull();
+    expect(q(third.host, "call-box-listeners")).toBeNull();
+    third.done();
+    delete presence.loading;
+    // Control: the same zero, answered, is shown.
+    const fourth = render();
+    act(() => fourth.es().emit("hello", { you, slowMode: slowOff, recent: [], resumed: false, hidden: [] }));
+    expect(q(fourth.host, "live-listeners")!.textContent).toBe("0 tuned in live");
+    fourth.done();
     // The chat service is never asked how many people are listening.
     expect(fetchMock.mock.calls.filter(([u]) => String(u).includes("health"))).toEqual([]);
     second.done();
