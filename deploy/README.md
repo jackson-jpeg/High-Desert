@@ -67,7 +67,8 @@ highdesert-backup-status        # OK / FAILED / STALE (>36h)
 `/etc/nginx/sites-available/highdesert` (`sites-enabled/highdesert` symlinks
 to it). It carries the outer rate limit on the stats **write** routes (HD-007):
 `limit_req` on `POST /api/stats/*` and `POST /api/playback-event`, keyed on
-`$binary_remote_addr`, 60 r/m with a burst of 30, refused with 429. The zone
+`$binary_remote_addr`, 300 r/m with a burst of 150 (60 and 30 until 2026-12-05,
+when a household's reloads were refused), refused with 429. The zone
 and its method map are at the top of the file (http context, like the
 `upstream`), so there is no separate include to install.
 `scripts/__tests__/nginx-vhost.test.ts` asserts that coverage;

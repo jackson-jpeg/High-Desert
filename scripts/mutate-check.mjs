@@ -67,6 +67,30 @@ const ROOT = path.resolve(import.meta.dirname, "..");
  * enforced below and is the reason these are written as full lines.
  */
 export const MUTATIONS = [
+  {
+    id: "now-feed-keeps-last-good",
+    test: "src/services/stats/__tests__/now-feed.test.ts",
+    file: "src/services/stats/now-feed.ts",
+    find: "      if (next) publish({ ...next, loading: false, poll: snapshot.poll + 1 });",
+    replace: "      publish({ online: 0, listening: 0, live: 0, onAir: [], recent: [], ...next, loading: false, poll: snapshot.poll + 1 });",
+    why: "a dropped presence poll published zeros: Jackson saw 0 online with 13 on the site (2026-12-05)",
+  },
+  {
+    id: "now-fetch-failure-is-null",
+    test: "src/services/stats/__tests__/now-feed.test.ts",
+    file: "src/services/stats/client.ts",
+    find: "    const res = await fetchWithRetry(\"/api/stats/now\", undefined, RETRY_OPTS);\n    if (!res.ok) return null;",
+    replace: "    const res = await fetchWithRetry(\"/api/stats/now\", undefined, RETRY_OPTS);\n    if (!res.ok) return { online: 0, listening: 0, live: 0, onAir: [], recent: [] };",
+    why: "a refused /api/stats/now read as nobody here",
+  },
+  {
+    id: "nginx-stats-ceiling-household",
+    test: "scripts/__tests__/nginx-vhost.test.ts",
+    file: "deploy/nginx/highdesert.conf",
+    find: "limit_req_zone $hd_stats_write_key zone=hd_stats_write:10m rate=300r/m;",
+    replace: "limit_req_zone $hd_stats_write_key zone=hd_stats_write:10m rate=60r/m;",
+    why: "60 r/m refused one household's heartbeats and counters on 2026-12-05",
+  },
   // 2026-11-29: the phone lines sheet sits on top of the player (portalled to the body).
   {
     id: "live-sheet-portal",
@@ -2416,7 +2440,7 @@ export const MUTATIONS = [
     id: "nginx-stats-limit",
     test: "scripts/__tests__/nginx-vhost.test.ts",
     file: "deploy/nginx/highdesert.conf",
-    find: "    location = /api/playback-event {\n        limit_req zone=hd_stats_write burst=30 nodelay;\n",
+    find: "    location = /api/playback-event {\n        limit_req zone=hd_stats_write burst=150 nodelay;\n",
     replace: "    location = /api/playback-event {\n",
     why: "every POST stats location must sit behind the outer limit",
   },

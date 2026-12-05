@@ -280,7 +280,6 @@ export interface NowPlaying extends Presence {
   recent: RecentPlay[];
 }
 
-const EMPTY_NOW: NowPlaying = { online: 0, listening: 0, live: 0, onAir: [], recent: [] };
 
 /**
  * Presence plus what is playing. Falls back to empty — with DATABASE_URL unset
@@ -290,10 +289,16 @@ const EMPTY_NOW: NowPlaying = { online: 0, listening: 0, live: 0, onAir: [], rec
  * an older deploy answers this shape without them, and `.map` on undefined
  * would take the panel down inside its error boundary.
  */
-export async function fetchNowPlaying(): Promise<NowPlaying> {
+/**
+ * The presence snapshot, or null when it could not be read (offline, a 429,
+ * a 5xx, a restart mid-deploy). Null is "unknown", never "nobody here": the
+ * feed keeps the last good answer rather than show 0 online (2026-12-05,
+ * Jackson saw "0 online" with 13 people on the site).
+ */
+export async function fetchNowPlaying(): Promise<NowPlaying | null> {
   try {
     const res = await fetchWithRetry("/api/stats/now", undefined, RETRY_OPTS);
-    if (!res.ok) return EMPTY_NOW;
+    if (!res.ok) return null;
     const data = await res.json();
     return {
       online: data?.online ?? 0,
@@ -304,7 +309,7 @@ export async function fetchNowPlaying(): Promise<NowPlaying> {
       recent: Array.isArray(data?.recent) ? data.recent : [],
     };
   } catch {
-    return EMPTY_NOW;
+    return null;
   }
 }
 

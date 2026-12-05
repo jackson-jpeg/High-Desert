@@ -54,7 +54,10 @@ export function refreshNow(): Promise<void> {
   if (inflight) return inflight;
   inflight = fetchNowPlaying()
     .then((next) => {
-      publish({ ...next, loading: false, poll: snapshot.poll + 1 });
+      // A failed read changes nothing: the last good answer stays on screen,
+      // and before any answer every surface keeps waiting (`loading`). It
+      // used to publish zeros, so one refused or dropped poll read "0 online".
+      if (next) publish({ ...next, loading: false, poll: snapshot.poll + 1 });
     })
     .finally(() => {
       inflight = null;

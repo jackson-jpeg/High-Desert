@@ -303,7 +303,7 @@ export function HeroCount() {
       {...presenceAttrs("live", presence)}
     >
       <span className="w-2 h-2 rounded-full bg-static-green animate-on-air" aria-hidden="true" />
-      {presence.live} tuned in now
+      {presence.loading ? "…" : presence.live} tuned in now
     </span>
   );
 }
@@ -701,10 +701,10 @@ function Listeners() {
     >
       <span className="w-2 h-2 rounded-full bg-static-green animate-on-air" aria-hidden="true" />
       <span>
-        <span className="text-static-green">{now.live}</span> tuned in live
+        <span className="text-static-green">{now.loading ? "…" : now.live}</span> tuned in live
       </span>
       <span aria-hidden="true">·</span>
-      <span>{now.online} online</span>
+      <span>{now.loading ? "…" : now.online} online</span>
     </span>
   );
 }

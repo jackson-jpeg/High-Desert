@@ -63,6 +63,20 @@ describe("nginx vhost — stats write limit", () => {
     expect(Number(rate)).toBeGreaterThan(0);
   });
 
+  it("is never tighter than a household: ten fresh page loads at once, five a minute from several devices", () => {
+    // A fresh page load writes 8 to 10 stats POSTs at once (view, visitor,
+    // funnel, heartbeat, ui, sponsor, dsp...). On 2026-12-05 one home, an
+    // iPhone and a Mac reloading, wrote 74 in a minute and was refused at 60
+    // r/m with a burst of 30.
+    const PAGE_LOAD_WRITES = 10;
+    const rate = Number(/zone=hd_stats_write:\d+m\s+rate=(\d+)r\/m;/.exec(conf)![1]);
+    expect(rate).toBeGreaterThanOrEqual(PAGE_LOAD_WRITES * 5 * 4);
+    for (const spec of ["^~ /api/stats/", "= /api/playback-event"]) {
+      const burst = Number(/limit_req\s+zone=hd_stats_write\s+burst=(\d+)/.exec(location(spec)!)![1]);
+      expect(burst, spec).toBeGreaterThanOrEqual(PAGE_LOAD_WRITES * 10);
+    }
+  });
+
   it("covers every POST stats location: /api/stats/* and /api/playback-event", () => {
     for (const spec of ["^~ /api/stats/", "= /api/playback-event"]) {
       const body = location(spec);
