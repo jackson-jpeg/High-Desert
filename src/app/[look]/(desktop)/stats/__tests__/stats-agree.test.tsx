@@ -89,7 +89,8 @@ describe("You: the tiles, the streak and the history agree", () => {
     expect(lines[0].getAttribute("data-plays")).toBe("2");
     expect(lines[0].textContent).toContain("played 2 times");
     expect(lines[0].textContent).toContain("50m heard");
-    expect(h.textContent).not.toContain("Mel's Hole");
+    // The panel, not the page: the Supporters card names a line "Mel's Hole".
+    expect(h.querySelector('[role="tabpanel"]')!.textContent).not.toContain("Mel's Hole");
   });
 
   it("no Audio Cache on Stats (it is in the settings now)", async () => {

@@ -32,10 +32,10 @@ const MAX_CHARS = 500;
  * holds the two equal.
  */
 export const TIERS = [
-  { id: "owner", name: "Station Owner", min: 50 },
-  { id: "night-owl", name: "Night Owl", min: 15 },
-  { id: "regular", name: "Regular Caller", min: 10 },
-  { id: "caller", name: "Caller", min: 0 },
+  { id: "area51", name: "Area 51 Caller", min: 100 },
+  { id: "mels-hole", name: "Mel's Hole", min: 50 },
+  { id: "wild-card", name: "Wild Card Line", min: 10 },
+  { id: "first-time", name: "First-Time Caller", min: 0 },
 ];
 
 /** A supporter's total: `amount` as parsed, else the sum of `gifts`. */
@@ -71,9 +71,9 @@ export function listNames(names) {
 /** End a sentence on the names, which end in an initial's period already ("Craig A."). */
 const stop = (who) => (who.endsWith(".") ? who : `${who}.`);
 const TEMPLATES = [
-  (who) => `Thank you to the listeners who keep High Desert on the air: ${stop(who)} If you'd like to chip in too, the Venmo link is on the Stats page.`,
-  (who) => `A word of thanks from the station to our supporters: ${stop(who)} You keep the lights on in the Kingdom of Nye. The Stats page has the link if you'd like to join them.`,
-  (who) => `This station runs on its listeners. Thank you, ${stop(who)} The Venmo link is on the Stats page, with the supporters.`,
+  (who) => `Thank you to the listeners who keep High Desert on the air: ${stop(who)} If you'd like to chip in too, the links are at highdesert.space/stats/supporters.`,
+  (who) => `A word of thanks from the station to our supporters: ${stop(who)} You keep the lights on in the Kingdom of Nye. Stats, then Supporters, has the links if you'd like to join them.`,
+  (who) => `This station runs on its listeners. Thank you, ${stop(who)} The links are at highdesert.space/stats/supporters, and the Area 51 line is waiting.`,
 ];
 export const TEMPLATE_COUNT = TEMPLATES.length;
 
@@ -87,23 +87,38 @@ function fit(t, names, prefix = "") {
   return null;
 }
 
-/** "A special thank you to our Station Owner: Joseph K. " (with a space after, for what follows). */
-export function ownersSentence(owners) {
-  return `A special thank you to our Station Owner${owners.length > 1 ? "s" : ""}: ${stop(listNames(owners))} `;
+/** "A special thank you to our Area 51 Caller: Ann B. " (with a space after, for what follows). */
+export function area51Sentence(names) {
+  return `A special thank you to our Area 51 Caller${names.length > 1 ? "s" : ""}: ${stop(listNames(names))} `;
 }
 
+/** "A special thank you to Joseph K., down in Mel's Hole. " */
+export function melsHoleSentence(names) {
+  return `A special thank you to ${listNames(names)}, down in Mel's Hole. `;
+}
+
+/** The top two lines' own sentences, Area 51 first; "" when neither is held. */
+export function featuredSentences(supporters) {
+  const named = (id) => supporters.filter((s) => tierOf(s) === id).map((s) => s.name);
+  const a = named("area51");
+  const m = named("mels-hole");
+  return (a.length ? area51Sentence(a) : "") + (m.length ? melsHoleSentence(m) : "");
+}
+
+const FEATURED = new Set(["area51", "mels-hole"]);
+
 /**
- * The notice: every supporter by name, in one of the phrasings. Station
- * Owners get their own sentence first; everyone else follows in the list's
- * order (newest first). Null with nobody to thank.
+ * The notice: every supporter by name, in one of the phrasings. Area 51
+ * Callers get their own sentence first, then Mel's Hole its own; everyone
+ * else follows in the list's order (newest first). Null with nobody to thank.
  */
 export function shoutoutText(supporters, which = 0) {
   if (supporters.length === 0) return null;
   const t = TEMPLATES[((which % TEMPLATES.length) + TEMPLATES.length) % TEMPLATES.length];
-  const owners = supporters.filter((s) => tierOf(s) === "owner").map((s) => s.name);
-  const rest = supporters.filter((s) => tierOf(s) !== "owner").map((s) => s.name);
-  if (owners.length > 0 && rest.length > 0) {
-    const text = fit(t, rest, ownersSentence(owners));
+  const featured = featuredSentences(supporters);
+  const rest = supporters.filter((s) => !FEATURED.has(tierOf(s))).map((s) => s.name);
+  if (featured && rest.length > 0) {
+    const text = fit(t, rest, featured);
     if (text) return text;
   }
   return fit(t, supporters.map((s) => s.name));

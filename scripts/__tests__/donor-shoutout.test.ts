@@ -23,8 +23,8 @@ describe("donor shout-out", () => {
     );
     // Several gifts: the admin console's `amount` is their sum.
     expect(S.parseSupporters('SUPPORTERS = [\n  { name: "Ann B.", gifts: [10, 40] },\n  { name: "Cal D.", gifts: [5] },\n];')).toEqual([
-      { name: "Ann B.", amount: 50, gifts: [10, 40], tier: "owner" },
-      { name: "Cal D.", amount: 5, gifts: [5], tier: "caller" },
+      { name: "Ann B.", amount: 50, gifts: [10, 40], tier: "mels-hole" },
+      { name: "Cal D.", amount: 5, gifts: [5], tier: "first-time" },
     ]);
   });
 
@@ -32,37 +32,45 @@ describe("donor shout-out", () => {
     expect(S.TIERS).toEqual(TIERS);
   });
 
-  it("Station Owners get their own sentence first, then everyone else, each named once", () => {
+  it("Area 51 Callers get their own sentence first, then Mel's Hole, then everyone else, each named once", () => {
     const people = [
       { name: "Ann B.", gifts: [5] },
-      { name: "Cal D.", gifts: [50] },
+      { name: "Cal D.", gifts: [100] },
       { name: "Eve F.", gifts: [15] },
       { name: "Gus H.", gifts: [30, 30] },
+      { name: "Ida J.", gifts: [60, 60] },
     ];
     for (let i = 0; i < S.TEMPLATE_COUNT; i++) {
       const text = S.shoutoutText(people, i)!;
-      expect(text.startsWith("A special thank you to our Station Owners: Cal D. and Gus H. ")).toBe(true);
-      const after = text.slice(S.ownersSentence(["Cal D.", "Gus H."]).length);
+      expect(
+        text.startsWith(
+          "A special thank you to our Area 51 Callers: Cal D. and Ida J. A special thank you to Gus H., down in Mel's Hole. ",
+        ),
+      ).toBe(true);
+      const after = text.slice(S.featuredSentences(people).length);
       expect(after).toContain("Ann B. and Eve F.");
-      expect(after).not.toContain("Cal D.");
-      expect(after).not.toContain("Gus H.");
+      for (const n of ["Cal D.", "Ida J.", "Gus H."]) expect(after).not.toContain(n);
       expect(text).not.toContain("..");
       expect(text.length).toBeLessThanOrEqual(500);
     }
-    expect(S.shoutoutText([{ name: "Cal D.", gifts: [50] }, { name: "Ann B.", gifts: [5] }], 0)).toMatch(
-      /^A special thank you to our Station Owner: Cal D\. Thank you to the listeners who keep High Desert on the air: Ann B\. /,
+    // One Area 51 Caller, nobody in Mel's Hole.
+    expect(S.shoutoutText([{ name: "Cal D.", gifts: [100] }, { name: "Ann B.", gifts: [5] }], 0)).toMatch(
+      /^A special thank you to our Area 51 Caller: Cal D\. Thank you to the listeners who keep High Desert on the air: Ann B\. /,
     );
-    // Only owners: one sentence, never named twice.
-    const only = S.shoutoutText([{ name: "Cal D.", gifts: [50] }], 0)!;
+    // $99 is Mel's Hole, not Area 51.
+    expect(S.featuredSentences([{ name: "Cal D.", gifts: [99] }])).toBe("A special thank you to Cal D., down in Mel's Hole. ");
+    // Only featured: never named twice.
+    const only = S.shoutoutText([{ name: "Cal D.", gifts: [100] }], 0)!;
     expect(only.match(/Cal D\./g)).toHaveLength(1);
-    // No owners: as before.
-    expect(S.shoutoutText([{ name: "Ann B.", gifts: [5] }], 0)).not.toContain("Station Owner");
+    // Nobody featured: no special sentence.
+    expect(S.shoutoutText([{ name: "Ann B.", gifts: [15] }], 0)).not.toContain("special thank you");
   });
 
-  it("today's shout-out names Joseph K. as the Station Owner, then the rest", () => {
+  it("today's shout-out names Joseph K. down in Mel's Hole, then the rest, and points at the Supporters tab", () => {
     const text = S.shoutoutText(S.parseSupporters(source), 0)!;
-    expect(text).toMatch(/^A special thank you to our Station Owner: Joseph K\. /);
+    expect(text).toMatch(/^A special thank you to Joseph K\., down in Mel's Hole\. /);
     expect(text).toContain("Austin M., Alexandra M., Rachel B. and Craig A.");
+    expect(text).toContain("highdesert.space/stats/supporters");
     expect(text.length).toBeLessThanOrEqual(500);
   });
 

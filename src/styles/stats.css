@@ -95,3 +95,54 @@ html[data-look="night"] .hd-stats-tab:focus-visible {
   outline: 2px solid var(--hd-amber);
   outline-offset: -2px;
 }
+
+/* ============================================
+   Supporters: the call board (2026-12-05)
+   ============================================ */
+
+/* One line per tier, a lamp beside each. Lit when someone is on it; the
+   Area 51 line's lamp blinks while it is open: slow, soft, never a flash
+   (Halloween's flying bats went as a photosensitivity risk), and still under
+   prefers-reduced-motion. */
+.hd-callboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hd-callboard-line {
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  column-gap: 10px;
+  align-items: start;
+  padding: 8px 10px;
+}
+.hd-callboard-lamp {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: var(--hd-chrome-darker);
+  border: 1px solid var(--hd-ink);
+}
+.hd-callboard-lamp-lit {
+  background: var(--hd-green);
+  box-shadow: 0 0 4px var(--hd-green);
+}
+.hd-callboard-lamp-open {
+  background: var(--hd-amber);
+  animation: hd-callboard-open 2.8s ease-in-out infinite;
+}
+@keyframes hd-callboard-open {
+  0%, 100% { opacity: 1; box-shadow: 0 0 5px var(--hd-amber); }
+  50% { opacity: 0.45; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hd-callboard-lamp-open {
+    animation: none;
+  }
+}

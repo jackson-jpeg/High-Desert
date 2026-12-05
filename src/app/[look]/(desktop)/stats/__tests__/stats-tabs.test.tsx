@@ -5,7 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import type { Episode } from "@/db/schema";
 
 /**
- * /stats's three tabs (UI plan push 6, batch 1): each panel holds what the
+ * /stats's tabs (UI plan push 6, batch 1; Supporters 2026-12-05): each panel holds what the
  * plan gives it and nothing from another, Station is the default, and the
  * URL and the tab follow each other.
  */
@@ -14,7 +14,7 @@ import type { Episode } from "@/db/schema";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
-  usePathname: () => "/stats",
+  usePathname: () => window.location.pathname,
   useSearchParams: () => new URLSearchParams(),
 }));
 // Each server-backed widget is a marker: which panel draws it is the subject.
@@ -26,7 +26,7 @@ const marker = (name: string) => {
 vi.mock("@/components/library/OnAir", () => ({ OnAir: marker("On Air") }));
 vi.mock("@/components/library/SignalTraffic", () => ({ SignalTraffic: marker("Signal Traffic") }));
 vi.mock("@/components/library/Listeners", () => ({ Listeners: marker("Listeners") }));
-vi.mock("@/components/library/Supporters", () => ({ Supporters: marker("Supporters") }));
+vi.mock("@/components/library/Supporters", () => ({ Supporters: marker("Supporters"), SupportersCard: marker("Supporters card") }));
 vi.mock("@/components/library/StationSponsors", () => ({ StationSponsors: marker("Station sponsors") }));
 vi.mock("@/components/library/CommunityLeaderboard", () => ({ CommunityLeaderboard: marker("Community Top 20") }));
 vi.mock("@/components/library/PlaybackFailures", () => ({ PlaybackFailures: () => null }));
@@ -36,7 +36,7 @@ vi.mock("@/audio/cache", () => ({ getCacheSize: () => Promise.resolve(0), clearA
 
 const { db } = await import("@/db");
 const { default: StatsPage } = await import("../page");
-const { parseStatsTab, statsTabHref } = await import("@/lib/stats/tabs");
+const { parseStatsTab, statsTabFrom, statsTabHref } = await import("@/lib/stats/tabs");
 const { STATS_PATH } = await import("../../../../../../scripts/returning-visitor.mjs");
 
 const EPISODES: Episode[] = [
@@ -70,13 +70,19 @@ async function render(url: string) {
 
 const widgets = () =>
   [...host!.querySelectorAll('[role="tabpanel"] [data-widget]')].map((e) => e.getAttribute("data-widget"));
-const sideCard = () => host!.querySelector('[data-testid="stats-supporters-card"] [data-widget="Supporters"]');
+const sideCard = () => host!.querySelector('[data-testid="stats-supporters-card"] [data-widget="Supporters card"]');
 const headings = () => [...host!.querySelectorAll("h2")].map((e) => e.textContent?.trim());
 const selected = () => host!.querySelector('[role="tab"][aria-selected="true"]')?.getAttribute("data-tab");
 
 describe("the tab in the URL", () => {
-  it("parses the three keys, and anything else is Station", () => {
+  it("parses the keys, and anything else is Station; Supporters has its own path", () => {
     expect(parseStatsTab("?tab=you")).toBe("you");
+    expect(statsTabFrom("/stats/supporters", "")).toBe("supporters");
+    expect(statsTabFrom("/win98/stats/supporters", "")).toBe("supporters");
+    expect(statsTabFrom("/stats", "?tab=supporters")).toBe("supporters");
+    expect(statsTabFrom("/stats", "?tab=you")).toBe("you");
+    expect(statsTabFrom("/stats/supporters-ish", "")).toBe("station");
+    expect(statsTabHref("supporters")).toBe("/stats/supporters");
     expect(parseStatsTab("?tab=archive")).toBe("archive");
     expect(parseStatsTab("")).toBe("station");
     expect(parseStatsTab("?tab=nonsense")).toBe("station");
@@ -85,15 +91,42 @@ describe("the tab in the URL", () => {
   });
 });
 
-describe("Supporters, the side card (2026-11-30)", () => {
+describe("Supporters (2026-12-05): a tab of its own, and a small card beside the others", () => {
   for (const url of ["/stats", "/stats?tab=you", "/stats?tab=archive"]) {
-    it(`is beside the panel, outside the tabs, on ${url}`, async () => {
+    it(`the card is beside the panel, outside the tabs, and the board is not drawn, on ${url}`, async () => {
       await render(url);
       expect(sideCard()).not.toBeNull();
-      expect(host!.querySelector('[role="tabpanel"] [data-widget="Supporters"]')).toBeNull();
-      expect(host!.querySelectorAll('[data-widget="Supporters"]').length).toBe(1);
+      expect(host!.querySelector('[role="tabpanel"] [data-widget="Supporters card"]')).toBeNull();
+      expect(host!.querySelector('[data-widget="Supporters"]')).toBeNull();
     });
   }
+
+  for (const url of ["/stats/supporters", "/stats?tab=supporters"]) {
+    it(`${url} opens the board in the panel, with no card beside it`, async () => {
+      await render(url);
+      expect(selected()).toBe("supporters");
+      expect(widgets()).toEqual(["Supporters"]);
+      expect(sideCard()).toBeNull();
+      expect(host!.textContent).not.toContain("On Air");
+    });
+  }
+
+  it("the Supporters tab writes its own path, and Station takes it back to /stats", async () => {
+    await render("/stats?viewer");
+    const tab = (k: string) => host!.querySelector<HTMLButtonElement>(`[role="tab"][data-tab="${k}"]`)!;
+    act(() => tab("supporters").click());
+    expect(window.location.pathname).toBe("/stats/supporters");
+    expect(window.location.search).toContain("viewer");
+    expect(widgets()).toEqual(["Supporters"]);
+    act(() => tab("station").click());
+    expect(window.location.pathname).toBe("/stats");
+    expect(widgets()).toContain("On Air");
+  });
+
+  it("the tabs are Station, You, Archive, Supporters, in that order", async () => {
+    await render("/stats");
+    expect([...host!.querySelectorAll('[role="tab"]')].map((t) => t.textContent)).toEqual(["Station", "You", "Archive", "Supporters"]);
+  });
 });
 
 describe("/stats's tabs", () => {
@@ -145,6 +178,8 @@ describe("/stats's tabs", () => {
     act(() => list.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })));
     expect(selected()).toBe("you");
     act(() => list.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })));
+    act(() => list.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })));
+    expect(selected()).toBe("supporters");
     act(() => list.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })));
     expect(selected()).toBe("archive");
     const tabbable = [...host!.querySelectorAll('[role="tab"]')].filter((t) => t.getAttribute("tabindex") === "0");

@@ -16,7 +16,7 @@ import { SignalTraffic } from "@/components/library/SignalTraffic";
 import { Listeners } from "@/components/library/Listeners";
 import { OnAir } from "@/components/library/OnAir";
 import { PlaybackFailures } from "@/components/library/PlaybackFailures";
-import { Supporters } from "@/components/library/Supporters";
+import { Supporters, SupportersCard } from "@/components/library/Supporters";
 import { StationSponsors } from "@/components/library/StationSponsors";
 import { cn } from "@/lib/utils/cn";
 import { formatAirDate } from "@/lib/utils/format";
@@ -37,11 +37,9 @@ export default function StatsPage() {
       data-stats-tab={tab}
     >
       <StatsTabs tab={tab} onSelect={setTab} />
-      {/* Supporters is a side card beside the tabs, not in them (2026-11-30,
-          Jackson): it thanks the people who keep the station on, whichever
-          tab is open. A side card rather than its own taskbar window, which
-          would be one more place to find and a fifth button on a phone's
-          taskbar. Beside the panel from lg, sticky; under it on a phone. */}
+      {/* Supporters is a tab of its own, /stats/supporters (2026-12-05,
+          Jackson's approval of 2026-11-30), and on a desktop a small card
+          beside the other tabs points to it. Beside the panel from lg, sticky. */}
       <div className="flex flex-col lg:flex-row lg:items-start gap-4">
         <div
           role="tabpanel"
@@ -53,17 +51,31 @@ export default function StatsPage() {
           {/* Station reads nothing from IndexedDB, so it draws at once; You
               and Archive share one mount, so switching between them does not
               read the library again. */}
-          {tab === "station" ? <StationPanel /> : <LibraryPanels tab={tab} />}
+          {tab === "station" ? (
+            <StationPanel />
+          ) : tab === "supporters" ? (
+            <div className="max-w-3xl">
+              <WidgetErrorBoundary name="Supporters">
+                <Supporters />
+              </WidgetErrorBoundary>
+            </div>
+          ) : (
+            <LibraryPanels tab={tab} />
+          )}
         </div>
-        <aside
-          aria-label="Supporters"
-          data-testid="stats-supporters-card"
-          className="lg:w-[300px] lg:flex-shrink-0 lg:sticky lg:top-2"
-        >
-          <WidgetErrorBoundary name="Supporters">
-            <Supporters />
-          </WidgetErrorBoundary>
-        </aside>
+        {/* The small card on a desktop only, beside every other tab: the
+            whole board is its own tab now (2026-12-05). */}
+        {tab !== "supporters" && (
+          <aside
+            aria-label="Supporters"
+            data-testid="stats-supporters-card"
+            className="hidden md:block lg:w-[260px] lg:flex-shrink-0 lg:sticky lg:top-2"
+          >
+            <WidgetErrorBoundary name="Supporters">
+              <SupportersCard onSeeAll={() => setTab("supporters")} />
+            </WidgetErrorBoundary>
+          </aside>
+        )}
       </div>
     </div>
   );

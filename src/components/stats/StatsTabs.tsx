@@ -1,21 +1,24 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAppPathname } from "@/hooks/useAppPathname";
 import { cn } from "@/lib/utils/cn";
-import { STATS_TABS, parseStatsTab, statsTabHref, type StatsTab } from "@/lib/stats/tabs";
+import { STATS_TABS, onSupportersPath, statsTabFrom, statsTabHref, type StatsTab } from "@/lib/stats/tabs";
 
 /**
  * The tab in the URL, kept in step both ways (UI plan push 6, batch 1).
  *
- * The page is static, so the server always draws the default; the asked tab
- * is read after mount (as useLibraryView does: reading during render made a
+ * The page is static, so the server draws the default, or Supporters on its
+ * own path (/stats/supporters, known from the path on both sides); a query's
+ * tab is read after mount (as useLibraryView does: reading during render made a
  * hydration mismatch that stuck the boot screen, 19c434a). A change replaces
  * the URL rather than pushing it: Back leaves /stats, it does not walk tabs.
  */
 export function useStatsTab(): [StatsTab, (tab: StatsTab) => void] {
-  const [tab, setTabState] = useState<StatsTab>("station");
+  const pathname = useAppPathname();
+  const [tab, setTabState] = useState<StatsTab>(onSupportersPath(pathname) ? "supporters" : "station");
   useEffect(() => {
-    const read = () => setTabState(parseStatsTab(window.location.search));
+    const read = () => setTabState(statsTabFrom(window.location.pathname, window.location.search));
     read();
     window.addEventListener("popstate", read);
     return () => window.removeEventListener("popstate", read);
@@ -44,7 +47,7 @@ export function statsTabId(tab: StatsTab): string {
  * The tablist: the ARIA tabs pattern with automatic activation (Left/Right,
  * Home/End move and select; only the selected tab is in the Tab order).
  * Win98 draws a property sheet's tabs, Night a segmented switch
- * (src/styles/stats.css); a phone gets three equal 44 px tabs.
+ * (src/styles/stats.css); a phone gets four equal 44 px tabs.
  */
 export function StatsTabs({ tab, onSelect }: { tab: StatsTab; onSelect: (tab: StatsTab) => void }) {
   const refs = useRef(new Map<StatsTab, HTMLButtonElement>());

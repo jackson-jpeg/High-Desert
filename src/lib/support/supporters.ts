@@ -4,7 +4,8 @@
  * the repo or the page. A new supporter goes at the top (the list is newest
  * first); a second gift from someone already here goes into their `gifts`.
  *
- * Tiers (Jackson, 2026-11-22) come from the sum of a person's gifts.
+ * Tiers come from the sum of a person's gifts (2026-11-22; the show's lines
+ * since 2026-12-05, Jackson's approval of 2026-11-30).
  */
 export interface Supporter {
   /** "Rachel B.": a first name and an initial with its period. */
@@ -21,7 +22,7 @@ export const SUPPORTERS: readonly Supporter[] = [
   { name: "Craig A.", gifts: [5] },
 ];
 
-export type TierId = "owner" | "night-owl" | "regular" | "caller";
+export type TierId = "area51" | "mels-hole" | "wild-card" | "first-time";
 
 export interface Tier {
   id: TierId;
@@ -30,13 +31,28 @@ export interface Tier {
   min: number;
 }
 
-/** Highest first. `scripts/donor-shoutout.mjs` keeps a copy, held equal by its test. */
+/**
+ * Highest first (Jackson, 2026-11-30): the show's own lines. `scripts/donor-shoutout.mjs`
+ * keeps a copy, held equal by its test.
+ */
 export const TIERS: readonly Tier[] = [
-  { id: "owner", name: "Station Owner", min: 50 },
-  { id: "night-owl", name: "Night Owl", min: 15 },
-  { id: "regular", name: "Regular Caller", min: 10 },
-  { id: "caller", name: "Caller", min: 0 },
+  { id: "area51", name: "Area 51 Caller", min: 100 },
+  { id: "mels-hole", name: "Mel's Hole", min: 50 },
+  { id: "wild-card", name: "Wild Card Line", min: 10 },
+  { id: "first-time", name: "First-Time Caller", min: 0 },
 ];
+
+/** The top line, the one worth reaching for. */
+export const TOP_TIER: Tier = TIERS[0];
+
+/**
+ * What each line gets, in one short line each, listener copy (no em dashes).
+ * Only perks that exist: a new one is listed the day it ships.
+ */
+export const PERKS: Readonly<Partial<Record<TierId, string>>> = {
+  area51: "Your own thank-you on the air, read before anyone else's.",
+  "mels-hole": "A special thank-you on the air, in a sentence of its own.",
+};
 
 /** Everything this person has given. */
 export function totalOf(s: Supporter): number {
@@ -49,17 +65,33 @@ export function tierOf(s: Supporter): Tier {
   return TIERS.find((t) => total >= t.min) ?? TIERS[TIERS.length - 1];
 }
 
-/** People by tier, highest first; inside a tier, the list's own order (newest first). Empty tiers are left out. */
-export function groupByTier(supporters: readonly Supporter[]): { tier: Tier; supporters: Supporter[] }[] {
-  return TIERS.map((tier) => ({ tier, supporters: supporters.filter((s) => tierOf(s).id === tier.id) })).filter(
-    (g) => g.supporters.length > 0,
-  );
+/** Every tier, highest first, with its people in the list's own order (newest first); a tier may be empty. */
+export function lines(supporters: readonly Supporter[]): { tier: Tier; supporters: Supporter[] }[] {
+  return TIERS.map((tier) => ({ tier, supporters: supporters.filter((s) => tierOf(s).id === tier.id) }));
 }
 
-/** "Station Owner, $50 or more. Night Owl, $15 or more. Regular Caller, $10 or more. Caller, any amount." */
+/** People by tier, highest first. Empty tiers are left out. */
+export function groupByTier(supporters: readonly Supporter[]): { tier: Tier; supporters: Supporter[] }[] {
+  return lines(supporters).filter((g) => g.supporters.length > 0);
+}
+
+/** The highest tier anyone holds, with its people; null with nobody. */
+export function topHeld(supporters: readonly Supporter[]): { tier: Tier; supporters: Supporter[] } | null {
+  return groupByTier(supporters)[0] ?? null;
+}
+
+/** "$100 or more", or "Any amount" for the first line. */
+export function tierThreshold(t: Tier): string {
+  return t.min > 0 ? `$${t.min} or more` : "Any amount";
+}
+
+/** "Area 51 Caller, $100 or more. Mel's Hole, $50 or more. Wild Card Line, $10 or more. First-Time Caller, any amount." */
 export function tierLine(): string {
   return TIERS.map((t) => `${t.name}, ${t.min > 0 ? `$${t.min} or more` : "any amount"}.`).join(" ");
 }
+
+/** The Supporters tab's own URL (the on-air thank-you points here). */
+export const SUPPORTERS_PATH = "/stats/supporters";
 
 export const VENMO_HANDLE = "sanger";
 export const VENMO_URL = `https://venmo.com/u/${VENMO_HANDLE}`;
