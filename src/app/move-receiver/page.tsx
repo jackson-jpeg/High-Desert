@@ -16,7 +16,12 @@ export default function MoveReceiverPage() {
   useEffect(() => {
     if (window.parent !== window) return installReceiver();
     setTopLevel(true);
-    void receiveHandoff(window, wwwOriginFor(window.location), (msg) => receiveMove(msg, window.localStorage)).then(
+    const receive = async (msg: Parameters<typeof receiveMove>[0]) => {
+      const r = await receiveMove(msg, window.localStorage);
+      if (r.type !== "hd-move-result") return { ok: false, reason: "no-result" };
+      return r.ok ? { ok: true } : { ok: false, reason: r.reason };
+    };
+    void receiveHandoff(window, wwwOriginFor(window.location), receive).then(
       (r) => {
         if (r === "none") window.location.replace("/");
       },

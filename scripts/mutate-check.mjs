@@ -6715,7 +6715,7 @@ export const MUTATIONS = [
     id: "move-mark-only-verified",
     test: "src/services/origin-move/__tests__/www-side.test.ts",
     file: "src/services/origin-move/www-side.ts",
-    find: "    if (!result.ok) return { moved: false, reason: result.reason };",
+    find: '    if (!result.ok) {\n      if (result.reason === "partitioned") scheduleHandoff(bare);\n      return { moved: false, reason: result.reason };\n    }\n',
     replace: "",
     why: "www is marked moved only on a verified reply",
   },
