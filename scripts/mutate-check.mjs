@@ -68,6 +68,46 @@ const ROOT = path.resolve(import.meta.dirname, "..");
  */
 export const MUTATIONS = [
   {
+    id: "live-rate-in-hero",
+    test: "src/components/live/__tests__/live-station.test.tsx",
+    file: "src/components/live/LiveStation.tsx",
+    find: "      {slot ? <LiveRate row={row} phone /> : null}",
+    replace: "",
+    why: "a phone's Live hero lost the stars and the heart for the show on the air (call-in lines, 2026-12-04)",
+  },
+  {
+    id: "live-rate-in-console",
+    test: "src/components/live/__tests__/live-station.test.tsx",
+    file: "src/components/live/LiveStation.tsx",
+    find: "        {slot ? <LiveRate row={row} /> : null}",
+    replace: "",
+    why: "the desktop console lost the stars and the heart for the show on the air",
+  },
+  {
+    id: "live-rate-only-on-a-show",
+    test: "src/components/live/__tests__/live-station.test.tsx",
+    file: "src/components/live/LiveStation.tsx",
+    find: "        {slot ? <LiveRate row={row} /> : null}",
+    replace: "        <LiveRate row={row} />",
+    why: "a station break offered stars for the show that just ended",
+  },
+  {
+    id: "live-rate-needs-a-row",
+    test: "src/components/live/__tests__/live-station.test.tsx",
+    file: "src/components/live/LiveRate.tsx",
+    find: "  if (!row || row.id == null) return null;\n  return <LiveRateRow row={row} phone={phone} />;",
+    replace: "  return <LiveRateRow row={(row ?? { fileName: \"\", title: \"\" }) as Episode} phone={phone} />;",
+    why: "stars drawn with no library row to keep them in",
+  },
+  {
+    id: "live-favorite-writes-row",
+    test: "src/components/live/__tests__/live-station.test.tsx",
+    file: "src/components/live/LiveRate.tsx",
+    find: "          const now = await toggleFavorite(row.id!);",
+    replace: "          const now = !fav;",
+    why: "the heart on Live said kept and kept nothing",
+  },
+  {
     id: "chat-count-waits-for-answer",
     test: "src/components/live/__tests__/live-chat.test.tsx",
     file: "src/components/live/LiveChat.tsx",

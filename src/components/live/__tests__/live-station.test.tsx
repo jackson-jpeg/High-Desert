@@ -554,4 +554,71 @@ describe("Live screen", () => {
     expect(host.querySelector('[data-testid="live-hero"]')).toBeNull();
     expect(host.querySelector('[data-testid="phone-lines-preview"]')).toBeNull();
   });
+
+  /*
+   * Rate and favorite the show on the air (the lead, 2026-12-04, from the
+   * call-in lines). The stars and the heart are the listener's own row for the
+   * show on the air, written to the library, and the rating goes to the
+   * community average under that show's key. The control: the show before it
+   * (A, also in the library) is untouched.
+   */
+  for (const look of ["night", "win98"] as const) {
+    for (const phone of [true, false]) {
+      it(`rate and favorite the show on the air, ${phone ? "phone (in the hero)" : "desktop (the console)"}, ${look}`, async () => {
+        mobile.value = phone;
+        await db.episodes.clear();
+        const idA = (await db.episodes.add({ fileHash: A.fileHash, fileName: "show-1.mp3", title: "Show 1", archiveIdentifier: "coll" } as never)) as number;
+        const idB = (await db.episodes.add({ fileHash: B.fileHash, fileName: "show-2.mp3", title: "Show 2", archiveIdentifier: "coll" } as never)) as number;
+        try {
+          stationAt(B.start + H + 500);
+          await mount(look);
+          await vi.waitFor(() => q("live-rate"));
+          if (phone) expect(q("live-hero").contains(q("live-rate"))).toBe(true);
+          expect(host.querySelectorAll('[data-testid="live-rate"]')).toHaveLength(1);
+
+          const fav = q("live-favorite");
+          expect(fav.getAttribute("aria-pressed")).toBe("false");
+          await act(async () => fav.click());
+          await vi.waitFor(async () => expect((await db.episodes.get(idB))?.favoritedAt).toBeGreaterThan(0));
+          await vi.waitFor(() => expect(q("live-favorite").getAttribute("aria-pressed")).toBe("true"));
+          expect(q("live-favorite").textContent).toContain("In your favorites");
+
+          const four = q("live-rate").querySelector<HTMLElement>('[aria-label="Rate 4 stars"]')!;
+          await act(async () => four.click());
+          await vi.waitFor(async () => expect((await db.episodes.get(idB))?.rating).toBe(4));
+          const posts = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.filter(([u]) => String(u) === "/api/stats/rate");
+          expect(posts).toHaveLength(1);
+          expect(JSON.parse(String((posts[0][1] as RequestInit).body))).toEqual({ episodeId: "coll--show-2", rating: 4 });
+
+          // Control: the show before it is untouched.
+          const a = await db.episodes.get(idA);
+          expect(a?.favoritedAt).toBeUndefined();
+          expect(a?.rating).toBeUndefined();
+          expect(q("live-rate").textContent).not.toMatch(/\u2014/);
+        } finally {
+          await db.episodes.clear();
+        }
+      });
+    }
+  }
+
+  it("no library row for the show on the air yet: no stars and no heart, nothing to keep them in", async () => {
+    await db.episodes.clear();
+    stationAt(B.start + H + 500);
+    await mount();
+    expect(host.querySelector('[data-testid="live-now-title"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="live-rate"]')).toBeNull();
+  });
+
+  it("a station break: nothing to rate", async () => {
+    await db.episodes.clear();
+    await db.episodes.add({ fileHash: B.fileHash, fileName: "show-2.mp3", title: "Show 2", archiveIdentifier: "coll" } as never);
+    try {
+      stationAt(B.end + 2_000);
+      await mount();
+      expect(host.querySelector('[data-testid="live-rate"]')).toBeNull();
+    } finally {
+      await db.episodes.clear();
+    }
+  });
 });

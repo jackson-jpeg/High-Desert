@@ -27,6 +27,7 @@ import { OnAirLamp } from "./OnAirLamp";
 import { KIND_LABEL, ProgramGuide } from "./ProgramGuide";
 import { LastNight, opensAtFirst } from "./LastNight";
 import { TonightsRequestNote } from "./TonightsRequestNote";
+import { LiveRate } from "./LiveRate";
 import { LiveChat } from "./LiveChat";
 import { LiveChatSheet } from "./LiveChatSheet";
 import { noteFunnelStep } from "@/services/stats/funnel-client";
@@ -289,6 +290,7 @@ function LiveHero({ schedule, look }: { schedule: LiveSchedule; look: Look }) {
       </div>
       {slot ? <NowPlaying slot={slot} now={now} hook={hook} phone /> : <StationBreak until={on?.endsAt ?? now} now={now} />}
       <StationControls phone look={look} slot={slot} />
+      {slot ? <LiveRate row={row} phone /> : null}
     </section>
   );
 }
@@ -408,6 +410,7 @@ function Console({ schedule }: { schedule: LiveSchedule }) {
 
       <div className="px-3 py-3 flex flex-col gap-3">
         {slot ? <NowPlaying slot={slot} now={now} hook={hook} /> : <StationBreak until={on?.endsAt ?? now} now={now} />}
+        {slot ? <LiveRate row={row} /> : null}
         <StationControls />
         {next && <UpNext slot={next} />}
       </div>
