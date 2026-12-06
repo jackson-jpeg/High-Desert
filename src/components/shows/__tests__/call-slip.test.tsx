@@ -94,6 +94,9 @@ describe("the request board's tally", () => {
     expect(draw(10).match(/hd-tally-five/g)).toHaveLength(2);
     expect(draw(10)).not.toContain("hd-tally-rest");
     expect(draw(3)).not.toContain("hd-tally-five");
+    // Four votes are four strokes, not a gate; eight are one gate and three.
+    expect(draw(4)).not.toContain("hd-tally-five");
+    expect(draw(8).match(/hd-tally-five/g)).toHaveLength(1);
   });
 
   it("draws nothing for no votes, never more than the cap, and stays out of the accessibility tree", () => {

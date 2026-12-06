@@ -20,6 +20,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 const { MobileMenuSheet } = await import("@/components/mobile/MobileMenuSheet");
+const { uiSoundsOn, setUiSounds } = await import("@/audio/ui-sounds");
 
 let root: Root;
 let host: HTMLDivElement;
@@ -46,5 +47,30 @@ describe("More > Request Line", () => {
     expect(all.indexOf("Request Line")).toBeLessThan(all.indexOf("Sort Episodes"));
     act(() => item!.click());
     expect(push).toHaveBeenCalledWith("/request-line");
+  });
+});
+
+describe("More > Sounds (docs/UI-PLAN.md)", () => {
+  const sheet = () => createElement(MobileMenuSheet, { open: true, onClose: () => {}, isAdmin: false, onAbout: () => {} });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    setUiSounds(false);
+  });
+
+  it("where Web Audio exists, the switch is drawn and turns the sounds on and off", () => {
+    vi.stubGlobal("AudioContext", function AudioContext() {});
+    act(() => root.render(sheet()));
+    const sw = host.querySelector<HTMLButtonElement>('[data-testid="more-sounds"]');
+    expect(sw?.textContent).toContain("Sounds");
+    expect(sw?.getAttribute("aria-pressed")).toBe("false");
+    act(() => sw!.click());
+    expect(uiSoundsOn()).toBe(true);
+    expect(host.querySelector('[data-testid="more-sounds"]')?.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("control: without Web Audio there is no switch to offer", () => {
+    vi.stubGlobal("AudioContext", undefined);
+    act(() => root.render(sheet()));
+    expect(host.querySelector('[data-testid="more-sounds"]')).toBeNull();
   });
 });

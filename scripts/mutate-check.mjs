@@ -12341,7 +12341,7 @@ export const MUTATIONS = [
   },
   {
     id: "uiplan-sounds-switch-more",
-    test: "src/components/looks/win98/__tests__/start-and-sound.test.tsx",
+    test: "src/components/mobile/__tests__/more-request-line.test.tsx",
     file: "src/components/mobile/MobileMenuSheet.tsx",
     find: "          {uiSounds.supported && (",
     replace: "          {false && (",
