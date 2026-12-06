@@ -290,7 +290,7 @@ function LiveHero({ schedule, look }: { schedule: LiveSchedule; look: Look }) {
       </div>
       {slot ? <NowPlaying slot={slot} now={now} hook={hook} phone /> : <StationBreak until={on?.endsAt ?? now} now={now} />}
       <StationControls phone look={look} slot={slot} />
-      {slot ? <LiveRate row={row} phone /> : null}
+      <LiveRate row={row} phone />
     </section>
   );
 }
@@ -410,7 +410,7 @@ function Console({ schedule }: { schedule: LiveSchedule }) {
 
       <div className="px-3 py-3 flex flex-col gap-3">
         {slot ? <NowPlaying slot={slot} now={now} hook={hook} /> : <StationBreak until={on?.endsAt ?? now} now={now} />}
-        {slot ? <LiveRate row={row} /> : null}
+        <LiveRate row={row} />
         <StationControls />
         {next && <UpNext slot={next} />}
       </div>
