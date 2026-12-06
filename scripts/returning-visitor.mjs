@@ -84,6 +84,8 @@ export function parseArgs(argv) {
  * archive.org probe (`/api/archive/health`, checkArchiveHealth never throws):
  * deploy of 8dedee1, WebKit, 2026-12-06, rolled back on these alone. Other
  * live routes (`/api/live/day`, `/api/live/guest-down`) are still judged.
+ * And the browser's own service-worker update check (`/sw.js?v=<build>`,
+ * not app code; deploy of 5e938d5, WebKit, 2026-12-06, rolled back on it alone).
  */
 /**
  * Where Stats shows this browser's numbers (read from IndexedDB): the You tab
@@ -93,7 +95,7 @@ export function parseArgs(argv) {
  */
 export const STATS_PATH = "/stats?tab=you";
 
-export const NAVIGATION_NOISE = /(?:\/api\/(?:stats\/[a-z]+|live\/(?:time|schedule)|archive\/health)|\/live-api\/requests) due to access control checks/;
+export const NAVIGATION_NOISE = /(?:\/api\/(?:stats\/[a-z]+|live\/(?:time|schedule)|archive\/health)|\/live-api\/requests|\/sw\.js\?v=[a-z0-9]+) due to access control checks/;
 
 /**
  * A Next.js RSC fetch (`<path>?_rsc=<id>`, a link's prefetch or a client

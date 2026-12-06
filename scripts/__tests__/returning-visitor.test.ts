@@ -81,6 +81,13 @@ describe("judgeRevisit", () => {
     const search = "Fetch API cannot load http://127.0.0.1:3003/api/archive/search due to access control checks.";
     expect(judgeRevisit({ ...good, pageErrors: [search] }).ok).toBe(false);
   });
+
+  it("the browser's service-worker update check cut off by the navigation is noise; the worker's other files are not (5e938d5)", () => {
+    const sw = "Fetch API cannot load http://127.0.0.1:3003/sw.js?v=5e938d5 due to access control checks.";
+    expect(judgeRevisit({ ...good, pageErrors: [sw] }).ok).toBe(true);
+    const shell = "Fetch API cannot load http://127.0.0.1:3003/offline.html due to access control checks.";
+    expect(judgeRevisit({ ...good, pageErrors: [shell] }).ok).toBe(false);
+  });
 });
 
 describe("parseArgs", () => {
