@@ -91,9 +91,20 @@ export const STATS_PATH = "/stats?tab=you";
 
 export const NAVIGATION_NOISE = /(?:\/api\/(?:stats\/[a-z]+|live\/time)|\/live-api\/requests) due to access control checks/;
 
+/**
+ * A Next.js RSC fetch (`<path>?_rsc=<id>`, a link's prefetch or a client
+ * navigation) that the check's own navigation cuts off. Next's router catches
+ * it: a prefetch is dropped, a navigation falls back to a full page load. The
+ * Library and Stats checks above still judge whether the page loaded (deploy
+ * of 8e912a4, WebKit, 2026-12-06: `/request-line?_rsc=`, the Library's link
+ * to the Request Line, rolled back on this alone). A plain fetch of the same
+ * path is still judged.
+ */
+export const RSC_NOISE = /\/[a-z0-9/-]*\?_rsc=[A-Za-z0-9_-]+ due to access control checks/;
+
 export function judgeRevisit(r) {
   const problems = [];
-  const pageErrors = r.pageErrors.filter((e) => !NAVIGATION_NOISE.test(e));
+  const pageErrors = r.pageErrors.filter((e) => !NAVIGATION_NOISE.test(e) && !RSC_NOISE.test(e));
   if (!r.primed) problems.push("profile was never primed");
   if (r.libraryRows < 1) problems.push(`Library showed no rows within ${LIBRARY_DEADLINE_MS / 1000}s`);
   if (r.libraryTimedOut) problems.push("Library said it was taking too long");

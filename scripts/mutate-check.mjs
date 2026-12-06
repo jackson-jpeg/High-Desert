@@ -8941,6 +8941,22 @@ export const MUTATIONS = [
     why: "a returning visitor's empty Library would pass the post-deploy check",
   },
   {
+    id: "returning-noise-rsc",
+    test: "scripts/__tests__/returning-visitor.test.ts",
+    file: "scripts/returning-visitor.mjs",
+    find: "!NAVIGATION_NOISE.test(e) && !RSC_NOISE.test(e)",
+    replace: "!NAVIGATION_NOISE.test(e)",
+    why: "an RSC prefetch cut off by the check's own navigation rolled back a good deploy (8e912a4, WebKit, 2026-12-06)",
+  },
+  {
+    id: "returning-noise-rsc-only",
+    test: "scripts/__tests__/returning-visitor.test.ts",
+    file: "scripts/returning-visitor.mjs",
+    find: "export const RSC_NOISE = /\\/[a-z0-9/-]*\\?_rsc=[A-Za-z0-9_-]+ due to access control checks/;",
+    replace: "export const RSC_NOISE = /\\/[a-z0-9/-]*(\\?_rsc=[A-Za-z0-9_-]+)? due to access control checks/;",
+    why: "excusing a plain fetch of a page would hide a real failure",
+  },
+  {
     id: "returning-noise-clock-sync",
     test: "scripts/__tests__/returning-visitor.test.ts",
     file: "scripts/returning-visitor.mjs",

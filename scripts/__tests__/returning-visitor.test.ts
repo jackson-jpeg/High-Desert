@@ -57,6 +57,14 @@ describe("judgeRevisit", () => {
     expect(judgeRevisit({ ...good, pageErrors: [schedule] }).ok).toBe(false);
   });
 
+  it("a Next.js RSC fetch cut off by the navigation is noise; the same page fetched plainly is not", () => {
+    const rsc = "Fetch API cannot load http://127.0.0.1:3003/request-line?_rsc=P_aoUsy0Wh8ikTP7 due to access control checks.";
+    expect(judgeRevisit({ ...good, pageErrors: [rsc] }).ok).toBe(true);
+    const plain = "Fetch API cannot load http://127.0.0.1:3003/request-line due to access control checks.";
+    expect(judgeRevisit({ ...good, pageErrors: [plain] }).ok).toBe(false);
+    expect(judgeRevisit({ ...good, pageErrors: [rsc, "TypeError: x is undefined"] }).ok).toBe(false);
+  });
+
   it("the Library's Request Line read cut off by the navigation is noise; another chat route is not", () => {
     const requests = "Fetch API cannot load http://127.0.0.1:3003/live-api/requests due to access control checks.";
     expect(judgeRevisit({ ...good, pageErrors: [requests] }).ok).toBe(true);
