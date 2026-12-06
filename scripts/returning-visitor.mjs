@@ -79,7 +79,11 @@ export function parseArgs(argv) {
  * 2026-11-17, rolled back on this alone). So is the Library's Request Line
  * read (`/live-api/requests`, src/services/live/request-client.ts, whose
  * call() catches it: deploy of 1ea40a5, WebKit, 2026-12-05, rolled back on
- * this alone).
+ * this alone). And the station's schedule (`/api/live/schedule`,
+ * fetchSchedule in src/services/live/browser-station.ts returns null) and the
+ * archive.org probe (`/api/archive/health`, checkArchiveHealth never throws):
+ * deploy of 8dedee1, WebKit, 2026-12-06, rolled back on these alone. Other
+ * live routes (`/api/live/day`, `/api/live/guest-down`) are still judged.
  */
 /**
  * Where Stats shows this browser's numbers (read from IndexedDB): the You tab
@@ -89,7 +93,7 @@ export function parseArgs(argv) {
  */
 export const STATS_PATH = "/stats?tab=you";
 
-export const NAVIGATION_NOISE = /(?:\/api\/(?:stats\/[a-z]+|live\/time)|\/live-api\/requests) due to access control checks/;
+export const NAVIGATION_NOISE = /(?:\/api\/(?:stats\/[a-z]+|live\/(?:time|schedule)|archive\/health)|\/live-api\/requests) due to access control checks/;
 
 /**
  * A Next.js RSC fetch (`<path>?_rsc=<id>`, a link's prefetch or a client

@@ -53,8 +53,8 @@ describe("judgeRevisit", () => {
   it("the clock sync cut off by the navigation is noise; another live route is not", () => {
     const clock = "Fetch API cannot load http://127.0.0.1:3003/api/live/time due to access control checks.";
     expect(judgeRevisit({ ...good, pageErrors: [clock] }).ok).toBe(true);
-    const schedule = "Fetch API cannot load http://127.0.0.1:3003/api/live/schedule due to access control checks.";
-    expect(judgeRevisit({ ...good, pageErrors: [schedule] }).ok).toBe(false);
+    const vote = "Fetch API cannot load http://127.0.0.1:3003/api/live/guest-down due to access control checks.";
+    expect(judgeRevisit({ ...good, pageErrors: [vote] }).ok).toBe(false);
   });
 
   it("a Next.js RSC fetch cut off by the navigation is noise; the same page fetched plainly is not", () => {
@@ -70,6 +70,16 @@ describe("judgeRevisit", () => {
     expect(judgeRevisit({ ...good, pageErrors: [requests] }).ok).toBe(true);
     const messages = "Fetch API cannot load http://127.0.0.1:3003/live-api/messages due to access control checks.";
     expect(judgeRevisit({ ...good, pageErrors: [messages] }).ok).toBe(false);
+  });
+
+  it("the station's schedule and the archive.org probe cut off by the navigation are noise; a past day's read is not (8dedee1, 2026-12-06)", () => {
+    const sched = "Fetch API cannot load http://127.0.0.1:3003/api/live/schedule due to access control checks.";
+    const health = "Fetch API cannot load http://127.0.0.1:3003/api/archive/health due to access control checks.";
+    expect(judgeRevisit({ ...good, pageErrors: [health, sched, sched] }).ok).toBe(true);
+    const day = "Fetch API cannot load http://127.0.0.1:3003/api/live/day?day=2026-12-05 due to access control checks.";
+    expect(judgeRevisit({ ...good, pageErrors: [day] }).ok).toBe(false);
+    const search = "Fetch API cannot load http://127.0.0.1:3003/api/archive/search due to access control checks.";
+    expect(judgeRevisit({ ...good, pageErrors: [search] }).ok).toBe(false);
   });
 });
 
