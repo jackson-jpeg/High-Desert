@@ -249,6 +249,7 @@ function sources(over: Partial<Record<string, () => Promise<unknown>>> = {}) {
     topShows: async () => [{ episodeId: "coll--ep_a", plays: 139 }],
     places: async () => ({ calls: 135, callers: 65, unplaced: 95, top: [{ place: "Los Angeles", calls: 5 }] }),
     failures: async () => [],
+    feedback: async () => [],
     guard: async () => ({ trips: [], swaps: [], verify: { at: "2026-10-05T15:21:00Z", day: "2026-10-06", candidates: 64, walked: 3, bad: [], unreadable: 0, left: 0 } }),
     mutations: async () => ({ result: MUTATION_RUN, full: MUTATION_RUN, running: null }),
     close: async () => {},
@@ -258,6 +259,25 @@ function sources(over: Partial<Record<string, () => Promise<unknown>>> = {}) {
 
 describe("the digest itself", () => {
   const NOW = "2026-10-05T17:40:00Z";
+
+  it("Feedback: left out of a quiet week; a week's words are listed newest first, one line each, cut and never markdown", async () => {
+    const quiet = render({ day: "2026-10-05", writtenAt: NOW, ...(await gather(sources(), NOW)) });
+    expect(quiet).not.toContain("## Feedback");
+    const feedback = async () => [
+      { at: "2026-10-05T03:00:00Z", body: "Skips **every** few\nseconds | [link](x)", route: "live", look: "night", device: "phone" },
+      { at: "2026-10-04T01:00:00Z", body: "y".repeat(400), route: null, look: null, device: null },
+    ];
+    const md = render({ day: "2026-10-05", writtenAt: NOW, ...(await gather(sources({ feedback }), NOW)) });
+    const section = md.slice(md.indexOf("## Feedback"), md.indexOf("##", md.indexOf("## Feedback") + 3));
+    expect(section).toContain("2 this week, newest first:");
+    expect(section).toContain('- Mon 5 Oct, 03:00 UTC (live, night, phone): "Skips   every   few seconds    link (x)"');
+    expect(section).toContain(`: "${"y".repeat(300)}"`);
+    expect(section).not.toContain("y".repeat(301));
+    // Control: a source that cannot be read says so instead of "none".
+    const broken = render({ day: "2026-10-05", writtenAt: NOW, ...(await gather(sources({ feedback: async () => { throw new Error("no table"); } }), NOW)) });
+    expect(broken).not.toContain("## Feedback");
+    expect(broken).toContain("**Could not read:** feedback.");
+  });
 
   it("a quiet week: nothing needs you, every section says something, one screen, no em dash", async () => {
     const md = render({ day: "2026-10-05", writtenAt: NOW, ...(await gather(sources(), NOW)) });

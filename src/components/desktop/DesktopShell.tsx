@@ -1,5 +1,6 @@
 "use client";
 
+import { FeedbackHost } from "./FeedbackDialog";
 import { cn } from "@/lib/utils/cn";
 import dynamic from "next/dynamic";
 import { MenuBar } from "@/components/win98";
@@ -438,6 +439,7 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
 
       {/* Toast notifications */}
       <Toaster />
+      <FeedbackHost />
 
       {/* Each is gated on its own open state, not merely lazily imported: these
           components render null when closed, so mounting them unconditionally

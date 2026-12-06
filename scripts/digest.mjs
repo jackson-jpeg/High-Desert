@@ -396,9 +396,25 @@ export function mutationLine(m, now) {
   return `- Mutations: ${kind} on ${sha} (${when}${took}): ${what}${score}${old}${going}`;
 }
 
+/**
+ * What listeners sent this week (Send feedback, 2026-12-06), newest first.
+ * Their words are their own: one line each, cut at 300 characters, quoted,
+ * never rendered as markdown. Where and how it was sent stand beside each.
+ */
+export function feedbackLines(rows) {
+  const out = [`${rows.length} this week, newest first:`];
+  for (const r of rows) {
+    const when = SHORT_FMT.format(new Date(r.at));
+    const from = [r.route, r.look, r.device].filter(Boolean).join(", ");
+    const words = String(r.body ?? "").replace(/\s+/g, " ").replace(/[`*_<>[\]#|]/g, " ").slice(0, 300);
+    out.push(`- ${when} UTC${from ? ` (${from})` : ""}: "${words}"`);
+  }
+  return out;
+}
+
 /** The digest as markdown. No em dashes anywhere (CLAUDE.md, user-facing copy). */
 export function render(d) {
-  const { day, writtenAt, status, release, funnel, handover, traffic, topShows, places, disk, evidence, titleOf, missing = [], guard, mutations } = d;
+  const { day, writtenAt, status, release, funnel, handover, traffic, topShows, places, disk, evidence, titleOf, missing = [], guard, mutations, feedback } = d;
   const station = stationGuardLines(guard, titleOf, writtenAt);
   const L = [];
   L.push(`# High Desert, week to ${DAY_FMT.format(new Date(`${day}T00:00:00Z`))}`);
@@ -461,6 +477,15 @@ export function render(d) {
   L.push("");
   for (const l of station.lines) L.push(l);
   L.push("");
+
+  // Only a week with feedback has the section: a quiet week stays one screen,
+  // and a source that could not be read is named under Needs you.
+  if (feedback?.length) {
+    L.push("## Feedback");
+    L.push("");
+    for (const l of feedbackLines(feedback)) L.push(l);
+    L.push("");
+  }
 
   L.push("## The week");
   L.push("");
@@ -655,6 +680,12 @@ export function productionSources(env) {
         [since, ADVISORY_KINDS],
       );
     },
+    async feedback(since) {
+      return q(
+        `SELECT at, body, route, look, device FROM feedback WHERE at >= $1 ORDER BY at DESC LIMIT 50`,
+        [since],
+      );
+    },
     async guard(since) {
       const trips = await q(
         `SELECT file_hash AS "fileHash", cut_at AS "cutAt", replacement, clients, kinds
@@ -734,6 +765,7 @@ export async function gather(sources, now) {
     places: await safe("the phone lines", () => sources.places(weekAgo), null),
     disk: await safe("disk", () => sources.disk(), null),
     guard: await safe("the station guard", () => sources.guard(weekAgo), null),
+    feedback: await safe("feedback", () => sources.feedback(weekAgo), null),
     mutations: await safe("the mutation run", () => sources.mutations(), null),
     evidence,
     titleOf,

@@ -1,5 +1,6 @@
 "use client";
 
+import { openFeedback } from "@/components/desktop/FeedbackDialog";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils/cn";
@@ -359,6 +360,18 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
               </span>
             </button>
           )}
+
+          <button
+            onClick={() => {
+              openFeedback();
+              hide();
+            }}
+            data-testid="more-feedback"
+            className="w-full text-left px-4 py-3 text-hd-14 min-h-[48px] text-desktop-gray cursor-pointer active:bg-white/[0.06] transition-colors-fast flex items-center gap-3 rounded-lg"
+          >
+            <span className="w-[24px] text-center text-hd-14 text-bevel-dark/85">{"\u270E"}</span>
+            <span>Send feedback</span>
+          </button>
 
           <button
             onClick={() => {

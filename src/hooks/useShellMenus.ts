@@ -1,6 +1,7 @@
 "use client";
 
 import { sortLabel } from "@/lib/library/sort-keys";
+import { openFeedback } from "@/components/desktop/FeedbackDialog";
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import type { Menu } from "@/components/win98";
@@ -180,6 +181,7 @@ export function useShellMenus(actions: ShellMenuActions): Menu[] {
           { label: "Install App...", onClick: onInstall },
           { separator: true as const, label: "" },
         ] : []),
+        { label: "Send Feedback...", onClick: openFeedback },
         { label: "About High Desert", onClick: onAbout },
       ],
     },

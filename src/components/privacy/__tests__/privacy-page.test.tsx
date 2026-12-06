@@ -37,8 +37,8 @@ describe("the privacy page", () => {
     expect(d.querySelector("h1")?.textContent).toBe("Privacy");
     const time = d.querySelector('[data-testid="privacy-policy"] time');
     expect(time?.getAttribute("datetime")).toBe(PRIVACY_EFFECTIVE);
-    expect(PRIVACY_EFFECTIVE).toBe("2026-11-19");
-    expect(time?.parentElement?.textContent).toBe("Effective 19 November 2026");
+    expect(PRIVACY_EFFECTIVE).toBe("2026-12-06");
+    expect(time?.parentElement?.textContent).toBe("Effective 6 December 2026");
     expect(text(d)).toContain(DNT_SENTENCE);
     expect(DNT_SENTENCE).toBe(
       "High Desert's own counting does not follow you to other sites and shares nothing with anyone, so the site treats every visitor the same way whether or not your browser sends a Do Not Track signal.",
@@ -58,6 +58,9 @@ describe("the privacy page", () => {
     // The phone lines' retention and the server logs'.
     expect(t).toContain("Phone line messages are deleted after 7 days");
     expect(t).toContain("These logs are kept for 13 months and then deleted.");
+    // Less of a guest and feedback (2026-12-06), and how long each is kept.
+    expect(t).toContain("If you ask for less of a guest on the Live page, the server keeps that with the same kind of one-way code, for 90 days.");
+    expect(t).toContain("If you send feedback, the server keeps your words with the part of the site you sent them from, your look and your kind of device, for a year.");
     // The one outside party the browser talks to.
     expect(t).toContain("your browser usually fetches the audio straight from archive.org");
     expect(t).toContain("We do not sell or share what we keep.");

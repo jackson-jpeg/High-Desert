@@ -3,6 +3,7 @@
 import { Dialog, Button } from "@/components/win98";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { openFeedback } from "./FeedbackDialog";
 
 interface AboutDialogProps {
   open: boolean;
@@ -155,6 +156,19 @@ export function AboutDialog({
               .
             </p>
           </div>
+
+          {/* Feedback (2026-12-06): the way to it from every look, Win98's Start menu included. */}
+          <button
+            type="button"
+            data-testid="about-feedback"
+            onClick={() => {
+              onClose();
+              openFeedback();
+            }}
+            className="self-start text-hd-9 text-desert-amber/85 hover:text-desert-amber underline underline-offset-2 cursor-pointer min-h-touch md:min-h-0"
+          >
+            Send feedback
+          </button>
 
           <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-bevel-dark/20 to-transparent" />
 

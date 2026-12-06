@@ -28,6 +28,8 @@ for a page with an effective date and a Do Not Track line (CalOPPA).
 | Once-a-minute check-in, deleted minutes after leaving | `src/hooks/usePresence.ts` (`HEARTBEAT_MS`), `src/services/stats/db/presence.ts` (`ACTIVE_WINDOW_MS`, the prune) |
 | Tune-ins: place, no id, public on Stats, 7 days | `scripts/schema.sql` (`visitor_tuneins`), `src/services/stats/db/visitors.ts` (`TUNEIN_RETENTION_DAYS`), `src/components/library/Listeners.tsx` |
 | Ratings keyed by an HMAC of the address bucket | `scripts/schema.sql` (`rating_votes.voter`) |
+| Less of a guest: the same HMAC, 90 days (2026-12-06) | `scripts/schema.sql` (`guest_downs`), `src/services/live/guest-downs.ts` (`GUEST_DOWN_DAYS`, the prune), `src/app/api/live/guest-down/route.ts` |
+| Feedback: the words, route, look and device, a year, nothing else (2026-12-06) | `scripts/schema.sql` (`feedback`), `src/services/stats/db/feedback.ts` (`KEEP_DAYS`), `src/app/api/feedback/route.ts` |
 | `hd_look`: 400 days; the phone split 2026-11-18 to 2026-12-01 | `src/lib/look/look.ts`, `src/lib/look/split.ts` (`SPLIT_FROM`, `SPLIT_UNTIL` exclusive) |
 | `hd_live_caller`: set on opening Live or the Request Line, signed random id, 400 days, what keys on it | `services/live/lib/caller.mjs`, `services/live/lib/config.mjs`, `services/live/lib/app.mjs` (`callerOf` from `stream` and `getRequests`), `docs/live-chat.md` |
 | `hd_live_admin`: admin only | `services/live/lib/config.mjs` (`ADMIN_COOKIE`) |

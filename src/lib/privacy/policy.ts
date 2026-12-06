@@ -10,8 +10,8 @@
 export const PRIVACY_PATH = "/privacy";
 
 /** The day this version took effect (ISO, UTC). */
-export const PRIVACY_EFFECTIVE = "2026-11-19";
-export const PRIVACY_EFFECTIVE_LABEL = "19 November 2026";
+export const PRIVACY_EFFECTIVE = "2026-12-06";
+export const PRIVACY_EFFECTIVE_LABEL = "6 December 2026";
 
 export const PRIVACY_TITLE = "Privacy";
 export const PRIVACY_DESCRIPTION =
@@ -50,6 +50,8 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
       "While a page is open it checks in about once a minute with a random id for that page load, so the site can show how many people are here right now. That record is deleted a few minutes after you leave.",
       "When you tune in to the station, your approximate place is added, with no id, to the public Tuning in from list on the Stats page, and kept for 7 days.",
       "If you rate a show, the server keeps your rating with a one-way code made from your network address, so each connection rates a show once. The address itself is not kept with it.",
+      "If you ask for less of a guest on the Live page, the server keeps that with the same kind of one-way code, for 90 days.",
+      "If you send feedback, the server keeps your words with the part of the site you sent them from, your look and your kind of device, for a year. Nothing else about you is kept with them.",
     ],
   },
   {

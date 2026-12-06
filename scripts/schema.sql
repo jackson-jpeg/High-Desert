@@ -512,6 +512,20 @@ CREATE TABLE IF NOT EXISTS guest_downs (
   PRIMARY KEY (guest, voter)
 );
 
+-- Listener feedback (2026-12-06, the call-in lines asked for "a small
+-- feedback link"): what a listener typed, the area it was sent from and the
+-- look and device, nothing else. No session, address, agent or id. Read by
+-- the weekly digest (scripts/digest.mjs, "Feedback"). Kept a year.
+CREATE TABLE IF NOT EXISTS feedback (
+  id     bigserial   PRIMARY KEY,
+  at     timestamptz NOT NULL DEFAULT now(),
+  body   text        NOT NULL CHECK (length(body) BETWEEN 1 AND 1000),
+  route  text        CHECK (route IN ('welcome', 'library', 'radio', 'stats', 'live', 'show', 'other')),
+  look   text        CHECK (look IN ('win98', 'night')),
+  device text        CHECK (device IN ('phone', 'desktop'))
+);
+CREATE INDEX IF NOT EXISTS feedback_at_idx ON feedback (at);
+
 CREATE TABLE IF NOT EXISTS dsp_daily (
   day   date   NOT NULL,
   event text   NOT NULL CHECK (event IN (
