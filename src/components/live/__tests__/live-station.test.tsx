@@ -642,6 +642,41 @@ describe("Live screen", () => {
     }
   }
 
+  it("Less of this guest: one button per guest of the show on the air; it remembers, sends the vote, and takes it back", async () => {
+    await db.episodes.clear();
+    localStorage.removeItem("hd-guest-downs");
+    await db.episodes.add({ fileHash: B.fileHash, fileName: "show-2.mp3", title: "Show 2", guestName: "Guest Two & Guest Deux", archiveIdentifier: "coll" } as never);
+    try {
+      stationAt(B.start + H + 500);
+      await mount();
+      await vi.waitFor(() => q("live-rate"));
+      const buttons = () => [...host.querySelectorAll<HTMLElement>('[data-testid="live-less-of"]')];
+      expect(buttons().map((b) => b.textContent)).toEqual(["Less of Guest Two", "Less of Guest Deux"]);
+      await act(async () => buttons()[0].click());
+      expect(buttons()[0].getAttribute("aria-pressed")).toBe("true");
+      expect(buttons()[1].getAttribute("aria-pressed")).toBe("false");
+      expect(JSON.parse(localStorage.getItem("hd-guest-downs")!)).toEqual(["guest two"]);
+      const votes = () =>
+        (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls
+          .filter(([u]) => String(u) === "/api/live/guest-down")
+          .map(([, init]) => JSON.parse(String((init as RequestInit).body)));
+      expect(votes()).toEqual([{ guest: "Guest Two", down: true }]);
+      // Remembered on the next visit.
+      act(() => root.render(<></>));
+      await mount();
+      await vi.waitFor(() => expect(buttons()[0]?.getAttribute("aria-pressed")).toBe("true"));
+      // And taken back.
+      await act(async () => buttons()[0].click());
+      expect(buttons()[0].getAttribute("aria-pressed")).toBe("false");
+      expect(JSON.parse(localStorage.getItem("hd-guest-downs")!)).toEqual([]);
+      expect(votes().at(-1)).toEqual({ guest: "Guest Two", down: false });
+      expect(q("live-rate").textContent).not.toMatch(/\u2014/);
+    } finally {
+      await db.episodes.clear();
+      localStorage.removeItem("hd-guest-downs");
+    }
+  });
+
   it("no library row for the show on the air yet: no stars and no heart, nothing to keep them in", async () => {
     await db.episodes.clear();
     stationAt(B.start + H + 500);

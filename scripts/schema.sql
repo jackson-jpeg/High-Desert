@@ -499,6 +499,19 @@ CREATE TABLE IF NOT EXISTS sponsor_daily (
 -- Switches flipped (`level-on` ...), shows started with each on (`play-*`),
 -- and every fallback to plain playback (`unavailable-*`, `fallback-*`).
 -- Counters only: no session, no address, no id.
+-- "Less of this guest" (2026-12-06, the call-in lines: listeners asked for
+-- less Linda Moulton Howe and Sean David Morton): one row per guest
+-- (guestsOf key, lower case) per voter. `voter` is voterId(), an HMAC under
+-- RATING_VOTER_SECRET, never an address. A guest turned down by 3 distinct
+-- voters in 90 days waits behind the other fan favorites (buildDay); their
+-- own date still airs. Rows older than 90 days are pruned on each write.
+CREATE TABLE IF NOT EXISTS guest_downs (
+  guest text        NOT NULL CHECK (length(guest) BETWEEN 3 AND 120),
+  voter text        NOT NULL CHECK (voter ~ '^[0-9a-f]{64}$'),
+  at    timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (guest, voter)
+);
+
 CREATE TABLE IF NOT EXISTS dsp_daily (
   day   date   NOT NULL,
   event text   NOT NULL CHECK (event IN (

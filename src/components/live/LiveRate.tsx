@@ -5,6 +5,10 @@ import { cn } from "@/lib/utils/cn";
 import { toggleFavorite } from "@/services/episodes/management";
 import { toast } from "@/stores/toast-store";
 import { EpisodeRating, useCommunityRating } from "@/components/library/EpisodeRating";
+import { useState } from "react";
+import { guestNames, guestsOf } from "@/lib/live/schedule";
+import { shownGuest } from "@/lib/library/guest";
+import { downedHere, setGuestDown } from "@/services/live/guest-down-client";
 
 /**
  * Rate and favorite the show on the air, right on the Live screen (the lead,
@@ -48,6 +52,39 @@ function LiveRateRow({ row, phone }: { row: Episode; phone: boolean }) {
         {fav ? "In your favorites" : "Favorite"}
       </button>
       <EpisodeRating episode={row} communityRating={community} />
+      {guestNames(shownGuest(row))
+        .slice(0, 2)
+        .map((g) => (
+          <LessOf key={g} guest={g} />
+        ))}
     </div>
+  );
+}
+
+/**
+ * "Less of this guest" (the call-in lines, 2026-12-04: listeners asked for
+ * less Linda Moulton Howe and Sean David Morton). Enough listeners and the
+ * station's fan favorites put that guest at the back of the line; their own
+ * dates still air.
+ */
+function LessOf({ guest }: { guest: string }) {
+  const [down, setDown] = useState(() => downedHere().has(guestsOf(guest)[0] ?? ""));
+  return (
+    <button
+      type="button"
+      data-testid="live-less-of"
+      aria-pressed={down}
+      onClick={() => {
+        const now = setGuestDown(guest, !down);
+        setDown(now);
+        toast.info(now ? `Noted. The station will lean away from ${guest}.` : `Taken back. ${guest} is in the running as before.`);
+      }}
+      className={cn(
+        "w98-font text-hd-caption cursor-pointer min-h-touch md:min-h-0 px-2 md:py-0.5 underline underline-offset-2",
+        down ? "text-desert-amber" : "text-bevel-dark",
+      )}
+    >
+      {down ? `Asked for less of ${guest} (undo)` : `Less of ${guest}`}
+    </button>
   );
 }

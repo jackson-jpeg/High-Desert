@@ -193,6 +193,12 @@ export interface BuildInputs {
   catalog: readonly CatalogRow[];
   /** Community plays by community key — a snapshot. Missing = 0. */
   plays: ReadonlyMap<string, number>;
+  /**
+   * Guests listeners asked for less of (`guestsOf` keys; the thumbs-down on
+   * Live, 2026-12-06, `loadDownedGuests`). Their shows wait behind every
+   * other fan favorite; on their own date they air as always.
+   */
+  downedGuests?: ReadonlySet<string>;
 }
 
 // ---------------------------------------------------------------------------
@@ -351,10 +357,15 @@ export function toSlot(row: CatalogRow, kind: SlotKind, start: number, end: numb
  * Seth Shostak" is two. Lower case, trimmed; an empty field is nobody.
  */
 export function guestsOf(field: string | null | undefined): string[] {
+  return guestNames(field).map((g) => g.toLowerCase());
+}
+
+/** The people in a guest field as written ("Linda Moulton Howe"), for showing them; `guestsOf` is the key. */
+export function guestNames(field: string | null | undefined): string[] {
   if (!field) return [];
   return field
     .split(/\s*(?:&|,|;|\band\b)\s*/i)
-    .map((g) => g.trim().toLowerCase())
+    .map((g) => g.trim())
     .filter((g) => g.length > 2);
 }
 
@@ -394,7 +405,7 @@ export function buildDay(day: string, inputs: BuildInputs, history: readonly Day
     const own = showSeason(r.title);
     return own === null || own === season;
   };
-  const favorites = ranking.filter(
+  const eligible = ranking.filter(
     (r) =>
       isProgrammable(r) &&
       !today.has(r.fileHash) &&
@@ -402,6 +413,10 @@ export function buildDay(day: string, inputs: BuildInputs, history: readonly Day
       !(r.airDate && comingUp.has(r.airDate.slice(5, 10))) &&
       inSeason(r),
   );
+  // A favorite with a guest listeners asked for less of goes to the back of
+  // the line, in its own order (call-in lines, 2026-12-04).
+  const downed = (r: CatalogRow) => guestsOf(r.guestName).some((g) => inputs.downedGuests?.has(g) ?? false);
+  const favorites = [...eligible.filter((r) => !downed(r)), ...eligible.filter(downed)];
   const onToday = new Set<string>();
   // The lengths packing may count on: shows a filler can take without
   // repeating one from the last REPEAT_WINDOW_DAYS.

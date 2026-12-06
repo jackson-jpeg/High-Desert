@@ -7,6 +7,7 @@ import {
   REPEAT_WINDOW_DAYS,
   GUEST_GAP_DAYS,
   guestsOf,
+  guestNames,
   isAirable,
   addDays,
   applyOutageSwap,
@@ -271,6 +272,33 @@ describe("fan favorites and the repeat rule", () => {
     expect(later.slots[0].fileHash).toBe(a2.fileHash);
   });
 
+  it("a guest listeners asked for less of waits behind every other favorite; their own date still airs (call-in lines, 2026-12-04)", () => {
+    const g = (name: string, guest: string, airDate = "1990-01-01") => ({ ...row(name, airDate), guestName: guest });
+    const howe = g("howe-1", "Linda Moulton Howe");
+    const morton = g("morton-1", "Sean David Morton & Art's Producer");
+    const dames = g("dames-1", "Major Ed Dames");
+    const today = g("howe-today", "Linda Moulton Howe", "1997-06-10");
+    const cat = [howe, morton, dames, today, ...catalog];
+    const p = plays([[howe, 9000], [morton, 8000], [dames, 10]]);
+    // Control: without the vote, most played first.
+    const before = hashes(buildDay("2026-06-10", { catalog: cat, plays: p }, []));
+    expect(before.indexOf(howe.fileHash)).toBeLessThan(before.indexOf(dames.fileHash));
+    const downed = new Set(["linda moulton howe", "sean david morton"]);
+    const after = buildDay("2026-06-10", { catalog: cat, plays: p, downedGuests: downed }, []);
+    const order = hashes(after);
+    // Her own date airs first as always.
+    expect(order[0]).toBe(today.fileHash);
+    expect(after.slots[0].kind).toBe("on-this-date");
+    // Ed Dames, with 10 plays, now comes before either of them, and so does every other favorite.
+    expect(order).toContain(dames.fileHash);
+    for (const h of [howe.fileHash, morton.fileHash]) {
+      if (order.includes(h)) expect(order.indexOf(h)).toBeGreaterThan(order.indexOf(dames.fileHash));
+    }
+    const favoritesBefore = after.slots.filter((s) => s.kind === "fan-favorite").map((s) => s.fileHash);
+    const firstDowned = favoritesBefore.findIndex((h) => h === howe.fileHash || h === morton.fileHash);
+    if (firstDowned >= 0) expect(favoritesBefore.slice(firstDowned).every((h) => h === howe.fileHash || h === morton.fileHash)).toBe(true);
+  });
+
   it("a holiday show is a favorite only in its own season", () => {
     // Dated 2 December, so on 3 December it is not held for its date (24 December would be).
     const xmas = row("Christmas Open Lines", "1998-12-02");
@@ -288,6 +316,13 @@ describe("fan favorites and the repeat rule", () => {
     const march = hashes(buildDay("2026-03-03", inp, []));
     expect(march).not.toContain(xmas.fileHash);
     expect(march).not.toContain(g2g.fileHash);
+  });
+});
+
+describe("guestNames", () => {
+  it("the same people as guestsOf, as written", () => {
+    expect(guestNames("Linda Moulton Howe & Whitley Strieber")).toEqual(["Linda Moulton Howe", "Whitley Strieber"]);
+    expect(guestNames(null)).toEqual([]);
   });
 });
 

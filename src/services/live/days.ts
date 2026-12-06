@@ -29,6 +29,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { pool } from "@/services/stats/db/pool";
+import { loadDownedGuests } from "@/services/live/guest-downs";
 import {
   REPEAT_WINDOW_DAYS,
   STATION_ID_SEC,
@@ -121,6 +122,8 @@ export interface DayDeps {
   loadAudioChecks?: () => Promise<AudioChecks>;
   /** The mirror's pinned set, for choosing a verify swap. Null: not known. */
   loadPinned?: () => Promise<ReadonlySet<string> | null>;
+  /** Guests listeners asked for less of (`loadDownedGuests`). */
+  loadDownedGuests?: () => Promise<ReadonlySet<string>>;
   log?: (line: string) => void;
   loadOverrides?: (days: readonly string[]) => Promise<LiveOverride[]>;
   /** The night's locked request (src/services/live/requests.ts). */
@@ -174,13 +177,14 @@ export async function frozenDay(day: string, deps: DayDeps = {}): Promise<DayPro
 
   // Inputs are read before taking the lock, to keep it short. If another
   // process wins the race, these are simply not used.
-  const [catalog, plays, checks, pinned] = await Promise.all([
+  const [catalog, plays, checks, pinned, downedGuests] = await Promise.all([
     (deps.loadCatalog ?? loadCatalog)(),
     (deps.loadPlays ?? loadPlays)(),
     (deps.loadAudioChecks ?? loadAudioChecks)(),
     (deps.loadPinned ?? pinnedFromManifest)().catch(() => null),
+    (deps.loadDownedGuests ?? loadDownedGuests)().catch(() => new Set<string>()),
   ]);
-  const inputs: BuildInputs = { catalog, plays };
+  const inputs: BuildInputs = { catalog, plays, downedGuests };
   const rowByHash = new Map(catalog.map((r) => [r.fileHash, r]));
   const log = deps.log ?? ((line: string) => console.warn(line));
 
