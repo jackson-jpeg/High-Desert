@@ -1,4 +1,5 @@
 import { guestsOf } from "@/lib/live/schedule";
+import { safeGetItem, safeSetItem } from "@/lib/utils/safe-storage";
 
 /**
  * This browser's "less of this guest" (the Live screen's thumbs-down,
@@ -10,7 +11,7 @@ export const GUEST_DOWNS_KEY = "hd-guest-downs";
 
 export function downedHere(): Set<string> {
   try {
-    const v = JSON.parse(localStorage.getItem(GUEST_DOWNS_KEY) ?? "[]");
+    const v = JSON.parse(safeGetItem("local", GUEST_DOWNS_KEY) ?? "[]");
     return new Set(Array.isArray(v) ? v.filter((g): g is string => typeof g === "string") : []);
   } catch {
     return new Set();
@@ -24,11 +25,7 @@ export function setGuestDown(guest: string, down: boolean): boolean {
   const set = downedHere();
   if (down) set.add(key);
   else set.delete(key);
-  try {
-    localStorage.setItem(GUEST_DOWNS_KEY, JSON.stringify([...set]));
-  } catch {
-    // storage full or refused: the vote still goes
-  }
+  safeSetItem("local", GUEST_DOWNS_KEY, JSON.stringify([...set])); // refused or full: the vote still goes
   fetch("/api/live/guest-down", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
