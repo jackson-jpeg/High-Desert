@@ -11,8 +11,8 @@ item deploys as soon as its checks pass.**
 - [x] **The www move, steps 2 and 3 (2026-12-05):** WebKit's top-level hand-off shipped 80d4f06; the real proof passed on www profiles in Chromium (frame) and WebKit (hand-off; the old v-less false marker ignored and replaced by a v 2 one), nothing missing, bare's own listen kept, www untouched; read back at 390 and 1280; check:csp and check:seo clean.
 - [x] **The www move, step 1 of 3:** the hidden-frame move, shipped d85bb40 (2026-12-04) and proven on production in Chromium. `docs/sessions/2026-12-01-www-origin.md`.
 - [ ] **After the Supporters tab, in this order (the lead, 2026-12-04 21:58 UTC, from the last 7 days of call-in lines):**
-  1. Rate and favorite the show on the air right from the Live player.
-  2. Make "Last night" easier to find (a listener found it only by accident).
+  1. [x] Rate and favorite the show on the air right from the Live player: live 2026-12-06 as 8b7ad32 (the phone hero and the desktop console, both looks; read back at 390 and 1280 in Chromium and WebKit). Follow-up: the empty stars are faint on Win98's gray face (EpisodeRating's own colours, the Library panel too).
+  2. [x] Make "Last night" easier to find: live 2026-12-06 as 8b7ad32, "Missed last night? Play its shows from the start" under the phone strip and under Up next on a desktop opens the fold and scrolls to it. The deploy of 8e912a4 had rolled back on WebKit RSC noise (`/request-line?_rsc=`); the returning-visitor check now excuses RSC fetches only (`RSC_NOISE`).
   3. Audio for far-away listeners: two UK listeners heard skipping every few seconds and "terrible" quality; check bitrate, source (archive.org vs mirror) and buffering by distance.
   4. A thumbs-down on a guest on Live, fed into how fan favorites are picked (two complaints about Linda Moulton Howe, one about Sean David Morton).
   5. Cross-device sync without passwords (a sync code or a passkey); a good supporter perk.
