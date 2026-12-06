@@ -6379,8 +6379,8 @@ export const MUTATIONS = [
     id: "live-ui-listeners",
     test: "src/components/live/__tests__/live-chat.test.tsx",
     file: "src/components/live/LiveChat.tsx",
-    find: "const live = typeof now.live === \"number\" ? now.live : undefined;",
-    replace: "const live = typeof now.online === \"number\" ? now.online : undefined;",
+    find: "  const live = !now.loading && typeof now.live === \"number\" ? now.live : undefined;",
+    replace: "  const live = !now.loading && typeof now.online === \"number\" ? now.online : undefined;",
     why: "the listener count is presence's live number, not another figure",
   },
   {
@@ -7319,8 +7319,8 @@ export const MUTATIONS = [
     id: "live-presence-surface",
     test: "src/components/__tests__/presence-surfaces.test.tsx",
     file: "src/components/live/LiveStation.tsx",
-    find: "        <span className=\"text-static-green\">{now.live}</span> tuned in live",
-    replace: "        <span className=\"text-static-green\">{now.listening}</span> tuned in live",
+    find: "        <span className=\"text-static-green\">{now.loading ? \"…\" : now.live}</span> tuned in live",
+    replace: "        <span className=\"text-static-green\">{now.loading ? \"…\" : now.listening}</span> tuned in live",
     why: "the live count is the feed's live figure, not a surface's own reading",
   },
   {
@@ -11537,8 +11537,8 @@ export const MUTATIONS = [
     id: "processing-quiet-worklet-to-dry",
     test: "src/audio/__tests__/processing.test.ts",
     file: "src/audio/processing.ts",
-    find: "  if (graph.node && !onDry && now - lastStatusAt > WORKLET_QUIET_MS) toDry(\"fallback-worklet\");",
-    replace: "",
+    find: "  if (graph.node && !onDry && now - lastStatusAt > WORKLET_QUIET_MS) {",
+    replace: "  if (false) {",
     why: "a worklet that stopped would leave the show silent; the dry path must take over",
   },
   {
