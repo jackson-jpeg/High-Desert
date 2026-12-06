@@ -274,6 +274,50 @@ d("the Request Line", () => {
     expect((await vote(newCaller(), top)).status).toBe(410);
   });
 
+  it("an Area 51 Caller's monthly pick: written ahead by the admin, closes that night's vote, locks and is heralded as theirs; one a month each (supporters push 2)", async () => {
+    // Shows of its own: the 1st of the month can fall within 30 days of another test's night.
+    const P = [0, 1, 2].map((i) => `archive:test-${tag}:pick-${i}.mp3`);
+    for (const h of P) CATALOG.set(h, { title: `Pick ${h.slice(-5)}`, airDate: null, guestName: null, duration: 10_800 });
+    const m1 = freshDay().slice(0, 8) + "01";
+    const m2 = m1.slice(0, 8) + "02";
+    await live.pool.query(`DELETE FROM live_request_nights WHERE day IN ($1::date, $2::date)`, [m1, m2]);
+    clock = noonOf(m1);
+    const pick = (body, o) => live.admin("request-pick", body, o);
+    // Not without the credential.
+    expect((await live.post("/live-api/admin/request-pick", { day: m1, fileHash: P[0], by: "Joseph K." }, { ip: newCaller() })).status).toBe(401);
+    const r = await pick({ day: m1, fileHash: P[0], by: "Joseph K." });
+    expect(r.status).toBe(201);
+    expect(r.json).toMatchObject({ ok: true, day: m1, fileHash: P[0], by: "Joseph K." });
+    // That night has no vote: nominating is refused, and the page is told why.
+    const ip = newCaller();
+    const n = await nominate(ip, SHOWS[2]);
+    expect(n.status).toBe(409);
+    expect(n.json.error).toBe("supporter-pick");
+    expect((await state(ip)).json.pick).toEqual({ fileHash: P[0], by: "Joseph K." });
+    // One a calendar month per supporter; another supporter's is fine; a taken night is refused.
+    expect((await pick({ day: m2, fileHash: P[1], by: "joseph k." })).json.error).toBe("monthly-pick-used");
+    expect((await pick({ day: m1, fileHash: P[1], by: "Ann B." })).json.error).toBe("night-taken");
+    expect((await pick({ day: m2, fileHash: P[1], by: "Ann B." })).status).toBe(201);
+    // Not a show, or a night already gone: refused.
+    expect((await pick({ day: m2, fileHash: "archive:nope:x.mp3", by: "Cy D." })).status).toBe(404);
+    clock = noonOf(m2);
+    expect((await pick({ day: m1, fileHash: P[2], by: "Cy D." })).json.error).toBe("bad-day");
+    // At 6 PM the lock keeps the pick, and the herald says whose it is.
+    clock = requestStartAt(m1) + 5_000;
+    const night = await live.app.requests.lockNight(m1, clock);
+    expect(night).toMatchObject({ fileHash: P[0], by: "Joseph K.", votes: 0, pick: "area51" });
+    onAir = { kind: "request", fileHash: P[0], request: { day: m1, by: "Joseph K.", place: null, votes: 0 } };
+    const s = await live.stream({ ip: newCaller() });
+    await s.next("hello");
+    expect(await live.app.requests.herald()).toBe(true);
+    expect((await s.next("station")).data.text).toBe("Tonight's request is an Area 51 Caller's pick, from Joseph K.");
+    // Control for the full stop: an ordinary request after an initial, and without one.
+    expect(heraldText("Ann B.", null)).toBe("Tonight's request, from Ann B.");
+    expect(heraldText("Night Owl", "Ely")).toBe("Tonight's request, from Night Owl, calling from Ely.");
+    s.close();
+    onAir = null;
+  });
+
   it("the herald: when the request comes on the air the station says so in the lines, once", async () => {
     const day = freshDay();
     clock = noonOf(day);

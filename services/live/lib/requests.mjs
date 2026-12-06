@@ -61,10 +61,15 @@ export class RequestRefusal extends Error {
   }
 }
 
+export const PICK_REFUSAL = "Tonight's request is an Area 51 Caller's pick, so there is no vote today. It opens again tomorrow.";
+
 /** The words the station posts when the request comes on. */
-export function heraldText(by, place) {
+export function heraldText(by, place, pick = null) {
   const who = by || "a listener";
-  return place ? `Tonight's request, from ${who}, calling from ${place}.` : `Tonight's request, from ${who}.`;
+  // One full stop at the end, even after an initial ("from Joseph K.", never "K..").
+  const end = (text) => (text.endsWith(".") ? text : `${text}.`);
+  if (pick === "area51") return end(`Tonight's request is an Area 51 Caller's pick, from ${who}`);
+  return place ? end(`Tonight's request, from ${who}, calling from ${place}`) : end(`Tonight's request, from ${who}`);
 }
 
 /**
@@ -111,13 +116,13 @@ export function createRequestLine({ pool, now, catalog, announce, onAir, heraldM
 
   async function lockNight(day, t = now()) {
     const { rows } = await q(
-      `SELECT to_char(day, 'YYYY-MM-DD') AS day, nomination_id, file_hash, caller_name, caller_place, votes
+      `SELECT to_char(day, 'YYYY-MM-DD') AS day, nomination_id, file_hash, caller_name, caller_place, votes, pick
          FROM live_request_night($1::date, to_timestamp($2::double precision / 1000))`,
       [day, t],
     );
     const r = rows[0];
     return r
-      ? { day: r.day, nominationId: r.nomination_id === null ? null : Number(r.nomination_id), fileHash: r.file_hash, by: r.caller_name, place: r.caller_place, votes: Number(r.votes) }
+      ? { day: r.day, nominationId: r.nomination_id === null ? null : Number(r.nomination_id), fileHash: r.file_hash, by: r.caller_name, place: r.caller_place, votes: Number(r.votes), pick: r.pick ?? null }
       : null;
   }
 
@@ -183,10 +188,11 @@ export function createRequestLine({ pool, now, catalog, announce, onAir, heraldM
   async function state(ref, t = now()) {
     const day = requestDayAt(t);
     const today = pacificDay(t);
-    const [list, mineRows, tonight] = await Promise.all([
+    const [list, mineRows, tonight, pick] = await Promise.all([
       nominations(day, ref),
       q(`SELECT 1 FROM live_request_nominations WHERE day = $1::date AND client_ref = $2`, [day, ref]),
       lockNight(today, t),
+      pickFor(day),
     ]);
     return {
       day,
@@ -194,8 +200,51 @@ export function createRequestLine({ pool, now, catalog, announce, onAir, heraldM
       startsAt: requestStartAt(day),
       nominations: list,
       nominated: mineRows.rows.length > 0,
-      tonight: tonight && { day: tonight.day, fileHash: tonight.fileHash, by: tonight.by, place: tonight.place, votes: tonight.votes, startsAt: requestStartAt(today) },
+      tonight: tonight && { day: tonight.day, fileHash: tonight.fileHash, by: tonight.by, place: tonight.place, votes: tonight.votes, pick: tonight.pick, startsAt: requestStartAt(today) },
+      // The request day already belongs to an Area 51 Caller's pick: no voting that day.
+      pick,
     };
+  }
+
+  /** An Area 51 Caller's pick written for `day`, or null. */
+  async function pickFor(day) {
+    const { rows } = await q(`SELECT file_hash, caller_name FROM live_request_nights WHERE day = $1::date AND pick IS NOT NULL`, [day]);
+    return rows[0] ? { fileHash: rows[0].file_hash, by: rows[0].caller_name } : null;
+  }
+
+  /**
+   * An Area 51 Caller's monthly pick (supporters push 2, 2026-12-06): the
+   * admin writes the night ahead, today (before 6 PM Pacific) or later. The
+   * same rules as a nomination (catalog, Art's own night, not played in 30
+   * days, not known broken), one pick a calendar month per supporter, and
+   * never over a night already locked or picked.
+   */
+  async function supporterPick({ day, fileHash, by }) {
+    const t = now();
+    const name = typeof by === "string" ? by.trim() : "";
+    if (!name || name.length > 60) throw new RequestRefusal(400, "bad-name", "Name the supporter (first name and last initial).");
+    if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day) || day < requestDayAt(t)) {
+      throw new RequestRefusal(400, "bad-day", "Pick tonight (before 6 PM Pacific) or a later night.");
+    }
+    const row = typeof fileHash === "string" ? (await catalog()).get(fileHash) : undefined;
+    if (!row || !(row.duration > 0)) throw new RequestRefusal(404, "not-a-show", "That show is not in the catalog.");
+    if (NOT_ART_HOSTED.has(fileHash)) throw new RequestRefusal(409, "not-art", "Someone other than Art hosted that night.");
+    if (await playedRecently(fileHash, day)) throw new RequestRefusal(409, "played-recently", "The station played that one in the last 30 days.");
+    if (await knownBroken(fileHash)) throw new RequestRefusal(409, "broken-file", "That recording does not play all the way through.");
+    const used = await q(
+      `SELECT 1 FROM live_request_nights WHERE pick = 'area51' AND lower(caller_name) = lower($1)
+          AND date_trunc('month', day) = date_trunc('month', $2::date)`,
+      [name, day],
+    );
+    if (used.rows.length) throw new RequestRefusal(409, "monthly-pick-used", "That supporter already has a pick this month.");
+    const ins = await q(
+      `INSERT INTO live_request_nights (day, file_hash, caller_name, caller_place, votes, pick)
+       VALUES ($1::date, $2, $3, NULL, 0, 'area51') ON CONFLICT (day) DO NOTHING`,
+      [day, fileHash, name],
+    );
+    if (!ins.rowCount) throw new RequestRefusal(409, "night-taken", "That night's request is already set.");
+    log(`[live] Area 51 pick for ${day}`);
+    return { ok: true, day, fileHash, by: name };
   }
 
   async function voteOn(nominationId, caller) {
@@ -244,6 +293,7 @@ export function createRequestLine({ pool, now, catalog, announce, onAir, heraldM
       const counted = await voteOn(Number(n.id), caller);
       return { joined: true, id: Number(n.id), counted, votes: await votesFor(Number(n.id)), day };
     }
+    if (await pickFor(day)) throw new RequestRefusal(409, "supporter-pick", PICK_REFUSAL);
     const mine = await q(`SELECT 1 FROM live_request_nominations WHERE day = $1::date AND client_ref = $2`, [day, caller.ref]);
     if (mine.rows.length) {
       throw new RequestRefusal(409, "already-nominated", "You already picked a show today. Vote for others with one tap.");
@@ -282,6 +332,7 @@ export function createRequestLine({ pool, now, catalog, announce, onAir, heraldM
     if (!n) throw new RequestRefusal(404, "no-such-nomination", "That pick is not on the Request Line.");
     if (n.vetoed_at) throw new RequestRefusal(410, "vetoed", "That show was taken off tonight's Request Line.");
     if (now() >= requestCloseAt(n.day)) throw new RequestRefusal(409, "closed", "Voting closed at 6 PM Pacific.");
+    if (await pickFor(n.day)) throw new RequestRefusal(409, "supporter-pick", PICK_REFUSAL);
     const counted = await voteOn(nominationId, caller);
     return { ok: true, counted, votes: await votesFor(nominationId) };
   }
@@ -313,11 +364,11 @@ export function createRequestLine({ pool, now, catalog, announce, onAir, heraldM
     const { rows } = await q(
       `UPDATE live_request_nights SET announced_at = now()
         WHERE day = $1::date AND file_hash = $2 AND announced_at IS NULL
-        RETURNING caller_name, caller_place`,
+        RETURNING caller_name, caller_place, pick`,
       [slot.request.day, slot.fileHash],
     );
     if (!rows.length) return false;
-    announce(heraldText(rows[0].caller_name, rows[0].caller_place));
+    announce(heraldText(rows[0].caller_name, rows[0].caller_place, rows[0].pick));
     log(`[live] request heralded for ${slot.request.day}`);
     return true;
   }
@@ -329,5 +380,5 @@ export function createRequestLine({ pool, now, catalog, announce, onAir, heraldM
   const timer = heraldMs === false ? null : setInterval(() => herald().catch((err) => log(`[live] herald: ${err.message}`)), heraldMs);
   timer?.unref?.();
 
-  return { state, nominate, vote, veto, herald, lockNight, sweep, close: () => clearInterval(timer) };
+  return { state, nominate, vote, veto, supporterPick, herald, lockNight, sweep, close: () => clearInterval(timer) };
 }

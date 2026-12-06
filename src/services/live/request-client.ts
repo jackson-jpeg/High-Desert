@@ -31,7 +31,9 @@ export interface RequestLineState {
   /** This browser already nominated for `day`. */
   nominated: boolean;
   /** Tonight's locked request, once voting has closed (fileHash null: nobody nominated). */
-  tonight: { day: string; fileHash: string | null; by: string | null; place: string | null; votes: number; startsAt: number } | null;
+  tonight: { day: string; fileHash: string | null; by: string | null; place: string | null; votes: number; startsAt: number; pick?: "area51" | null } | null;
+  /** `day` already belongs to an Area 51 Caller's monthly pick: no vote that day (supporters push 2). */
+  pick?: { fileHash: string; by: string } | null;
   admin: boolean;
 }
 

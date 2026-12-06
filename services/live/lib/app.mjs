@@ -808,6 +808,10 @@ export function createLiveApp({
         if (!text || text.length > STATION_MAX_CHARS) throw new HttpError(400, { error: "bad-notice", max: STATION_MAX_CHARS });
         return sendJson(res, 201, await postStation(text));
       }
+      case "request-pick": {
+        if (!requestLine) throw new HttpError(404, { error: "not-found" });
+        return sendJson(res, 201, await requestLine.supporterPick({ day: body.day, fileHash: body.fileHash, by: body.by }));
+      }
       case "request-veto": {
         if (!requestLine) throw new HttpError(404, { error: "not-found" });
         const id = positiveInt(body.nominationId);
@@ -973,7 +977,7 @@ export function createLiveApp({
     }
     if (m === "GET" && p === "/live-api/admin/overview") return adminOverview(req, res, url);
     if (m === "GET" && p === "/live-api/admin/requests") return adminRequests(req, res);
-    const adminMatch = /^\/live-api\/admin\/(hide|unhide|mute|unmute|ban|unban|slow|clear-name|verify|notice|request-veto|supporter)$/.exec(p);
+    const adminMatch = /^\/live-api\/admin\/(hide|unhide|mute|unmute|ban|unban|slow|clear-name|verify|notice|request-veto|request-pick|supporter)$/.exec(p);
     if (m === "POST" && adminMatch) return admin(req, res, adminMatch[1]);
     throw new HttpError(404, { error: "not-found" });
   }

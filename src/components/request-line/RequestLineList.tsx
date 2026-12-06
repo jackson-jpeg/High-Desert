@@ -21,11 +21,17 @@ const link = "text-signal-blue hover:text-desktop-gray transition-colors-fast";
  * offers one-tap Vote, an admin's Veto and Share my pick. Counts re-read
  * after every tap, never guessed.
  */
+/** What the page says on a night an Area 51 Caller picked. Listener copy: no em dashes. */
+export function pickText(by: string): string {
+  return `Tonight's request is an Area 51 Caller's pick, from ${by.replace(/\.$/, "")}. There is no vote today; it opens again tomorrow.`;
+}
+
 export function RequestLineList({ initial, day, closesAt }: { initial: readonly PageNomination[]; day: string; closesAt: number }) {
   const [rows, setRows] = useState<Row[]>(() => [...initial]);
   const [admin, setAdmin] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [closed, setClosed] = useState(false);
+  const [pick, setPick] = useState<{ fileHash: string; by: string } | null>(null);
 
   const merge = (fresh: Nomination[]) =>
     setRows((prev) => {
@@ -38,6 +44,7 @@ export function RequestLineList({ initial, day, closesAt }: { initial: readonly 
     void fetchRequestLine().then((s) => {
       if (!live || !s) return;
       if (s.day === day) merge(s.nominations);
+      if (s.day === day && s.pick) setPick(s.pick);
       setAdmin(s.admin);
     });
     const t = setTimeout(() => setClosed(true), Math.max(0, closesAt - Date.now()));
@@ -77,6 +84,14 @@ export function RequestLineList({ initial, day, closesAt }: { initial: readonly 
       // The share sheet was dismissed; nothing to say.
     }
   };
+
+  // An Area 51 Caller's monthly pick has the night: no vote today.
+  const pickNote = pick ? (
+    <p role="status" data-testid="request-pick" className="text-hd-body text-desert-amber p-2">
+      {pickText(pick.by)}
+    </p>
+  ) : null;
+  if (pickNote) return pickNote;
 
   if (!rows.length) {
     return (

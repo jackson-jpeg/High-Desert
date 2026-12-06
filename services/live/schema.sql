@@ -181,6 +181,10 @@ CREATE TABLE IF NOT EXISTS live_request_nights (
 -- app's schedule and the phone lines) agree: whoever inserts first decides,
 -- and both read the same row back. One function, in the database, so the app
 -- and the service cannot disagree on the rule.
+-- An Area 51 Caller's monthly pick (2026-12-06, supporters push 2): the
+-- night written ahead by an admin, so the 6 PM lock finds it and keeps it.
+ALTER TABLE live_request_nights ADD COLUMN IF NOT EXISTS pick text CHECK (pick IN ('area51'));
+
 CREATE OR REPLACE FUNCTION live_request_night(p_day date, p_now timestamptz DEFAULT now())
 RETURNS SETOF live_request_nights
 LANGUAGE plpgsql AS $fn$

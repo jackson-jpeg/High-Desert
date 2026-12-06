@@ -205,6 +205,24 @@ describe("in the browser", () => {
     expect(host.textContent).not.toContain(DASH);
   });
 
+  it("a night an Area 51 Caller picked says so, with one full stop after an initial, and offers no vote; another day's pick changes nothing (supporters push 2)", async () => {
+    state.pick = { fileHash: "archive:x:pick.mp3", by: "Joseph K." };
+    act(() => root.render(<RequestLineList initial={[]} day={DAY} closesAt={Date.now() + 3_600_000} />));
+    await settle();
+    expect(host.querySelector('[data-testid="request-pick"]')!.textContent).toBe(
+      "Tonight's request is an Area 51 Caller's pick, from Joseph K. There is no vote today; it opens again tomorrow.",
+    );
+    expect(host.querySelector('[data-testid="request-vote"]')).toBeNull();
+    expect(host.textContent).not.toContain(DASH);
+    // Control: the state is for another day, so the list stands.
+    act(() => root.unmount());
+    root = createRoot(host);
+    state.day = "2099-01-01";
+    act(() => root.render(<RequestLineList initial={[]} day={DAY} closesAt={Date.now() + 3_600_000} />));
+    await settle();
+    expect(host.querySelector('[data-testid="request-pick"]')).toBeNull();
+  });
+
   it("after 6 PM Vote is off; an admin sees Veto", async () => {
     state.admin = true;
     act(() => root.render(<RequestLineList initial={[]} day={DAY} closesAt={Date.now() - 1} />));

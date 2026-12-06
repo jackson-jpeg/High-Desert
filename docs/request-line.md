@@ -197,3 +197,19 @@ granted these tables, plus `SELECT` on `live_days` and `audio_checks`.
 - `src/lib/tonight/__tests__/tonight.test.tsx`: `/tonight` applies the night.
 - `e2e/request-line.spec.ts` (local stacks only; it writes real nominations).
 - Mutations: the `request-*` ids in `scripts/mutate-check.mjs`.
+
+## An Area 51 Caller's monthly pick (2026-12-06, supporters push 2)
+
+An Area 51 Caller (the supporters' top line, `src/lib/support/supporters.ts`)
+picks one show a month for the 8 PM request. They tell Jackson; the admin
+sends `POST /live-api/admin/request-pick {day, fileHash, by}`, which writes
+that night's `live_request_nights` row ahead with `pick = 'area51'`, so the
+6 PM lock (`live_request_night()`) finds it and keeps it. The show passes the
+nomination rules (catalog, Art's own night, not aired in 30 days, not known
+broken). One pick a calendar month per supporter (by name, any case); never
+over a night already set (409 `night-taken`); today only before 6 PM Pacific.
+That day's nominations and votes are refused (409 `supporter-pick`), the GET
+returns `pick: {fileHash, by}`, and the page says so instead of listing. The
+herald reads "Tonight's request is an Area 51 Caller's pick, from <name>."
+Tests: `services/live/test/requests.db.test.mjs`, `request-line-page.test.tsx`;
+mutations `area51-pick-*`, `herald-one-full-stop`.

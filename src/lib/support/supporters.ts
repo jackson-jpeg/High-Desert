@@ -50,7 +50,7 @@ export const TOP_TIER: Tier = TIERS[0];
  * Only perks that exist: a new one is listed the day it ships.
  */
 export const PERKS: Readonly<Partial<Record<TierId, string>>> = {
-  area51: "Your own thank-you on the air, read before anyone else's, and an Area 51 badge by your name in the phone lines (tell us your chat name).",
+  area51: "Your own thank-you on the air, read before anyone else's, one show a month you pick for the station's 8 PM request, and an Area 51 badge by your name in the phone lines (tell us your chat name).",
   "mels-hole": "A special thank-you on the air, in a sentence of its own, and a Mel's Hole badge by your name in the phone lines (tell us your chat name).",
 };
 
