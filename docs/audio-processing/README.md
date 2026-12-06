@@ -382,7 +382,7 @@ throttle suspends the thread in slices, and one block can absorb a slice.
 switch turned on or off (`level-on` ...), a show started with each on
 (`play-level`, `play-cleanup`, `play-plain`), the switches unavailable
 (`unavailable-ios`, `unavailable-unsupported`) and every fallback to plain
-playback (`fallback-load`, `-worklet`, `-stalled`, `-silent`). No session, address or id; `hd-not-counted`
+playback (`fallback-load`, `-worklet`, `-stalled`, `-silent`, and `-underrun`: Chromium 146+'s `playbackStats` saw 4 underruns in 30 s of play, so the page goes plain and the worklet stops, 2026-12-06). No session, address or id; `hd-not-counted`
 keeps a test browser out.
 
 ## Running it

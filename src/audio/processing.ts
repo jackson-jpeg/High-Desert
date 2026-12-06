@@ -70,6 +70,19 @@ const LIVENESS_MS = 1000;
 const STALL_MS = 2500;
 const WORKLET_QUIET_MS = 2000;
 /**
+ * Skipping (2026-11-30 Birmingham, Android Chrome; 2026-12-02 England, Edge;
+ * both with Level on, the default): an audio thread too slow for the
+ * processor runs short and the sound skips every few seconds. Chromium 146+
+ * counts those underruns (`AudioContext.playbackStats`); this many inside the
+ * window, while a show plays through the processor, and the page goes plain
+ * (dry), stops the worklet so the thread has its time back, says so once and
+ * counts `fallback-underrun`. The saved switch is left as the listener set
+ * it: a faster device, or a quieter moment, gets Level again on the next page.
+ */
+export const UNDERRUN_LIMIT = 4;
+export const UNDERRUN_WINDOW_MS = 30_000;
+export const UNDERRUN_MESSAGE = "The sound was skipping, so Level is off for now. The show plays on as recorded.";
+/**
  * Exact-zero input for this long, while the playhead moves, before the source
  * is judged refused. Long on purpose: an MP3 of digital silence decodes to
  * exact zeros, and a few seconds of dead air must never stop a show. A
@@ -386,6 +399,8 @@ function liveness(): void {
   if (!el || !graph || !ctx) return;
   if (!audible(el)) {
     stalledSince = null;
+    // A pause is not a run of skips: the window starts again with the sound.
+    underrunMarks = [];
     return;
   }
   const now = performance.now();
@@ -402,7 +417,38 @@ function liveness(): void {
     return;
   }
   stalledSince = null;
-  if (graph.node && !onDry && now - lastStatusAt > WORKLET_QUIET_MS) toDry("fallback-worklet");
+  if (graph.node && !onDry && now - lastStatusAt > WORKLET_QUIET_MS) {
+    toDry("fallback-worklet");
+    return;
+  }
+  if (graph.node && !onDry) watchUnderruns(now);
+}
+
+let underrunMarks: { at: number; n: number }[] = [];
+
+/** The context's underrun count, or null where the browser keeps none (all but Chromium 146+). */
+function underrunCount(): number | null {
+  const stats = (ctx as unknown as { playbackStats?: { underrunEvents?: unknown } } | null)?.playbackStats;
+  return typeof stats?.underrunEvents === "number" ? stats.underrunEvents : null;
+}
+
+function watchUnderruns(now: number): void {
+  const n = underrunCount();
+  if (n === null) return;
+  underrunMarks.push({ at: now, n });
+  while (underrunMarks.length > 1 && now - underrunMarks[0].at > UNDERRUN_WINDOW_MS) underrunMarks.shift();
+  if (n - underrunMarks[0].n < UNDERRUN_LIMIT) return;
+  underrunMarks = [];
+  toDry("fallback-underrun");
+  // Off the audio thread: nothing into the processor, and it ends itself.
+  try {
+    graph!.env?.disconnect();
+    graph!.node!.disconnect();
+  } catch {
+    // already disconnected
+  }
+  graph!.node!.port.postMessage({ type: "stop" });
+  toast.info(UNDERRUN_MESSAGE);
 }
 
 // ── Two-pass Level: the envelope gain ──
@@ -592,4 +638,5 @@ export function __resetProcessingForTests(): void {
   envActive = false;
   envGainDb = 0;
   handoverUntil = 0;
+  underrunMarks = [];
 }

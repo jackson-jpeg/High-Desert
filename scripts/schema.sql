@@ -505,11 +505,22 @@ CREATE TABLE IF NOT EXISTS dsp_daily (
     'level-on', 'level-off', 'cleanup-on', 'cleanup-off',
     'play-level', 'play-cleanup', 'play-plain',
     'unavailable-ios', 'unavailable-unsupported',
-    'fallback-load', 'fallback-worklet', 'fallback-stalled', 'fallback-silent'
+    'fallback-load', 'fallback-worklet', 'fallback-stalled', 'fallback-silent',
+    'fallback-underrun'
   )),
   n     bigint NOT NULL DEFAULT 0,
   PRIMARY KEY (day, event)
 );
+-- `fallback-underrun` (2026-12-06): the CHECK is replaced so a table made
+-- before then takes the new event too.
+ALTER TABLE dsp_daily DROP CONSTRAINT IF EXISTS dsp_daily_event_check;
+ALTER TABLE dsp_daily ADD CONSTRAINT dsp_daily_event_check CHECK (event IN (
+  'level-on', 'level-off', 'cleanup-on', 'cleanup-off',
+  'play-level', 'play-cleanup', 'play-plain',
+  'unavailable-ios', 'unavailable-unsupported',
+  'fallback-load', 'fallback-worklet', 'fallback-stalled', 'fallback-silent',
+  'fallback-underrun'
+));
 
 -- Interface counters (2026-11-30, src/lib/usage/ui-events.ts): per UTC day,
 -- which views and controls were used, by device and look. Asked for before

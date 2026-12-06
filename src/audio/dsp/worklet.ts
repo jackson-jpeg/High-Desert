@@ -35,6 +35,8 @@ class DspProcessor extends AudioWorkletProcessor {
   private buf = [new Float32Array(128), new Float32Array(128)];
   private blocks = 0;
   private inPeak = 0;
+  /** Told to stop (the page went dry for underruns): `process` returns false and the node ends. */
+  private stopped = false;
   private statusEvery: number;
 
   constructor(options: Opts) {
@@ -49,12 +51,14 @@ class DspProcessor extends AudioWorkletProcessor {
         this.chain.setCleanup(!!m.cleanup);
       } else if (m?.type === "duck") this.chain.duck();
       else if (m?.type === "envelope") this.chain.setExternal(!!m.on, !!m.now);
+      else if (m?.type === "stop") this.stopped = true;
       else if (m?.type === "unduck") this.chain.unduck({ newShow: !!m.newShow, startGainDb: typeof m.startGainDb === "number" ? m.startGainDb : undefined });
     };
     this.port.postMessage({ type: "ready", latency: this.chain.latency });
   }
 
   process(inputs: Float32Array[][], outputs: Float32Array[][]): boolean {
+    if (this.stopped) return false;
     const input = inputs[0];
     const out = outputs[0];
     const n = out[0]?.length ?? 128;

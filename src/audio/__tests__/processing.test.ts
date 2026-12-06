@@ -56,11 +56,15 @@ class FakeParam {
     this.calls.push(["ramp", v, t]);
   }
 }
+const disconnected: string[] = [];
 class FakeNode {
   constructor(public name: string) {}
   connect(to: FakeNode) {
     edges.push([this.name, to.name]);
     return to;
+  }
+  disconnect() {
+    disconnected.push(this.name);
   }
 }
 class FakeGain extends FakeNode {
@@ -77,6 +81,8 @@ class FakeContext {
   state: "suspended" | "running" | "closed" = "running";
   sampleRate = 48000;
   currentTime = 0;
+  /** Chromium 146+'s playout statistics; undefined elsewhere (set per test). */
+  playbackStats?: { underrunEvents: number };
   destination = new FakeNode("destination");
   listeners: Array<() => void> = [];
   gains = 0;
@@ -174,6 +180,7 @@ beforeEach(() => {
   lastDelay = null;
   gains = {};
   fetches.length = 0;
+  disconnected.length = 0;
   envelopes = {};
   envelopeGets.length = 0;
   localStorage.clear();
@@ -442,6 +449,75 @@ describe("failure is plain sound or a message, never silence", () => {
     expect(el.paused).toBe(false);
     expect(store.getState().availability).toBe("ok");
     expect(fetches).not.toContain("fallback-silent");
+  });
+});
+
+describe("skipping: an audio thread too slow for the processor (2026-12-06)", () => {
+  /** One liveness tick with the worklet reporting and the context at `underruns`. */
+  function tick(underruns: number | undefined) {
+    if (underruns !== undefined) ctxs[0].playbackStats = { underrunEvents: underruns };
+    nodes[0].say({ type: "status", inPeak: 0.3 });
+    vi.advanceTimersByTime(1000);
+  }
+
+  async function routedAndPlaying() {
+    const t = await load();
+    t.processing.startProcessing();
+    addModule!.resolve();
+    await flush();
+    playing(t.el);
+    return t;
+  }
+
+  it("underruns piling up while the show plays: plain sound, the processor stopped and unplugged, said once, counted", async () => {
+    const { processing, store, toasts } = await routedAndPlaying();
+    for (let i = 0; i < processing.UNDERRUN_LIMIT; i++) tick(i * 2); // 0, 2, 4, 6: well past the limit in 4 s
+    expect(gains.wet.gain.value).toBe(0);
+    expect(gains.dry.gain.value).toBe(1);
+    expect(nodes[0].posted).toContainEqual({ type: "stop" });
+    expect(disconnected).toEqual(expect.arrayContaining(["env", "worklet"]));
+    expect(fetches.filter((e) => e === "fallback-underrun")).toHaveLength(1);
+    expect(toasts.getState().toasts.map((t) => t.message)).toEqual([processing.UNDERRUN_MESSAGE]);
+    expect(processing.UNDERRUN_MESSAGE).not.toMatch(/\u2014/);
+    // The listener's own switch is left as they set it.
+    expect(store.getState().level).toBe(true);
+    // And it happens once: more underruns change nothing.
+    tick(40);
+    tick(80);
+    expect(fetches.filter((e) => e === "fallback-underrun")).toHaveLength(1);
+    expect(fetches).not.toContain("fallback-worklet");
+  });
+
+  it("control: an underrun now and then (one every 15 s) leaves Level on", async () => {
+    const { toasts } = await routedAndPlaying();
+    let n = 0;
+    for (let s = 0; s < 120; s++) tick(s % 15 === 14 ? ++n : n);
+    expect(n).toBe(8);
+    expect(gains.wet.gain.value).not.toBe(0);
+    expect(nodes[0].posted).not.toContainEqual({ type: "stop" });
+    expect(fetches).not.toContain("fallback-underrun");
+    expect(toasts.getState().toasts).toHaveLength(0);
+  });
+
+  it("underruns counted while paused are not skips in the show", async () => {
+    const { el } = await routedAndPlaying();
+    tick(0);
+    tick(0);
+    el.pause();
+    tick(10); // the context ran short with nothing playing
+    playing(el);
+    tick(10);
+    tick(10);
+    tick(11);
+    expect(fetches).not.toContain("fallback-underrun");
+    expect(gains.dry.gain.value).toBe(0);
+  });
+
+  it("a browser that keeps no playout statistics: nothing is judged", async () => {
+    await routedAndPlaying();
+    for (let s = 0; s < 10; s++) tick(undefined);
+    expect(fetches).not.toContain("fallback-underrun");
+    expect(gains.dry.gain.value).toBe(0);
   });
 });
 
