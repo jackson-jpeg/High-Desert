@@ -415,6 +415,19 @@ the other way in: `/high-desert/admin` reads `/live-api/admin/overview` with
 the bearer token on loopback and can undo what this page cannot (unhide,
 unmute, unban).
 
+**Supporters' badges** (2026-12-06, supporters push 2). An Area 51 Caller or a
+Mel's Hole supporter tells Jackson their chat name when they give; the admin
+sends `POST /live-api/admin/supporter {name, tier}` (`tier` is `area51`,
+`mels-hole`, or null to take it away). The badge is stored on the caller who
+holds that name now (`live_supporters`, keyed by `client_ref`), never on the
+name: a name released after 30 days unused does not carry a badge to whoever
+takes it next, and the supporter keeps it through a rename. Every message
+carries `badge` (null for everyone else) and hello's `you` says the caller's
+own. The tier only: no amount, no real name. By hand until sang3r's admin has
+the field: `curl -s -H "Authorization: Bearer $LIVE_ADMIN_TOKEN" -H
+'Content-Type: application/json' -H 'Origin: https://highdesert.space' -d
+'{"name":"...","tier":"area51"}' http://127.0.0.1:3005/live-api/admin/supporter`.
+
 ## The 10% rule and the load test
 
 No High Desert background service may sustain more than 10% of one core.

@@ -119,7 +119,7 @@ describeDb("admin", () => {
   it("every admin action is 401 without the credential — the client-side admin hash is irrelevant", async () => {
     const m = await live.post("/live-api/messages", { body: unique() }, { ip: newCaller() });
     const ip = newCaller();
-    for (const action of ["hide", "unhide", "mute", "unmute", "ban", "unban", "slow", "clear-name", "notice"]) {
+    for (const action of ["hide", "unhide", "mute", "unmute", "ban", "unban", "slow", "clear-name", "notice", "supporter"]) {
       const r = await live.post(`/live-api/admin/${action}`, { messageId: m.json.id }, {
         ip,
         // What the app's client-side admin mode has: a localStorage flag, and
@@ -310,6 +310,43 @@ describeDb("admin", () => {
       // ...and they cannot put the bad one straight back.
       expect((await live.post("/live-api/name", { name: named.json.name }, { ip: who })).status).toBe(429);
       s.close();
+    });
+
+    it("supporter: the caller holding the name gets the badge on every call and in hello, keeps it through a rename, and loses it on null (supporters push 2)", async () => {
+      const who = newCaller();
+      const named = await live.post("/live-api/name", { name: `Desert Fan ${token(6)}` }, { ip: who });
+      expect(named.status).toBe(200);
+      const other = newCaller();
+      expect((await live.admin("supporter", { name: named.json.name.toUpperCase(), tier: "area51" })).status).toBe(200);
+      const m = await live.post("/live-api/messages", { body: unique() }, { ip: who });
+      expect(m.json.badge).toBe("area51");
+      // Control: someone else's call carries none.
+      expect((await live.post("/live-api/messages", { body: unique() }, { ip: other })).json.badge).toBeNull();
+      const s = await live.stream({ ip: who });
+      const hello = await s.next("hello");
+      expect(hello.data.you.badge).toBe("area51");
+      expect(hello.data.recent.find((x) => x.id === m.json.id)?.badge).toBe("area51");
+      s.close();
+      // The badge is the caller's, not the name's: it survives a rename.
+      await live.pool.query(`UPDATE live_names SET changed_at = now() - interval '1 day' WHERE name_key IS NOT NULL`);
+      const renamed = await live.post("/live-api/name", { name: `Night Fan ${token(6)}` }, { ip: who });
+      expect(renamed.status).toBe(200);
+      // (Checked through each hello: the same caller may call once every 3 s.)
+      const badgeNow = async () => {
+        const st = await live.stream({ ip: who });
+        const h = await st.next("hello");
+        st.close();
+        return h.data.you.badge;
+      };
+      expect(await badgeNow()).toBe("area51");
+      // Mel's Hole, then nothing.
+      expect((await live.admin("supporter", { name: renamed.json.name, tier: "mels-hole" })).status).toBe(200);
+      expect(await badgeNow()).toBe("mels-hole");
+      expect((await live.admin("supporter", { name: renamed.json.name, tier: null })).status).toBe(200);
+      expect(await badgeNow()).toBeNull();
+      // Nobody by that name, or a tier that is not one: refused.
+      expect((await live.admin("supporter", { name: `Nobody ${token(8)}`, tier: "area51" })).status).toBe(404);
+      expect((await live.admin("supporter", { name: renamed.json.name, tier: "wild-card" })).status).toBe(400);
     });
   });
 });

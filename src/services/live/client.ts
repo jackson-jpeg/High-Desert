@@ -26,6 +26,8 @@ export interface LiveMessage {
   body: string;
   /** Where the caller said they were calling from when they sent it. */
   place?: string | null;
+  /** A supporter's badge (supporters push 2); absent or null for everyone else. */
+  badge?: "area51" | "mels-hole" | null;
 }
 
 /** "A listener just tuned in from Ohio": one batched line (services/live, TUNEIN_*). */

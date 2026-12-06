@@ -1,5 +1,6 @@
 "use client";
 
+import { CallerBadge } from "./CallerBadge";
 import { SWITCHBOARD_LINES, litLines } from "@/lib/live/switchboard";
 import { useStationClock } from "@/hooks/useLiveStation";
 import { StationBreakCard } from "./StationBreakCard";
@@ -549,6 +550,7 @@ function MessageRow({ m, chat, variant }: { m: LiveMessage; chat: Chat; variant:
           <span className={cn("font-bold", mine ? "text-signal-blue" : "text-desktop-gray")} data-testid="caller-name">
             {m.name}
           </span>
+          <CallerBadge badge={m.badge} />
           {/* Place and line in italics (2026-10-13, a caller's ask): set apart
               from the name and from the message. */}
           <span className="italic text-bevel-dark" data-testid="caller-meta">

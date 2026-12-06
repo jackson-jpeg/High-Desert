@@ -1,5 +1,6 @@
 "use client";
 
+import { CallerBadge } from "@/components/live/CallerBadge";
 import { StationBreakCard } from "@/components/live/StationBreakCard";
 import { useStationBreakRows } from "@/hooks/useStationBreakRows";
 import { useBreaksMuted } from "@/lib/live/breaks-pref";
@@ -401,6 +402,7 @@ function NotepadLog({
                   <span className="hd-w98-notepad-name" data-testid="caller-name">
                     {m.name}
                   </span>
+                  <CallerBadge badge={m.badge} plain />
                   <span className="hd-w98-notepad-meta">
                     {m.place && <span data-testid="caller-place">, calling from {m.place}</span>}
                     {shownLine(m) && (

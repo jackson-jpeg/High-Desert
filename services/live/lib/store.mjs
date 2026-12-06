@@ -10,7 +10,8 @@ import { LINES, lineFor, nameKey } from "./names.mjs";
 // `id` goes out as text (a bigint must not round through a JS number), so the
 // sort key is carried separately as `seq`: ordering by the text alias put
 // "999" after "1923", and hello served the wrong fifty once ids passed 999.
-const MESSAGE_COLUMNS = `id::text AS id, id AS seq, at, caller_name AS name, caller_place AS place, line, body`;
+const MESSAGE_COLUMNS = `id::text AS id, id AS seq, at, caller_name AS name, caller_place AS place, line, body,
+  (SELECT s.tier FROM live_supporters s WHERE s.client_ref = live_messages.client_ref) AS badge`;
 
 /**
  * The public shape of a message: no client ref, ever, and the line as its
@@ -27,6 +28,8 @@ export function publicMessage(row) {
     place: row.place ?? null,
     line: LINES[row.line] ?? LINES[0],
     body: row.body,
+    // A supporter's badge ("area51" or "mels-hole"), set by an admin; null for everyone else.
+    badge: row.badge ?? null,
   };
 }
 
@@ -60,6 +63,29 @@ export function createStore(pool, { settingsKey = "slow_mode", noticeScope = "st
             AND (at <= $2 OR id NOT IN (SELECT id FROM live_station_notices WHERE scope = $1 ORDER BY at DESC, id DESC LIMIT $3))`,
         [noticeScope, new Date(sinceMs), keep],
       );
+    },
+
+    /** The badge an admin gave this caller, or null. */
+    async supporterOf(clientRef) {
+      const { rows } = await q(`SELECT tier FROM live_supporters WHERE client_ref = $1`, [clientRef]);
+      return rows[0]?.tier ?? null;
+    },
+
+    /** Give the caller holding `name` a badge, or take it away (tier null). The caller's ref, or null for no such name. */
+    async setSupporterByName(name, tier) {
+      const { rows } = await q(`SELECT client_ref FROM live_names WHERE name_key = $1`, [nameKey(name)]);
+      const ref = rows[0]?.client_ref ?? null;
+      if (!ref) return null;
+      if (tier) {
+        await q(
+          `INSERT INTO live_supporters (client_ref, tier) VALUES ($1, $2)
+           ON CONFLICT (client_ref) DO UPDATE SET tier = EXCLUDED.tier, set_at = now()`,
+          [ref, tier],
+        );
+      } else {
+        await q(`DELETE FROM live_supporters WHERE client_ref = $1`, [ref]);
+      }
+      return ref;
     },
 
     async insertMessage({ clientRef, addrRef, name, place = null, line, body }) {

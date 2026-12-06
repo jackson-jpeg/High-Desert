@@ -209,6 +209,16 @@ BEGIN
 END
 $fn$;
 
+-- Supporters' badges (2026-12-06, supporters push 2): the caller an admin
+-- named as an Area 51 Caller or Mel's Hole supporter. Keyed on the caller
+-- (the cookie), never on the name, so a name released after 30 days unused
+-- does not carry a badge to whoever takes it next. No amount, no real name.
+CREATE TABLE IF NOT EXISTS live_supporters (
+  client_ref text PRIMARY KEY CHECK (client_ref ~ '^[0-9a-f]{64}$'),
+  tier       text NOT NULL CHECK (tier IN ('area51', 'mels-hole')),
+  set_at     timestamptz NOT NULL DEFAULT now()
+);
+
 -- The service's own role, least privilege: these tables and nothing else.
 -- Created by scripts/live-setup.sh; absent in test databases, so conditional.
 DO $$
@@ -217,7 +227,7 @@ BEGIN
     GRANT SELECT, INSERT, UPDATE, DELETE ON
       live_messages, live_reports, live_mutes, live_bans, live_names, live_settings, live_admin_nonces,
       live_address_holds, live_request_nominations, live_request_votes, live_request_nights,
-      live_station_notices
+      live_station_notices, live_supporters
       TO highdesert_live;
     GRANT USAGE, SELECT ON SEQUENCE live_messages_id_seq, live_request_nominations_id_seq TO highdesert_live;
     -- The Request Line reads what the station played (the 30-day rule) and

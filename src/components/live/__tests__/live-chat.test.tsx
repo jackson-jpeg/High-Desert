@@ -146,6 +146,21 @@ describe("LiveChat (desktop)", () => {
     done();
   });
 
+  it("a supporter's call carries its badge by the name (Area 51, Mel's Hole); everyone else's none, and a rename keeps it (supporters push 2)", () => {
+    const { host, es, done } = render();
+    act(() => es().emit("hello", { you, slowMode: slowOff, recent: [msg(1, { badge: "area51" }), msg(2), msg(3, { badge: "mels-hole" })], resumed: false, hidden: [] }, 3));
+    act(() => es().emit("message", msg(4, { badge: "nope" }), 4));
+    const rows = all(host, "live-message");
+    expect(rows.map((r) => q(r, "caller-badge")?.textContent ?? null)).toEqual(["Area 51", null, "Mel's Hole", null]);
+    expect(q(rows[0], "caller-badge")!.getAttribute("title")).toBe("Area 51 Caller: supports the station");
+    // Beside the name, inside the head, before the place and line.
+    expect(q(rows[0], "call-head")!.contains(q(rows[0], "caller-badge"))).toBe(true);
+    act(() => es().emit("rename", { ids: [1], name: "Renamed Owl" }));
+    expect(q(all(host, "live-message")[0], "caller-badge")?.textContent).toBe("Area 51");
+    expect(host.textContent).not.toMatch(/\u2014|\$/);
+    done();
+  });
+
   it("hide removes a call; rename renames it; a reconnect's hello drops what was hidden meanwhile", () => {
     const { host, es, done } = render();
     act(() => es().emit("hello", { you, slowMode: slowOff, recent: [msg(1), msg(2), msg(3)], resumed: false, hidden: [] }, 3));

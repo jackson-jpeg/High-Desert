@@ -420,7 +420,8 @@ export function createLiveApp({
   async function you(caller, req) {
     const { name, line, place } = await ensureCaller(caller);
     const firstCall = !(spoken.has(caller.ref) || (await store.hasSpoken(caller.ref)));
-    return { name, line: LINES[line] ?? LINES[0], place, firstCall, admin: isAdminRequest(req, adminToken, now()) };
+    const badge = await store.supporterOf(caller.ref);
+    return { name, line: LINES[line] ?? LINES[0], place, firstCall, admin: isAdminRequest(req, adminToken, now()), badge };
   }
 
   /**
@@ -788,6 +789,18 @@ export function createLiveApp({
         if (ids.length) hub.broadcast("rename", { ids, name, place: null });
         return sendJson(res, 200, { ok: true, name });
       }
+      case "supporter": {
+        // Supporters push 2 (2026-12-06): a supporter tells Jackson their
+        // chat name; sang3r's admin sends it here. The badge follows the
+        // caller who holds the name now, not the name.
+        const name = typeof body.name === "string" ? body.name.trim() : "";
+        const tier = body.tier === null ? null : body.tier;
+        if (!name || name.length > 60) throw new HttpError(400, { error: "bad-name" });
+        if (tier !== null && tier !== "area51" && tier !== "mels-hole") throw new HttpError(400, { error: "bad-tier" });
+        const ref = await store.setSupporterByName(name, tier);
+        if (!ref) throw new HttpError(404, { error: "no-such-caller" });
+        return sendJson(res, 200, { ok: true, name, tier });
+      }
       case "notice": {
         // Its own event, not "archive": a page from before this release
         // ignores it rather than heading it "From the archive".
@@ -960,7 +973,7 @@ export function createLiveApp({
     }
     if (m === "GET" && p === "/live-api/admin/overview") return adminOverview(req, res, url);
     if (m === "GET" && p === "/live-api/admin/requests") return adminRequests(req, res);
-    const adminMatch = /^\/live-api\/admin\/(hide|unhide|mute|unmute|ban|unban|slow|clear-name|verify|notice|request-veto)$/.exec(p);
+    const adminMatch = /^\/live-api\/admin\/(hide|unhide|mute|unmute|ban|unban|slow|clear-name|verify|notice|request-veto|supporter)$/.exec(p);
     if (m === "POST" && adminMatch) return admin(req, res, adminMatch[1]);
     throw new HttpError(404, { error: "not-found" });
   }
