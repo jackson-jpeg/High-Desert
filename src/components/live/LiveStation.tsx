@@ -25,7 +25,7 @@ import { presenceAttrs } from "@/services/stats/now-feed";
 import { db } from "@/db";
 import { OnAirLamp } from "./OnAirLamp";
 import { KIND_LABEL, ProgramGuide } from "./ProgramGuide";
-import { LastNight, opensAtFirst } from "./LastNight";
+import { LastNight, LastNightLink, opensAtFirst } from "./LastNight";
 import { TonightsRequestNote } from "./TonightsRequestNote";
 import { LiveRate } from "./LiveRate";
 import { LiveChat } from "./LiveChat";
@@ -413,6 +413,7 @@ function Console({ schedule }: { schedule: LiveSchedule }) {
         <LiveRate row={row} />
         <StationControls />
         {next && <UpNext slot={next} />}
+        <LastNightLink />
       </div>
 
       <TonightsLog schedule={schedule} now={now} />
@@ -457,6 +458,7 @@ function PhoneStudio({ schedule, look }: { schedule: LiveSchedule; look: Look })
           <span className="flex-1 min-w-0 text-hd-caption text-bevel-dark">The last show of the day</span>
         )}
       </div>
+      <LastNightLink className="px-1" />
       <OutageNote schedule={schedule} />
       <TonightsLog schedule={schedule} now={now} phone look={look} />
     </>

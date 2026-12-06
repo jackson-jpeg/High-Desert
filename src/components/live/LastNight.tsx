@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils/cn";
 import { addDays } from "@/lib/live/pacific";
 import type { ProgramSlot } from "@/lib/live/schedule";
@@ -17,6 +17,35 @@ import { ProgramGuide } from "./ProgramGuide";
  */
 
 type State = { status: "idle" | "loading" | "error" } | { status: "ok"; guide: ProgramSlot[] };
+
+/**
+ * "Missed last night?" (the lead, 2026-12-04: a listener found the fold only
+ * by accident, at the bottom of the log). A link near the top of Live, on a
+ * phone and a desktop, asks the fold to open and brings it on screen.
+ */
+const openRequests = new Set<() => void>();
+
+/** Open the Last night fold and scroll it into view. */
+export function openLastNight(): void {
+  for (const fn of openRequests) fn();
+}
+
+/** Near the top of Live: the way to last night's shows. */
+export function LastNightLink({ className }: { className?: string }) {
+  return (
+    <button
+      type="button"
+      data-testid="live-last-night-link"
+      onClick={() => openLastNight()}
+      className={cn(
+        "self-start min-h-touch md:min-h-0 text-hd-caption text-signal-blue underline underline-offset-2 cursor-pointer text-left",
+        className,
+      )}
+    >
+      Missed last night? Play its shows from the start
+    </button>
+  );
+}
 
 /** The day the fold reads: the station day before `today`. */
 export function lastNightOf(today: string): string {
@@ -45,6 +74,19 @@ export function LastNight({
   const day = lastNightOf(today);
   const [open, setOpen] = useState(openAtFirst);
   const [state, setState] = useState<State>({ status: "idle" });
+  const ref = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const request = () => {
+      setOpen(true);
+      // After the open paints, so the list it reveals is measured.
+      requestAnimationFrame(() => ref.current?.scrollIntoView?.({ block: "start", behavior: "smooth" }));
+    };
+    openRequests.add(request);
+    return () => {
+      openRequests.delete(request);
+    };
+  }, []);
 
   useEffect(() => {
     if (!open || state.status !== "idle") return;
@@ -72,6 +114,7 @@ export function LastNight({
 
   return (
     <details
+      ref={ref}
       data-testid="live-last-night"
       open={open}
       onToggle={(e) => {

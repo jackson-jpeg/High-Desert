@@ -227,6 +227,46 @@ describe("Live screen", () => {
     expect(vi.mocked(fetch).mock.calls.some((c) => String(c[0]).startsWith("/api/live/day"))).toBe(false);
   });
 
+  it("Missed last night? A link near the top opens the fold and brings it on screen (phone and desktop, both looks)", async () => {
+    const Y = slot(9, DAY_START - 6 * H, 3 * H, { title: "Show from last night" });
+    vi.mocked(fetch).mockImplementation(async (url: RequestInfo | URL) => {
+      const u = String(url);
+      if (u.startsWith("/api/stats/now")) return new Response(JSON.stringify(NOW), { status: 200 });
+      if (u === "/api/live/day?day=2026-09-24") return new Response(JSON.stringify({ day: "2026-09-24", guide: [Y] }), { status: 200 });
+      return new Response("{}", { status: 404 });
+    });
+    const scrolled = vi.fn();
+    const proto = HTMLElement.prototype as unknown as { scrollIntoView?: unknown };
+    const had = proto.scrollIntoView;
+    proto.scrollIntoView = function (this: HTMLElement) {
+      scrolled(this.getAttribute("data-testid"));
+    };
+    try {
+      for (const [phone, look] of [[true, "night"], [true, "win98"], [false, "night"], [false, "win98"]] as const) {
+        scrolled.mockClear();
+        mobile.value = phone;
+        stationAt(B.start + H); // a show of today has aired: the fold sits closed at the bottom
+        await mount(look);
+        const where = `${look} ${phone ? "phone" : "desktop"}`;
+        expect((q("live-last-night") as HTMLDetailsElement).open, where).toBe(false);
+        const links = host.querySelectorAll<HTMLElement>('[data-testid="live-last-night-link"]');
+        expect(links, where).toHaveLength(1);
+        // Above the log, not inside it: findable without scrolling to the end.
+        expect(q("live-log").contains(links[0])).toBe(false);
+        if (phone) expect(q("live-strip").compareDocumentPosition(links[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(links[0].textContent).not.toMatch(/\u2014/);
+        act(() => links[0].click());
+        await flush();
+        expect((q("live-last-night") as HTMLDetailsElement).open, where).toBe(true);
+        expect(scrolled, where).toHaveBeenCalledWith("live-last-night");
+        await vi.waitFor(() => expect(q("live-last-night-guide").textContent).toContain("Show from last night"));
+        act(() => root.render(<></>));
+      }
+    } finally {
+      proto.scrollIntoView = had;
+    }
+  });
+
   it("the day's log scrolls, so a keyboard can reach it, and it is named by its heading", async () => {
     stationAt(B.start + H + 500);
     await mount();

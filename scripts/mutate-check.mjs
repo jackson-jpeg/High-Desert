@@ -68,6 +68,38 @@ const ROOT = path.resolve(import.meta.dirname, "..");
  */
 export const MUTATIONS = [
   {
+    id: "last-night-link-console",
+    test: "src/components/live/__tests__/live-station.test.tsx",
+    file: "src/components/live/LiveStation.tsx",
+    find: "        <LastNightLink />",
+    replace: "",
+    why: "a desktop listener found Last night only by accident, at the bottom of the log (call-in lines, 2026-12-04)",
+  },
+  {
+    id: "last-night-link-phone",
+    test: "src/components/live/__tests__/live-station.test.tsx",
+    file: "src/components/live/LiveStation.tsx",
+    find: "      <LastNightLink className=\"px-1\" />",
+    replace: "",
+    why: "a phone listener found Last night only by accident, at the bottom of the log",
+  },
+  {
+    id: "last-night-link-opens",
+    test: "src/components/live/__tests__/live-station.test.tsx",
+    file: "src/components/live/LastNight.tsx",
+    find: "    const request = () => {\n      setOpen(true);",
+    replace: "    const request = () => {\n      setOpen((o) => o);",
+    why: "the link said last night and left the fold shut",
+  },
+  {
+    id: "last-night-link-scrolls",
+    test: "src/components/live/__tests__/live-station.test.tsx",
+    file: "src/components/live/LastNight.tsx",
+    find: "ref.current?.scrollIntoView?.({ block: \"start\", behavior: \"smooth\" })",
+    replace: "void 0",
+    why: "the fold opened off screen, at the bottom of the log",
+  },
+  {
     id: "live-rate-in-hero",
     test: "src/components/live/__tests__/live-station.test.tsx",
     file: "src/components/live/LiveStation.tsx",
