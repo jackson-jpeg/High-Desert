@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { applyBreaks } from "@/lib/live/breaks";
-import { beforeAll, afterAll, afterEach, it, expect } from "vitest";
+import { vi, beforeAll, afterAll, afterEach, it, expect } from "vitest";
 import { TEST_DATABASE_URL, describeDb } from "@/test-support/test-db";
 import { communityKey } from "@/lib/utils/community-key";
 import { buildDay, type CatalogRow, type DayProgram } from "@/lib/live/schedule";
@@ -50,6 +50,10 @@ async function stored(day: string): Promise<DayProgram | undefined> {
     .query<{ program: DayProgram }>("SELECT program FROM live_days WHERE day = $1::date", [day]);
   return rows[0]?.program;
 }
+
+// Freezing a day writes its whole 30-day window; on a busy box (the full suite
+// beside other sessions' jobs) that ran past vitest's 5 s default (2026-12-06).
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 describeDb("frozen station days (Postgres)", () => {
   it("freezes a day on first ask and serves it unchanged after community plays move and the process restarts", async () => {

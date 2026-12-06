@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 /**
@@ -31,6 +31,12 @@ function beat(body: unknown, ip = `10.23.${Math.floor(++n / 250)}.${n % 250}`) {
 }
 
 const S = "session-abcdefgh";
+
+// The route's first request loads its lazy modules; under a busy full suite that
+// cold start alone ran past 5 s and failed the first test (2026-12-06). Pay it here.
+beforeAll(async () => {
+  await beat({ sessionId: S });
+}, 30_000);
 
 beforeEach(() => {
   store.recordHeartbeat.mockClear();
