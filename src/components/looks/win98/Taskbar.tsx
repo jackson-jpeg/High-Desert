@@ -1,5 +1,6 @@
 "use client";
 
+import { openSync } from "@/components/desktop/SyncDialog";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -165,6 +166,8 @@ export function Taskbar({ isAdmin, presence, onAbout, onShortcuts, onSettings, o
           return;
         case "sounds":
           return sounds.toggle();
+        case "sync":
+          return openSync();
       }
     },
     [router, onAbout, onShortcuts, onSettings, onDisplay, sounds],

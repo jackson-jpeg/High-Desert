@@ -19,9 +19,25 @@ Jackson's answer to the call-in lines' item 5 ("a) yes b) free", Inbox
   another device needs its box to exist (a mistyped code is never a new box).
 - **When**: a browser with a code syncs quietly 15 s after each page load
   (`AUTO_SYNC_DELAY_MS`, `SyncHost`), and at once from the dialog.
-- **Where**: File > Sync with Another Device... (desktop, both looks), More >
-  Sync with Another Device (phone; a Win98 phone reaches More from Start >
-  Settings > More Settings).
+- **Where** (made easy to find 2026-12-07, the lead for Jackson: "Sync is too
+  hidden"): Start > Sync with Another Device (Win98, top level), File > Sync
+  with Another Device... (desktop, both looks), More > Sync with Another Device
+  (phone), and a Your Devices card on Stats > You.
+- **The nudge**: once a browser has 5 favorites and no code, one small offer
+  ("Keep your favorites everywhere", Set up sync / Not now). Written as offered
+  (localStorage `hd-sync-nudged`) before it shows; never again.
+
+## The link and the QR code
+
+Once a device has a code, the dialog shows it as a QR code and a link,
+`https://highdesert.space/sync#HD-XXXX-XXXX-XXXX-XXXX-XXXX`
+(`src/services/sync/sync-link.ts`, `src/components/sync/SyncQr.tsx`, drawn in
+the browser with `uqr`). The code is in the **fragment**, which no browser sends
+to a server: it is in no request and no log. Opening the link (or scanning the
+QR with a phone's camera) lands on `/sync`, where `SyncHost` reads the code,
+removes it from the address bar with `history.replaceState`, opens the dialog
+and connects as if it had been typed (the box must exist). Typing the code
+stays as the fallback. `/sync` is not indexed (robots and `noindex`).
 
 ## Limits, said in the dialog
 

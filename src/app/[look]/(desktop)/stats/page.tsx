@@ -9,6 +9,7 @@ import { Window } from "@/components/win98";
 import { RatingsReport } from "@/components/stats/RatingsReport";
 import { HowWeCount } from "@/components/stats/HowWeCount";
 import { YouAndTheDesert } from "@/components/stats/YouAndTheDesert";
+import { SyncCard } from "@/components/stats/SyncCard";
 import { HistoryPanel } from "@/components/library/HistoryPanel";
 import { WidgetErrorBoundary } from "@/components/WidgetErrorBoundary";
 import { CommunityLeaderboard } from "@/components/library/CommunityLeaderboard";
@@ -235,6 +236,8 @@ function LibraryPanels({ tab }: { tab: "you" | "archive" }) {
       <WidgetErrorBoundary name="You and the desert">
         <YouAndTheDesert episodes={episodes ?? []} history={history ?? []} />
       </WidgetErrorBoundary>
+
+      <SyncCard />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* ── My Most Played ── This browser's plays, and it says so. It was

@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "@/db";
+import { safeGetItem, safeSetItem } from "@/lib/utils/safe-storage";
+import { SyncQr } from "@/components/sync/SyncQr";
+import { NUDGE_KEY, SYNC_PATH, codeFromLocation, shouldNudge, syncLink } from "@/services/sync/sync-link";
 import { Dialog, Button } from "@/components/win98";
 import { formatSyncCode, newSyncCode, normalizeSyncCode } from "@/services/sync/sync-code";
 import {
@@ -15,9 +20,11 @@ import {
 
 /**
  * Sync with another device (2026-12-07, Jackson: "free", docs/sync.md). No
- * account: a sync code is the key. File > Sync with Another Device... on a
- * desktop, More > Sync on a phone (a Win98 phone reaches More from Start >
- * Settings). A browser that has a code syncs by itself a little after each
+ * account: a sync code is the key. Start > Sync with Another Device (Win98),
+ * File > Sync with Another Device... on a desktop, More > Sync on a phone, and
+ * a button on Stats > You. A code shows as a QR code and a link
+ * (/sync#HD-..., src/services/sync/sync-link.ts) that connects the device
+ * that opens it. A browser that has a code syncs by itself a little after each
  * page load; the dialog syncs at once.
  */
 
@@ -37,21 +44,83 @@ export const SYNC_ADD_ONLY =
 export const SYNC_PRIVATE =
   "Your library is locked with the code in this browser before it is sent. The station keeps only the locked copy and cannot read it. Anyone with the code can, so keep it to yourself.";
 
-/** Mounted once by the shell: the dialog when opened, and the quiet sync on load. */
+export const SYNC_NUDGE_TITLE = "Keep your favorites everywhere";
+export const SYNC_NUDGE_TEXT =
+  "Your favorites live only in this browser. A free sync code keeps them, your ratings and your place in each show the same on your phone and your computer.";
+
+/**
+ * Mounted once by the shell: the dialog when opened, a link's code (/sync#HD-...)
+ * connected on arrival, the quiet sync on load, and the one-time offer once a
+ * listener has 5 favorites and no code.
+ */
 export function SyncHost() {
   const [open, setOpen] = useState(false);
+  const [incoming, setIncoming] = useState<string | null>(null);
+  const [nudge, setNudge] = useState(false);
+  // Never offered, no code: count favorites (the index, not the rows).
+  const [watching] = useState(() => typeof window !== "undefined" && !savedSyncCode() && !safeGetItem("local", NUDGE_KEY));
+  const favorites = useLiveQuery(() => (watching ? db.episodes.where("favoritedAt").above(0).count() : 0), [watching]);
+
   useEffect(() => {
     const fn = () => setOpen(true);
     openers.add(fn);
-    const code = savedSyncCode();
+    const linked = codeFromLocation(window.location);
+    if (linked) {
+      // The code leaves the address bar (and this history entry) at once.
+      window.history.replaceState(window.history.state, "", SYNC_PATH);
+      setIncoming(linked);
+      setOpen(true);
+    }
+    const code = linked ? null : savedSyncCode();
     const t = code ? setTimeout(() => void syncNow(code), AUTO_SYNC_DELAY_MS) : null;
     return () => {
       openers.delete(fn);
       if (t) clearTimeout(t);
     };
   }, []);
+
+  useEffect(() => {
+    if (!watching || open || favorites === undefined) return;
+    if (shouldNudge(favorites, !!savedSyncCode(), !!safeGetItem("local", NUDGE_KEY))) {
+      // Written as offered before it shows: once, even if the tab closes now.
+      safeSetItem("local", NUDGE_KEY, String(Date.now()));
+      setNudge(true);
+    }
+  }, [watching, open, favorites]);
+
+  if (nudge && !open) {
+    return (
+      <Dialog open onClose={() => setNudge(false)} title={SYNC_NUDGE_TITLE} width="380px">
+        <div className="p-4 flex flex-col gap-3 bg-midnight/90" data-testid="sync-nudge">
+          <p className="text-hd-body text-desktop-gray">{SYNC_NUDGE_TEXT}</p>
+          <div className="flex justify-end gap-2 flex-wrap">
+            <Button onClick={() => setNudge(false)} data-testid="sync-nudge-later">
+              Not now
+            </Button>
+            <Button
+              onClick={() => {
+                setNudge(false);
+                setOpen(true);
+              }}
+              data-testid="sync-nudge-open"
+            >
+              Set up sync
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+    );
+  }
   if (!open) return null;
-  return <SyncDialog onClose={() => setOpen(false)} />;
+  return (
+    <SyncDialog
+      incoming={incoming}
+      onClose={() => {
+        setOpen(false);
+        setIncoming(null);
+      }}
+    />
+  );
 }
 
 function summaryText(r: SyncResult & { ok: true }): string {
@@ -61,7 +130,7 @@ function summaryText(r: SyncResult & { ok: true }): string {
   return added ? `Synced. ${added} ${added === 1 ? "thing" : "things"} came over from your other device.` : "Synced. Nothing new from your other device.";
 }
 
-function SyncDialog({ onClose }: { onClose: () => void }) {
+function SyncDialog({ onClose, incoming }: { onClose: () => void; incoming: string | null }) {
   const [code, setCode] = useState<string | null>(() => savedSyncCode());
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
@@ -82,6 +151,13 @@ function SyncDialog({ onClose }: { onClose: () => void }) {
       setNote({ text: SYNC_FAILURE_TEXT[r.reason], alert: true });
     }
   };
+
+  // Opened from a link: connect to that code at once (its box must exist).
+  useEffect(() => {
+    if (incoming) void go(incoming, true);
+    // Once per link: `go` is recreated each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [incoming]);
 
   const make = () => void go(normalizeSyncCode(newSyncCode())!, false);
   const join = () => {
@@ -114,7 +190,7 @@ function SyncDialog({ onClose }: { onClose: () => void }) {
   const copy = async () => {
     if (!code) return;
     try {
-      await navigator.clipboard.writeText(formatSyncCode(code));
+      await navigator.clipboard.writeText(syncLink(code, window.location.origin));
       setCopied(true);
     } catch {
       // No clipboard here: the code is on screen to copy by hand.
@@ -127,16 +203,30 @@ function SyncDialog({ onClose }: { onClose: () => void }) {
         <p className="text-hd-body text-desktop-gray">{SYNC_INTRO}</p>
         {code ? (
           <>
+            <div className="flex items-start gap-3 flex-wrap">
+              <SyncQr text={syncLink(code, window.location.origin)} label="QR code for your sync link" />
+              <div className="flex flex-col gap-2 min-w-0 flex-1">
+                <p className="text-hd-body text-desktop-gray">
+                  On your other device, point the camera at this code, or open the link. That device connects by itself.
+                </p>
+                <a
+                  href={syncLink(code, window.location.origin)}
+                  data-testid="sync-link"
+                  className="text-hd-caption text-signal-blue underline break-all"
+                >
+                  {syncLink(code, window.location.origin).replace(/^https?:\/\//, "")}
+                </a>
+                <Button onClick={copy} data-testid="sync-copy">
+                  {copied ? "Link copied" : "Copy link"}
+                </Button>
+              </div>
+            </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-hd-caption text-bevel-dark">Your sync code</span>
-              <code data-testid="sync-code" className="w98-inset-dark bg-inset-well text-desert-amber text-hd-title px-2 py-1 select-all tracking-wider">
+              <span className="text-hd-caption text-bevel-dark">Or type the code</span>
+              <code data-testid="sync-code" className="w98-inset-dark bg-inset-well text-desert-amber text-hd-body px-2 py-1 select-all tracking-wider">
                 {formatSyncCode(code)}
               </code>
-              <Button onClick={copy} data-testid="sync-copy">
-                {copied ? "Copied" : "Copy"}
-              </Button>
             </div>
-            <p className="text-hd-caption text-bevel-dark">On your other device, open Sync with Another Device and enter this code.</p>
             <p className="text-hd-caption text-bevel-dark" data-testid="sync-at">
               {at ? `Last synced ${new Date(at).toLocaleString()}.` : "Not synced yet."}
             </p>

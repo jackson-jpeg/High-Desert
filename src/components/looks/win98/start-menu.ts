@@ -26,7 +26,9 @@ export type StartAction =
   /** Tune in to the live station (the show on the air in Tonight's Shows). */
   | { kind: "tune" }
   /** Turn the interface sounds on or off (src/audio/ui-sounds.ts). */
-  | { kind: "sounds" };
+  | { kind: "sounds" }
+  /** Sync with Another Device (src/components/desktop/SyncDialog.tsx). */
+  | { kind: "sync" };
 
 export type StartIcon =
   | "library"
@@ -167,13 +169,14 @@ export function startMenuItems({ isAdmin, isMobile, tonight, recent, sounds }: S
       { id: "search", label: "Search archive.org", accel: "E", icon: "search", action: { kind: "route", href: "/search" } },
     );
   }
+  // Top level since 2026-12-07: under Settings > More Settings nobody found it.
+  items.push({ id: "sync", label: "Sync with Another Device", accel: "Y", icon: "settings", action: { kind: "sync" }, separatorBefore: true });
   items.push({
     id: "settings",
     label: "Settings",
     accel: "T",
     icon: "settings",
     action: { kind: "submenu", items: settingsItems({ isMobile, sounds }) },
-    separatorBefore: true,
   });
   items.push(
     { id: "about", label: "About High Desert", accel: "A", icon: "about", action: { kind: "about" } },

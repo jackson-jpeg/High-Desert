@@ -27,6 +27,7 @@ describe("startMenuItems", () => {
       "Recent Shows",
       "Guests",
       "By Year",
+      "Sync with Another Device",
       "Settings",
       "About High Desert",
       "Shortcuts",

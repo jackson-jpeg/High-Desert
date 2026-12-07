@@ -5,5 +5,6 @@ Disallow: /scanner
 Disallow: /search
 Disallow: /look
 Disallow: /move-receiver
+Disallow: /sync
 
 Sitemap: https://highdesert.space/sitemap.xml
