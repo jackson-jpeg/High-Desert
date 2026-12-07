@@ -84,6 +84,22 @@ describe("the archive by year", () => {
     expect(hrefs(page, ".hd-show-footer a")).toContain("/shows");
   });
 
+  it("on a phone the nav is three links: Tonight and Topics hide by a variant a bare display utility cannot beat", () => {
+    // `hidden sm:inline-flex` beside the link's own `inline-flex` never hid
+    // anything: both are bare utilities and inline-flex comes later in the
+    // CSS, so a 390 phone got five links and the header ran off the screen
+    // (final sweep, 2026-12-07).
+    const page = doc(createElement("p", null, "x"));
+    const links = [...page.querySelectorAll(".hd-show-nav a")];
+    const phoneHidden = links.filter((a) => a.classList.contains("max-sm:hidden")).map((a) => a.getAttribute("href"));
+    expect(phoneHidden).toEqual(["/tonight", "/topics"]);
+    for (const el of page.querySelectorAll(".hd-show-header *")) {
+      const c = el.classList;
+      const both = c.contains("hidden") && ["inline-flex", "flex", "block", "inline-block"].some((d) => c.contains(d));
+      expect(both, el.outerHTML).toBe(false);
+    }
+  });
+
   it("is in the sitemap, every year with it", () => {
     const urls = new Set(sitemap().map((e) => new URL(e.url).pathname));
     expect(urls.has("/shows")).toBe(true);

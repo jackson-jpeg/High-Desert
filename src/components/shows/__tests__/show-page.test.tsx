@@ -74,6 +74,9 @@ describe("a show page's server HTML", () => {
   it("opens the show in the library through the show intent", () => {
     const open = render(area51).querySelector("a.hd-show-open")!;
     expect(open.textContent).toBe("Open in High Desert");
+    // One line on a 390 phone (it wrapped to three, final sweep 2026-12-07);
+    // the row wraps whole buttons instead.
+    expect(open.classList.contains("whitespace-nowrap")).toBe(true);
     const url = new URL(open.getAttribute("href")!, "https://highdesert.space");
     expect(url.pathname).toBe("/library");
     expect(parseLibraryIntent(url.searchParams)).toEqual({ show: communityKey(area51.row) });

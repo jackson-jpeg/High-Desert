@@ -30,7 +30,7 @@ export function siteIntro(showCount: number): string {
 }
 
 const navLink =
-  "hd-show-nav-link min-h-touch md:min-h-0 inline-flex items-center px-2 text-hd-body text-desktop-gray hover:text-desert-amber transition-colors-fast";
+  "hd-show-nav-link min-h-touch md:min-h-0 inline-flex items-center whitespace-nowrap px-2 text-hd-body text-desktop-gray hover:text-desert-amber transition-colors-fast";
 const footLink = "text-signal-blue hover:text-desktop-gray min-h-touch md:min-h-0 inline-flex items-center";
 
 export function ShowShell({ children }: { children: ReactNode }) {
@@ -58,10 +58,10 @@ export function ShowShell({ children }: { children: ReactNode }) {
             <Link href="/shows" className={navLink}>
               All shows
             </Link>
-            <Link href="/tonight" className={`${navLink} hidden sm:inline-flex`}>
+            <Link href="/tonight" className={`${navLink} max-sm:hidden`}>
               Tonight
             </Link>
-            <Link href="/topics" className={`${navLink} hidden sm:inline-flex`}>
+            <Link href="/topics" className={`${navLink} max-sm:hidden`}>
               Topics
             </Link>
           </nav>

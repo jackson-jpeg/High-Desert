@@ -340,6 +340,22 @@ export const MUTATIONS = [
     why: "after the watchdog's retry an edited copy would lose its map and read its own clock as the show's",
   },
   {
+    id: "show-nav-phone-hides",
+    test: "src/components/shows/__tests__/shows-archive.test.tsx",
+    file: "src/components/shows/ShowShell.tsx",
+    find: "<Link href=\"/tonight\" className={`${navLink} max-sm:hidden`}>",
+    replace: "<Link href=\"/tonight\" className={`${navLink} hidden sm:inline-flex`}>",
+    why: "Tonight would show on a 390 phone again and the show pages' header would run off the screen",
+  },
+  {
+    id: "show-open-one-line",
+    test: "src/components/shows/__tests__/show-page.test.tsx",
+    file: "src/components/shows/ShowView.tsx",
+    find: "className=\"hd-show-open w98-raised-dark bg-raised-surface w98-font text-hd-body text-desktop-gray hover:text-desert-amber px-4 min-h-touch inline-flex items-center whitespace-nowrap\"",
+    replace: "className=\"hd-show-open w98-raised-dark bg-raised-surface w98-font text-hd-body text-desktop-gray hover:text-desert-amber px-4 min-h-touch inline-flex items-center\"",
+    why: "Open in High Desert would wrap to three lines on a phone",
+  },
+  {
     id: "time-map-half-open",
     test: "src/audio/__tests__/time-map.test.ts",
     file: "src/audio/time-map.ts",

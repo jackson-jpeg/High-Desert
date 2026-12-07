@@ -249,7 +249,7 @@ export function ShowView({
             {key ? (
               <Link
                 href={libraryIntentHref({ show: key, t: moment ?? undefined })}
-                className="hd-show-open w98-raised-dark bg-raised-surface w98-font text-hd-body text-desktop-gray hover:text-desert-amber px-4 min-h-touch inline-flex items-center"
+                className="hd-show-open w98-raised-dark bg-raised-surface w98-font text-hd-body text-desktop-gray hover:text-desert-amber px-4 min-h-touch inline-flex items-center whitespace-nowrap"
               >
                 Open in High Desert
               </Link>
@@ -257,7 +257,7 @@ export function ShowView({
             {row.fileHash.startsWith("archive:") ? (
               <RequestItButton
                 fileHash={row.fileHash}
-                className="hd-show-request w98-raised-dark bg-raised-surface w98-font text-hd-body text-desktop-gray hover:text-desert-amber px-4 min-h-touch inline-flex items-center"
+                className="hd-show-request w98-raised-dark bg-raised-surface w98-font text-hd-body text-desktop-gray hover:text-desert-amber px-4 min-h-touch inline-flex items-center whitespace-nowrap"
                 linkClassName={link}
               />
             ) : null}
