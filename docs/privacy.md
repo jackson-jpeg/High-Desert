@@ -30,6 +30,7 @@ for a page with an effective date and a Do Not Track line (CalOPPA).
 | Ratings keyed by an HMAC of the address bucket | `scripts/schema.sql` (`rating_votes.voter`) |
 | Less of a guest: the same HMAC, 90 days (2026-12-06) | `scripts/schema.sql` (`guest_downs`), `src/services/live/guest-downs.ts` (`GUEST_DOWN_DAYS`, the prune), `src/app/api/live/guest-down/route.ts` |
 | Feedback: the words, route, look and device, a year, nothing else (2026-12-06) | `scripts/schema.sql` (`feedback`), `src/services/stats/db/feedback.ts` (`KEEP_DAYS`), `src/app/api/feedback/route.ts` |
+| Sync: the Export file sealed in the browser with the sync code (AES-GCM, HKDF), stored under SHA-256 of the code, deleted 180 days after the last sync or on Delete from the station; the code in localStorage `hd-sync-code` (2026-12-07) | `src/services/sync/sync-code.ts`, `src/services/sync/sync-client.ts`, `scripts/schema.sql` (`sync_boxes`), `src/services/stats/db/sync-boxes.ts` (`SYNC_KEEP_DAYS`), `src/app/api/sync/route.ts` |
 | `hd_look`: 400 days; the phone split 2026-11-18 to 2026-12-01 | `src/lib/look/look.ts`, `src/lib/look/split.ts` (`SPLIT_FROM`, `SPLIT_UNTIL` exclusive) |
 | `hd_live_caller`: set on opening Live or the Request Line, signed random id, 400 days, what keys on it | `services/live/lib/caller.mjs`, `services/live/lib/config.mjs`, `services/live/lib/app.mjs` (`callerOf` from `stream` and `getRequests`), `docs/live-chat.md` |
 | `hd_live_admin`: admin only | `services/live/lib/config.mjs` (`ADMIN_COOKIE`) |

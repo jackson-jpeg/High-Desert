@@ -37,9 +37,12 @@ describe("the privacy page", () => {
     expect(d.querySelector("h1")?.textContent).toBe("Privacy");
     const time = d.querySelector('[data-testid="privacy-policy"] time');
     expect(time?.getAttribute("datetime")).toBe(PRIVACY_EFFECTIVE);
-    expect(PRIVACY_EFFECTIVE).toBe("2026-12-06");
-    expect(time?.parentElement?.textContent).toBe("Effective 6 December 2026");
+    expect(PRIVACY_EFFECTIVE).toBe("2026-12-07");
+    expect(time?.parentElement?.textContent).toBe("Effective 7 December 2026");
     expect(text(d)).toContain(DNT_SENTENCE);
+    // Sync (2026-12-07): what goes to the server, locked, and when it goes away.
+    expect(text(d)).toContain("locked in this browser with your sync code");
+    expect(text(d)).toContain("180 days after the last sync");
     expect(DNT_SENTENCE).toBe(
       "High Desert's own counting does not follow you to other sites and shares nothing with anyone, so the site treats every visitor the same way whether or not your browser sends a Do Not Track signal.",
     );

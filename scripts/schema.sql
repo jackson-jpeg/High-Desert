@@ -594,3 +594,19 @@ CREATE TABLE IF NOT EXISTS play_finishes (
   finished_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS play_finishes_at_idx ON play_finishes (finished_at DESC);
+
+-- Sync boxes (2026-12-07, Jackson: "free", Inbox 04c14971; docs/sync.md): a
+-- listener's Export file, encrypted in their browser with a key from their
+-- sync code. The server never sees the code: `id` is SHA-256 of it, and
+-- `data` is AES-GCM ciphertext it cannot open. `version` makes an upload
+-- that raced another one a 409, never a silent overwrite. A box not synced
+-- for 180 days is deleted. No session, address, agent or id of anyone.
+CREATE TABLE IF NOT EXISTS sync_boxes (
+  id         text        PRIMARY KEY CHECK (id ~ '^[0-9a-f]{64}$'),
+  version    integer     NOT NULL CHECK (version >= 1),
+  iv         text        NOT NULL CHECK (iv ~ '^[A-Za-z0-9+/]{16}$'),
+  enc        text        NOT NULL CHECK (enc IN ('gzip', 'none')),
+  data       text        NOT NULL CHECK (length(data) BETWEEN 1 AND 2097152),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS sync_boxes_updated_idx ON sync_boxes (updated_at);

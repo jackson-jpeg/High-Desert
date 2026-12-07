@@ -2,6 +2,7 @@
 
 import { sortLabel } from "@/lib/library/sort-keys";
 import { openFeedback } from "@/components/desktop/FeedbackDialog";
+import { openSync } from "@/components/desktop/SyncDialog";
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import type { Menu } from "@/components/win98";
@@ -107,6 +108,7 @@ export function useShellMenus(actions: ShellMenuActions): Menu[] {
         // Everything a listener owns is in this browser only; this is their copy.
         { label: "Export My Data...", onClick: onExportData },
         { label: "Import My Data...", onClick: onImportData },
+        { label: "Sync with Another Device...", onClick: openSync },
         { separator: true, label: "" },
         { label: "Exit", onClick: () => window.close() },
       ],

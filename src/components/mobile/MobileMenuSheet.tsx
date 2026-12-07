@@ -1,6 +1,7 @@
 "use client";
 
 import { openFeedback } from "@/components/desktop/FeedbackDialog";
+import { openSync } from "@/components/desktop/SyncDialog";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils/cn";
@@ -253,6 +254,17 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
               <div className="px-3 pb-1">
                 <span className="text-hd-11 text-bevel-dark/85 uppercase tracking-wider font-sans">Your Data</span>
               </div>
+              <button
+                onClick={() => {
+                  openSync();
+                  hide();
+                }}
+                data-testid="more-sync"
+                className="w-full text-left px-4 py-3 text-hd-14 min-h-[48px] text-desktop-gray cursor-pointer active:bg-white/[0.06] transition-colors-fast flex items-center gap-3 rounded-lg"
+              >
+                <span className="w-[24px] text-center text-hd-14 text-bevel-dark/85" aria-hidden="true">{"\u21C4"}</span>
+                <span>Sync with Another Device</span>
+              </button>
               {onExportData && (
                 <button
                   onClick={() => {

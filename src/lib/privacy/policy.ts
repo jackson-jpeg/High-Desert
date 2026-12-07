@@ -10,8 +10,8 @@
 export const PRIVACY_PATH = "/privacy";
 
 /** The day this version took effect (ISO, UTC). */
-export const PRIVACY_EFFECTIVE = "2026-12-06";
-export const PRIVACY_EFFECTIVE_LABEL = "6 December 2026";
+export const PRIVACY_EFFECTIVE = "2026-12-07";
+export const PRIVACY_EFFECTIVE_LABEL = "7 December 2026";
 
 export const PRIVACY_TITLE = "Privacy";
 export const PRIVACY_DESCRIPTION =
@@ -37,7 +37,8 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
     paragraphs: [
       "Your library, favorites, playlists, bookmarks, listening history and the place you stopped in each show are kept in this browser's own database (IndexedDB), not on our server. Audio the site saves for offline play is kept in this browser too.",
       "The site also keeps small settings in this browser's storage (localStorage and sessionStorage), such as the look you picked, your recent searches and whether you have seen the welcome screen.",
-      "Clearing this site's data in your browser removes all of it.",
+      "If you turn on Sync with Another Device, a copy of your favorites, ratings, playlists, bookmarks, history, places in shows and a few settings is locked in this browser with your sync code and kept on our server, so your other device can fetch it. The server never sees the code and cannot read the copy. It is deleted 180 days after the last sync, or at once when you choose Delete from the station. The code is kept in this browser's storage, under the name hd-sync-code, until you choose Stop syncing here.",
+      "Clearing this site's data in your browser removes all of it from this browser.",
     ],
   },
   {
