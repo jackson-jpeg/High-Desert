@@ -7,6 +7,7 @@ item deploys as soon as its checks pass.**
 
 ## Queue
 
+- [ ] **Now (Jackson's answers of 2026-12-06, via the lead), in this order:** (1) Christmas Eve airs Ramona Bell's show (Inbox b988126a): committed, deploying with (2). (2) Sync code, free for everyone (Inbox 04c14971): built in `/root/hd-sync`, testing, then ship and read back. (3) The mutation survivors (problem c8fce546): fixed in b525d86, closes on the next nightly run. The views plan follows.
 - **After the www move (a note, nothing to do now):** the www to bare redirect stays off until Jackson says (`nginx-www-no-redirect`); a home-screen app installed from www keeps opening www, which keeps moving anything newer, so decide with Jackson before any redirect. WebKit visitors move at a quiet break (hand-off at most once a day).
 - [x] **The www move, steps 2 and 3 (2026-12-05):** WebKit's top-level hand-off shipped 80d4f06; the real proof passed on www profiles in Chromium (frame) and WebKit (hand-off; the old v-less false marker ignored and replaced by a v 2 one), nothing missing, bare's own listen kept, www untouched; read back at 390 and 1280; check:csp and check:seo clean.
 - [x] **The www move, step 1 of 3:** the hidden-frame move, shipped d85bb40 (2026-12-04) and proven on production in Chromium. `docs/sessions/2026-12-01-www-origin.md`.
@@ -82,8 +83,8 @@ Not read by the foreman (it has no date gate, so these sat at the top of the Que
 
 Each has an Inbox item; nothing to build until the lead answers. The foreman should skip these.
 
-- [ ] **Call-in 5, sync: waits on the lead** (Inbox hd-sync-2026-12-06; sync-code proposal, free or a perk). Nothing to build until answered.
-- [ ] **Call-in 7, Christmas: waits on the lead** (Inbox hd-christmas-2026-12-06; air Ramona Bell's 15-minute Christmas Eve or keep the Art-only rule). Nothing to build until answered.
+- [ ] **Call-in 5, sync: ANSWERED, free (see Now)** (Inbox hd-sync-2026-12-06; sync-code proposal, free or a perk). Nothing to build until answered.
+- [ ] **Call-in 7, Christmas: ANSWERED, yes (see Now)** (Inbox hd-christmas-2026-12-06; air Ramona Bell's 15-minute Christmas Eve or keep the Art-only rule). Nothing to build until answered.
 - [ ] **The returning-visitor check rolled back four deploys on 2026-12-06** (8e912a4, 8dedee1, 5e938d5, and one on 12-05), each on a same-origin fetch WebKit logs as "due to access control checks" when the check's navigation cuts it off (RSC, schedule, health, sw.js), each caught or not app code. Paths are added one by one (`NAVIGATION_NOISE`). Decide: excuse any same-origin cut-off load (same-origin never fails a real CORS check) and keep judging uncaught errors and Library/Stats loading. Changes what a deploy fails on, so the lead's call.
 
 ## Needs Jackson
