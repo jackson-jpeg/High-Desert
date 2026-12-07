@@ -13,7 +13,9 @@
  * week) before it is tried again.
  *
  * Where the bytes come from, as for the pre-air walk: a repaired show's
- * mirror copy (what plays), a pin from the mirror's disk, else archive.org,
+ * mirror copy (what plays), a show's better-quality copy on archive.org
+ * (src/data/better-copies.json: what plays; an envelope measured on anything
+ * else is measured again), a pin from the mirror's disk, else archive.org,
  * one file at a time, read at most HD_ENVELOPE_RATE bytes a second (1 MB/s),
  * with a pause between files.
  *
@@ -134,8 +136,25 @@ export function backoffHours(tries) {
   return Math.min(MAX_BACKOFF_H, 2 ** Math.max(0, tries));
 }
 
-function sourceFor(row, stateDir, repaired, items) {
+/** fileHash -> archive.org URL of its better-quality copy (src/audio/sources.ts plays it first). */
+export function loadBetter() {
+  return new Map(JSON.parse(readFileSync(path.join(ROOT, "src/data/better-copies.json"), "utf8")).map((e) => [e.fileHash, e.url]));
+}
+
+/**
+ * Envelopes done at this version: a show with a better copy counts only when
+ * its envelope was measured on that copy, so one measured on the rip before
+ * the copy was listed is measured again.
+ */
+export function doneSet(rows, better, version = ENVELOPE_VERSION) {
+  return new Set(
+    rows.filter((r) => r.ok && r.version === version && (!better.has(r.file_hash) || r.source === "better")).map((r) => r.file_hash),
+  );
+}
+
+export function sourceFor(row, stateDir, repaired, items, better = new Map()) {
   if (repaired.has(row.fileHash)) return { kind: "repaired", path: path.join(stateDir, "repaired", row.fileHash) };
+  if (better.has(row.fileHash)) return { kind: "better", urls: [better.get(row.fileHash)] };
   const pin = path.join(stateDir, "pins", row.fileHash);
   if (existsSync(pin)) return { kind: "pin", path: pin };
   return { kind: "archive", urls: archiveUrls(row, items) };
@@ -190,8 +209,8 @@ async function throttledFetch(url, sink) {
 }
 
 /** One episode: measure, compute, store. Throws on failure (the parent records it). */
-export async function runOne(row, { stateDir, repaired, items, pool, dry = false }) {
-  const src = sourceFor(row, stateDir, repaired, items);
+export async function runOne(row, { stateDir, repaired, items, better = new Map(), pool, dry = false }) {
+  const src = sourceFor(row, stateDir, repaired, items, better);
   let text;
   if (src.path) text = await ebur128(src.path);
   else {
@@ -248,6 +267,7 @@ async function main() {
   const catalog = JSON.parse(readFileSync(path.join(ROOT, "public/seed/library.json"), "utf8"));
   const repaired = new Set(JSON.parse(readFileSync(path.join(ROOT, "src/data/repaired-episodes.json"), "utf8")).map((e) => e.fileHash));
   const items = loadItems();
+  const better = loadBetter();
   const dry = process.argv.includes("--dry-run");
   try {
     const one = arg("--one", null);
@@ -256,7 +276,7 @@ async function main() {
       if (!row) throw new Error(`not in the catalog: ${one}`);
       const t0 = Date.now();
       try {
-        const r = await runOne(row, { stateDir, repaired, items, pool, dry });
+        const r = await runOne(row, { stateDir, repaired, items, better, pool, dry });
         console.error(`[level-envelopes] ${row.airDate} ok: ${r.frames} frames, ${r.lufs} LUFS, from ${r.from}, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
       } catch (e) {
         console.error(`[level-envelopes] ${row.airDate} failed: ${e?.message ?? e}`);
@@ -265,8 +285,8 @@ async function main() {
       }
       return;
     }
-    const { rows } = await pool.query(`SELECT file_hash, version, data IS NOT NULL AS ok, tries, extract(epoch FROM now() - measured_at) / 3600 AS age_h FROM level_envelopes`);
-    const done = new Set(rows.filter((r) => r.ok && r.version === ENVELOPE_VERSION).map((r) => r.file_hash));
+    const { rows } = await pool.query(`SELECT file_hash, version, source, data IS NOT NULL AS ok, tries, extract(epoch FROM now() - measured_at) / 3600 AS age_h FROM level_envelopes`);
+    const done = doneSet(rows, better);
     const waiting = new Set(rows.filter((r) => !(r.ok && r.version === ENVELOPE_VERSION) && r.tries > 0 && Number(r.age_h) < backoffHours(r.tries)).map((r) => r.file_hash));
     if (process.argv.includes("--status")) {
       console.log(JSON.stringify({ catalog: catalog.length, done: done.size, waiting: waiting.size, failed: rows.filter((r) => !r.ok).length }));
@@ -283,7 +303,7 @@ async function main() {
     let failed = 0;
     for (const row of todo) {
       if (Date.now() - started > budgetMs || ok + failed >= limit) break;
-      const fromArchive = !repaired.has(row.fileHash) && !existsSync(path.join(stateDir, "pins", row.fileHash));
+      const fromArchive = better.has(row.fileHash) || (!repaired.has(row.fileHash) && !existsSync(path.join(stateDir, "pins", row.fileHash)));
       const r = dry ? { code: 0 } : await runChild(row.fileHash);
       if (r.code === 0) ok++;
       else failed++;

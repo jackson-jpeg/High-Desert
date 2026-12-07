@@ -1,0 +1,28 @@
+[
+  {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1994-06-07 - Coast to Coast AM with Art Bell - Richard C. Hoagland - Mars.mp3",
+    "url": "https://archive.org/download/art-bell-1990-2000/1994-06-07%20-%20Coast%20to%20Coast%20AM%20with%20Art%20Bell%20-%20Richard%20C%20Hoagland%20-%20Mars.mp3",
+    "identifier": "art-bell-1990-2000",
+    "file": "1994-06-07 - Coast to Coast AM with Art Bell - Richard C Hoagland - Mars.mp3",
+    "kbps": 128,
+    "ripKbps": 64,
+    "seconds": 12152.81,
+    "sampleRate": 48000,
+    "channels": "stereo",
+    "bandwidthHz": 11000,
+    "ripBandwidthHz": 7000
+  },
+  {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1995-04-09 - Dreamland with Art Bell - Travis Walton and Mike Rogers - Fire in the Sky Abduction.mp3",
+    "url": "https://archive.org/download/art-bell-episodes/1995-04-09-Dreamland-Travis%20Walton-Mike%20Rogers-Fire%20in%20the%20Sky.mp3",
+    "identifier": "art-bell-episodes",
+    "file": "1995-04-09-Dreamland-Travis Walton-Mike Rogers-Fire in the Sky.mp3",
+    "kbps": 73,
+    "ripKbps": 16,
+    "seconds": 5354.95,
+    "sampleRate": 44100,
+    "channels": "stereo",
+    "bandwidthHz": 7000,
+    "ripBandwidthHz": 0
+  }
+]

@@ -827,6 +827,13 @@ archive. Feasibility, measurements and sizing: `docs/torrent-mirror-feasibility.
   `/var/lib/highdesert-mirror/manifest.json` **atomically** (temp + rename: nginx may
   be mid-send). **It skips itself while hypervisor steal is above 20%** and records
   why in `/var/cache/highdesert-mirror/warm-status.json`.
+- **Better-quality copies first** (2026-12-07, the lead for Jackson, `docs/better-copies.md`).
+  `src/data/better-copies.json` lists shows with a better copy elsewhere on archive.org;
+  `resolveSources()` plays it in place of `sourceUrl`, the mirror (the rip) behind it. Listed
+  only with the rip's timeline to 2 s (positions, station offsets, envelopes and failover are
+  seconds into the show), a clean frame walk and a wider band by 6 dB
+  (`scripts/find-better-copies.mjs`). The level envelope is measured on the copy
+  (`source = 'better'`). 2 shows so far; edited copies need a time map, not built.
 - **The torrents stay, as verification and magnets.** `/mirror/magnet/{fileHash}`
   is the static catalog file; the magnet's webseed is archive.org, with no `x.pe`
   (nothing here seeds).

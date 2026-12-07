@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { resolveSources, fallbacksFor, isFailoverKind, isRepaired, mirrorUrl, planStart } from "@/audio/sources";
+import { resolveSources, fallbacksFor, isFailoverKind, isRepaired, mirrorUrl, planStart, betterCopyUrl } from "@/audio/sources";
+import betterCopies from "@/data/better-copies.json";
 import repairedEpisodes from "@/data/repaired-episodes.json";
 import { readFileSync } from "node:fs";
 import type { FailureKind } from "@/audio/playback-watchdog";
@@ -58,6 +59,54 @@ describe("a repaired episode plays from the mirror only (docs/broken-episodes.md
       expect(r.repaired.bytes).toBeGreaterThan(0);
       expect(r.repaired.sha256).toMatch(/^[0-9a-f]{64}$/);
       expect(Math.abs(r.repaired.seconds - r.original.seconds)).toBeLessThanOrEqual(2);
+    }
+  });
+});
+
+describe("a show with a better-quality copy plays it first, the rip behind it (docs/better-copies.md)", () => {
+  const catalog = JSON.parse(readFileSync("public/seed/library.json", "utf8")) as {
+    fileHash: string; sourceUrl: string; airDate: string; duration: number; fileSize: number;
+  }[];
+  const mars = catalog.find((r) => r.airDate === "1994-06-07" && /Hoagland/i.test(r.fileHash))!;
+  const copy = betterCopies.find((c) => c.fileHash === mars?.fileHash)!;
+
+  it("1994-06-07 (Hoagland, Mars) has a listed copy: 48 kHz stereo against a 22 kHz mono rip", () => {
+    expect(mars).toBeTruthy();
+    expect(copy).toBeTruthy();
+    expect(copy.sampleRate).toBe(48000);
+    expect(copy.channels).toBe("stereo");
+  });
+
+  it("the copy is first, the mirror (the rip) is the fallback", () => {
+    expect(resolveSources(mars)).toEqual([
+      { kind: "archive", url: copy.url },
+      { kind: "mirror", url: mirrorUrl(mars) },
+    ]);
+    expect(fallbacksFor(mars, "archive")).toEqual([{ kind: "mirror", url: mirrorUrl(mars) }]);
+    expect(planStart(mars, { archiveDown: false, playable: null })).toEqual({ kind: "play", source: { kind: "archive", url: copy.url } });
+  });
+
+  it("with archive.org down, the mirror only, as for any show", () => {
+    expect(resolveSources(mars, { archiveDown: true })).toEqual([{ kind: "mirror", url: mirrorUrl(mars) }]);
+  });
+
+  it("control: a show with no listed copy plays the catalog's own file", () => {
+    expect(betterCopyUrl(ep)).toBeNull();
+    expect(resolveSources(ep)[0]).toEqual({ kind: "archive", url: ep.sourceUrl });
+  });
+
+  it("every listed copy is a catalog show's: on archive.org, not the rip itself, higher bitrate and bandwidth, the rip's timeline to 2 s", () => {
+    const byHash = new Map(catalog.map((r) => [r.fileHash, r]));
+    expect(betterCopies.length).toBeGreaterThan(0);
+    for (const c of betterCopies) {
+      const row = byHash.get(c.fileHash);
+      expect(row, c.fileHash).toBeTruthy();
+      expect(c.url).toMatch(/^https:\/\/archive\.org\/download\//);
+      expect(c.url).not.toBe(row!.sourceUrl);
+      expect(c.kbps).toBeGreaterThan(c.ripKbps);
+      expect(c.bandwidthHz).toBeGreaterThan(c.ripBandwidthHz);
+      expect(Math.abs(c.seconds - row!.duration), c.fileHash).toBeLessThanOrEqual(2);
+      expect(isRepaired(row!), c.fileHash).toBe(false);
     }
   });
 });

@@ -576,11 +576,17 @@ CREATE TABLE IF NOT EXISTS level_envelopes (
   frames      integer     NOT NULL DEFAULT 0 CHECK (frames >= 0),
   data        bytea       CHECK (data IS NULL OR octet_length(data) = frames),
   lufs        real,
-  source      text        CHECK (source IS NULL OR source IN ('pin', 'repaired', 'archive')),
+  source      text        CHECK (source IS NULL OR source IN ('pin', 'repaired', 'archive', 'better')),
   error       text,
   tries       integer     NOT NULL DEFAULT 0,
   measured_at timestamptz NOT NULL DEFAULT now()
 );
+-- `better` (2026-12-07): measured on the show's better-quality copy
+-- (src/data/better-copies.json), which is what plays. The CHECK is replaced
+-- so a table made before then takes it too.
+ALTER TABLE level_envelopes DROP CONSTRAINT IF EXISTS level_envelopes_source_check;
+ALTER TABLE level_envelopes ADD CONSTRAINT level_envelopes_source_check
+  CHECK (source IS NULL OR source IN ('pin', 'repaired', 'archive', 'better'));
 
 -- A show heard to its end (UI plan push 6, batch 4: "Most finished"). One row
 -- each time the player's `ended` fires for a show that really ended (not an

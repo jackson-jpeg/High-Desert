@@ -1,6 +1,7 @@
 import type { Episode } from "@/db/schema";
 import type { FailureKind } from "@/audio/playback-watchdog";
 import repairedEpisodes from "@/data/repaired-episodes.json";
+import betterCopies from "@/data/better-copies.json";
 
 /**
  * Where an episode's audio can come from, in the order to try it.
@@ -22,6 +23,14 @@ import repairedEpisodes from "@/data/repaired-episodes.json";
  * rate midstream, which every Chromium engine refuses, and the mirror serves a
  * re-encoded copy with one configuration throughout (scripts/repair-episode.mjs,
  * docs/broken-episodes.md). archive.org's file is not a fallback for it.
+ *
+ * A show with a **better copy** (src/data/better-copies.json, the lead for
+ * Jackson, 2026-12-07) plays that copy from archive.org first, in place of the
+ * catalog's low-bitrate rip; the mirror, which serves the rip, stays behind it
+ * as the fallback. Every listed copy has the rip's timeline to the second
+ * (scripts/find-better-copies.mjs), so a failover, a saved position, the
+ * station's offset and the level envelope all land on the same moment.
+ * docs/better-copies.md.
  */
 
 export type SourceKind = "archive" | "mirror" | "cache" | "local";
@@ -38,6 +47,13 @@ export function mirrorUrl(episode: Pick<Episode, "fileHash">): string | null {
 
 const REPAIRED: ReadonlySet<string> = new Set(repairedEpisodes.map((e) => e.fileHash));
 
+const BETTER: ReadonlyMap<string, string> = new Map(betterCopies.map((e) => [e.fileHash, e.url]));
+
+/** archive.org URL of a better-quality copy with the same timeline, or null (above). */
+export function betterCopyUrl(episode: Pick<Episode, "fileHash">): string | null {
+  return (episode.fileHash && BETTER.get(episode.fileHash)) || null;
+}
+
 /** The mirror holds a re-encoded copy of this episode, and only it plays (above). */
 export function isRepaired(episode: Pick<Episode, "fileHash">): boolean {
   return !!episode.fileHash && REPAIRED.has(episode.fileHash);
@@ -48,7 +64,7 @@ export function resolveSources(
   { archiveDown = false }: { archiveDown?: boolean } = {},
 ): PlaySource[] {
   const mirror = mirrorUrl(episode);
-  const archive = episode.sourceUrl ?? null;
+  const archive = (episode.sourceUrl && betterCopyUrl(episode)) || episode.sourceUrl || null;
   if ((archiveDown || isRepaired(episode)) && mirror) return [{ kind: "mirror", url: mirror }];
   const out: PlaySource[] = [];
   if (archive) out.push({ kind: "archive", url: archive });
