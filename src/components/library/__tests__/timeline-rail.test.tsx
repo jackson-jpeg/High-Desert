@@ -12,8 +12,9 @@ import type { Episode } from "@/db/schema";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
+const bp = vi.hoisted(() => ({ phone: false }));
 vi.mock("@/hooks/useMediaQuery", () => ({
-  useIsMobile: () => false,
+  useIsMobile: () => bp.phone,
   useMediaQuery: () => false,
 }));
 
@@ -64,11 +65,12 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   host.remove();
+  bp.phone = false;
 });
 
-function mount(episodes: Episode[], sortMode: "date" | "date-asc" | "progress" = "date", activeRow = -1) {
+function mount(episodes: Episode[], sortMode: "date" | "date-asc" | "progress" = "date", activeRow = -1, seriesFilter: string | null = null) {
   act(() => {
-    root.render(createElement(TimelineView, { episodes, sortMode, onEpisodeClick: () => {}, activeRow }));
+    root.render(createElement(TimelineView, { episodes, sortMode, onEpisodeClick: () => {}, activeRow, seriesFilter }));
   });
 }
 
@@ -106,6 +108,23 @@ describe("TimelineView rail", () => {
     // 2008's header at the top: 2008 is the group in view.
     scrollTo(headerTop(20));
     expect(active()).toEqual(["2008"]);
+  });
+
+  it("a phone in another order has no empty strip under the sort row: the label floats over the list once scrolled", () => {
+    // The bar above the list held only an invisible label there, a gray
+    // strip at 375 px (the lead, 2026-12-07).
+    bp.phone = true;
+    // A series in air order: groups, and no direction toggle to hold.
+    mount(rows(), "date", -1, "Dreamland");
+    expect(host.querySelector('[data-testid="group-header"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="rail-header"]')).toBeNull();
+    scrollTo(2000);
+    const floating = host.querySelector('[data-testid="rail-header"]')!;
+    expect(floating.hasAttribute("data-floating")).toBe(true);
+    expect(floating.className).toMatch(/\babsolute\b/);
+    // Control: Newest first keeps its bar on a phone, for the direction toggle.
+    mount(rows(), "date");
+    expect(host.querySelector('[data-testid="rail-header"]')!.hasAttribute("data-floating")).toBe(false);
   });
 
   it("the sticky header names the same group", () => {

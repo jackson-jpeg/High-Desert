@@ -11,6 +11,9 @@ import type { LibraryFacets } from "@/lib/library/facets";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
+// The search field picks its hint by breakpoint; jsdom has no matchMedia.
+vi.mock("@/hooks/useMediaQuery", () => ({ useIsMobile: () => false, useMediaQuery: () => false }));
+
 const { LibraryToolbar } = await import("@/components/library/LibraryToolbar");
 
 const facets: LibraryFacets = {

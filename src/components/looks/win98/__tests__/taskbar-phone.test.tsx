@@ -58,9 +58,16 @@ describe("the Win98 taskbar on a phone", () => {
     mount();
     expect(tasks()).toEqual(["Library", "Live", "Phone Lines", "Stats"]);
     const lines = container.querySelector<HTMLButtonElement>('[data-testid="w98-task-phone-lines"]')!;
-    // Two short lines in a quarter of a phone, not "Phone L…", and a 44 px target.
-    expect(lines.className).toMatch(/\bwhitespace-normal\b/);
+    // One line under its icon, never "Phone L…" or two lines, and a 44 px target.
+    // Every place is as wide as its word: equal quarters of 375 px truncated
+    // Library and wrapped Phone Lines (the lead, 2026-12-07).
     expect(lines.className).toMatch(/\bmin-h-touch\b/);
+    for (const b of container.querySelectorAll<HTMLButtonElement>('[data-testid^="w98-task-"]')) {
+      expect(b.className, b.dataset.testid).toMatch(/\bwhitespace-nowrap\b/);
+      expect(b.className, b.dataset.testid).toMatch(/\bflex-auto\b/);
+      expect(b.className, b.dataset.testid).not.toMatch(/\b(truncate|flex-1|whitespace-normal)\b/);
+      expect(b.querySelector("span")!.className, b.dataset.testid).not.toMatch(/\btruncate\b/);
+    }
     // On /live, Live is the current place; the lines are not a place of their own.
     expect(lines.getAttribute("aria-current")).toBeNull();
     act(() => lines.click());

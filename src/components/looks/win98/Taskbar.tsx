@@ -200,7 +200,7 @@ export function Taskbar({ isAdmin, presence, onAbout, onShortcuts, onSettings, o
         onClick={() => setStartOpen((o) => !o)}
         className={cn(
           "hd-w98-start-button w98-raised-dark bg-raised-surface flex items-center gap-1 font-bold cursor-pointer flex-shrink-0",
-          isMobile ? "min-h-touch px-3 text-hd-body" : "h-[24px] px-[6px] text-hd-12",
+          isMobile ? "min-h-touch px-2 text-hd-body" : "h-[24px] px-[6px] text-hd-12",
         )}
       >
         <Win98Icon name="start" size={isMobile ? 20 : 16} />
@@ -227,15 +227,18 @@ export function Taskbar({ isAdmin, presence, onAbout, onShortcuts, onSettings, o
               data-testid={`w98-task-${t.testId ?? t.label.toLowerCase()}`}
               onClick={() => router.push(t.path)}
               className={cn(
-                "hd-w98-task w98-raised-dark bg-raised-surface flex items-center gap-1 cursor-pointer min-w-0",
-                // Two short lines rather than "Phone L…" in a quarter of a phone.
-                lines ? "whitespace-normal leading-tight text-center" : "truncate",
-                isMobile ? "min-h-touch flex-1 justify-center px-1 text-hd-12" : "h-[24px] w-[150px] px-[6px] text-hd-12",
+                "hd-w98-task w98-raised-dark bg-raised-surface flex items-center cursor-pointer min-w-0",
+                // A phone: the icon over a one-line label, each button as wide
+                // as its word. Four equal quarters of 375 px gave "Libra…" and a
+                // Phone Lines on two lines (the lead, 2026-12-07).
+                isMobile
+                  ? "min-h-touch flex-auto flex-col justify-center gap-0 px-1 text-hd-micro leading-tight whitespace-nowrap"
+                  : cn("gap-1 h-[24px] w-[150px] px-[6px] text-hd-12", lines ? "whitespace-normal leading-tight text-center" : "truncate"),
                 active && "hd-w98-task-active",
               )}
             >
               <Win98Icon name={t.icon} size={16} className="flex-shrink-0" />
-              <span className={lines ? "min-w-0" : "truncate"}>{t.label}</span>
+              <span className={isMobile ? "whitespace-nowrap" : lines ? "min-w-0" : "truncate"}>{t.label}</span>
             </button>
           );
         })}
@@ -283,8 +286,10 @@ function Tray({ presence, compact }: { presence: LivePresence; compact: boolean 
     <div
       data-testid="w98-tray"
       className={cn(
-        "hd-w98-tray w98-inset-dark flex items-center gap-2 flex-shrink-0 text-hd-12",
-        compact ? "min-h-touch px-2" : "h-[24px] px-2",
+        "hd-w98-tray w98-inset-dark flex flex-shrink-0",
+        // A phone stacks the count over the clock: side by side they took a
+        // quarter of a 375 px bar and squeezed the places (the lead, 2026-12-07).
+        compact ? "min-h-touch px-1.5 flex-col items-end justify-center gap-0 text-hd-micro leading-tight" : "h-[24px] px-2 items-center gap-2 text-hd-12",
       )}
     >
       <span

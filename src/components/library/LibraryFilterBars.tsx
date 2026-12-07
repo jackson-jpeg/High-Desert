@@ -169,20 +169,37 @@ export function PlayableNowBar({ filters }: { filters: LibraryFilters }) {
   );
 }
 
+/** Bring a row's chosen button into view sideways, never moving the page. */
+function scrollRowTo(el: HTMLElement | null): void {
+  const row = el?.parentElement;
+  if (!el || !row) return;
+  if (el.offsetLeft + el.offsetWidth > row.scrollLeft + row.clientWidth || el.offsetLeft < row.scrollLeft) {
+    row.scrollLeft = Math.max(0, el.offsetLeft - 12);
+  }
+}
+
 /** Sort presets — visible only when a non-default sort is active. */
 export function SortPresets({ filters }: { filters: LibraryFilters }) {
   const { sortMode, setSortMode } = filters;
   if (sortMode === "date") return null;
   return (
-    <div className="flex items-center gap-1 px-3 pb-1 flex-shrink-0">
-      <span className="text-hd-10 text-bevel-dark/85 mr-1">Sort:</span>
+    // One row that scrolls sideways: at 375 px the buttons wrapped "Most
+    // played · everyone" onto three lines and cut Top rated off (the lead,
+    // 2026-12-07). The chosen sort scrolls into view.
+    <div
+      data-testid="sort-presets"
+      className="flex items-center flex-nowrap gap-1 px-3 pb-1 flex-shrink-0 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      <span className="text-hd-10 text-bevel-dark/85 mr-1 shrink-0">Sort:</span>
       {(["date", "date-asc", "recent", "progress", "played", "rated", "my-plays", "my-rating"] as const).map((mode) => (
         <button
           key={mode}
           onClick={() => setSortMode(mode)}
           title={isNumericSort(mode) ? sortDescription(mode) : undefined}
+          aria-pressed={sortMode === mode}
+          ref={sortMode === mode ? scrollRowTo : undefined}
           className={cn(
-            "px-2 py-0.5 text-hd-10 cursor-pointer transition-colors-fast",
+            "px-2 py-0.5 text-hd-10 cursor-pointer transition-colors-fast shrink-0 whitespace-nowrap",
             sortMode === mode
               ? "text-desert-amber bg-desert-amber/10 w98-inset-dark"
               : "text-bevel-dark/85 hover:text-desktop-gray",

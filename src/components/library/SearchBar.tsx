@@ -3,6 +3,7 @@
 import { forwardRef, useState, useEffect, useRef, useCallback } from "react";
 import { TextField } from "@/components/win98";
 import { cn } from "@/lib/utils/cn";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 import { safeSetItem } from "@/lib/utils/safe-storage";
 import { emit, type HdEventMap } from "@/lib/events";
 
@@ -39,8 +40,12 @@ interface SearchBarProps {
   className?: string;
 }
 
+export const SEARCH_HINT = "Search episodes... (try guest: year: tag:)";
+export const SEARCH_HINT_PHONE = "Search shows, guests, years";
+
 export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
   function SearchBar({ value, onChange, resultCount, guests, categories, years, series, className }, ref) {
+    const isMobile = useIsMobile();
     const [showHelp, setShowHelp] = useState(false);
     const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
@@ -181,7 +186,8 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
               }}
               onFocus={() => setShowSuggestions(true)}
               onKeyDown={handleKeyDown}
-              placeholder="Search episodes... (try guest: year: tag:)"
+              // A phone gets the short hint: the long one was clipped at 375 px; ? explains the rest.
+              placeholder={isMobile ? SEARCH_HINT_PHONE : SEARCH_HINT}
               inputMode="search"
               enterKeyHint="search"
               className="w-full"

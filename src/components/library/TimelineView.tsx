@@ -191,6 +191,8 @@ export function TimelineView({
   const activeRendered = !!activeEpisode && virtualItems.some((v) => v.index === activeRow);
 
   const dateDirection = !seriesFilter && (sortMode === "date" || sortMode === "date-asc") ? sortMode : null;
+  /** A phone with no date toggle: the group label floats over the list, taking no height. */
+  const floatRail = isMobile && !dateDirection;
 
   if (episodes.length === 0) {
     return (
@@ -259,7 +261,10 @@ export function TimelineView({
           taller scroller, and End left the last row 4px below the fold. The
           label is therefore hidden, never unmounted, while the inline header
           is showing. */}
-      {(activeGroup || dateDirection) && (
+      {/* A phone in another order (no date toggle to hold) floats the label
+          over the list instead, below: here it was an empty gray strip under
+          the sort row while the inline header showed (the lead, 2026-12-07). */}
+      {(activeGroup || dateDirection) && !floatRail && (
         <div data-testid="rail-header" className="sticky top-0 z-10 bg-midnight/95 backdrop-blur-sm px-4 py-0.5 md:py-1.5 border-b border-bevel-dark/15 glass-light flex items-center gap-2">
           {activeGroup && (
             <span
@@ -291,6 +296,18 @@ export function TimelineView({
 
       {/* Virtual scrolling container + year nav */}
       <div className="relative flex-1 overflow-hidden flex">
+        {floatRail && activeGroup && showStickyGroup && (
+          <div
+            data-testid="rail-header"
+            data-floating=""
+            className="absolute top-0 left-0 right-0 z-20 bg-midnight/95 backdrop-blur-sm px-4 py-0.5 border-b border-bevel-dark/15 glass-light flex items-center gap-2 pointer-events-none"
+          >
+            <span data-testid="rail-header-group" data-group={activeGroup.key} className="flex items-center gap-2 min-w-0">
+              <span className="text-hd-13 text-desert-amber/90 font-bold tabular-nums truncate">{activeGroup.title}</span>
+              <span className="text-hd-10 text-bevel-dark/85">{activeGroup.count}</span>
+            </span>
+          </div>
+        )}
         <div
           ref={containerRef}
           onScroll={handleScroll}
