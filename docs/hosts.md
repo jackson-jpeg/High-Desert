@@ -112,3 +112,14 @@ the real catalog", "only Art Bell's own nights air", "packer", the Request
 Line block), `hosts.test.ts`, `services/live/test/requests.db.test.mjs`
 ("refuses a night someone other than Art hosted"). Mutations: `hosts-*`,
 `pack-*`, `request-hour-*`.
+
+## One exception, on its own date (2026-12-06)
+
+Jackson approved Ramona Bell's Christmas Eve open lines (1997-12-24, 15
+minutes) for Christmas Eve ("a) yes", Inbox b988126a). `ON_ITS_DATE_ONLY` in
+`src/lib/live/schedule.ts` lets it into that day's on-this-date block, past
+both the Art-only rule and the 20-minute fragment floor, and `applyHostSwap`
+leaves it in a frozen day. It is never a favorite, a filler, a replacement or a
+request (the Request Line still refuses it, 409 `not-art`). Any other exception
+is Jackson's call and goes in the same set. Tests: "Ramona Bell's Christmas
+Eve" in `schedule.test.ts`; mutations `christmas-eve-ramona-*`.

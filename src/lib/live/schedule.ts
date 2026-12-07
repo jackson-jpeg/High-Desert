@@ -90,6 +90,16 @@ import notArtHosted from "@/data/not-art-hosted.json";
  */
 export const NOT_ART_HOSTED: ReadonlySet<string> = new Set(notArtHosted as string[]);
 
+/**
+ * Shows Jackson approved for their own date only, past the Art-only rule and
+ * the fragment floor: never a favorite, a filler, a replacement or a request.
+ * Ramona Bell's Christmas Eve open lines, 1997-12-24, 15 minutes (Jackson,
+ * 2026-12-06, "a) yes", Inbox b988126a; call-in lines, item 7).
+ */
+export const ON_ITS_DATE_ONLY: ReadonlySet<string> = new Set([
+  "archive:ultimate-ultimate-art-bell-collection:1997-12-24 - Coast to Coast AM with Art Bell - Open Lines - Ramona - Christmas Eve.mp3",
+]);
+
 /** The gap between shows, filled by the station ID. Part of the timeline math. */
 export const STATION_ID_SEC = 8;
 /**
@@ -392,9 +402,11 @@ export function buildDay(day: string, inputs: BuildInputs, history: readonly Day
   const comingUp = new Set<string>();
   for (let i = 1; i <= REPEAT_WINDOW_DAYS; i++) for (const md of onThisDateKeys(addDays(day, i))) comingUp.add(md);
 
-  const airable = inputs.catalog.filter(isProgrammable);
   const mds = new Set(onThisDateKeys(day));
-  const onThisDate = airable
+  const hasAudio = (r: CatalogRow) =>
+    typeof r.duration === "number" && Number.isFinite(r.duration) && r.duration > 0 && !REMOVED_FROM_CATALOG.has(r.fileHash);
+  const onThisDate = inputs.catalog
+    .filter((r) => isProgrammable(r) || (ON_ITS_DATE_ONLY.has(r.fileHash) && hasAudio(r)))
     .filter((r) => !!r.airDate && mds.has(r.airDate.slice(5, 10)))
     .sort((a, b) => (a.airDate! < b.airDate! ? -1 : a.airDate! > b.airDate! ? 1 : byHash(a, b)));
   const today = new Set(onThisDate.map((r) => r.fileHash));
@@ -805,7 +817,7 @@ export function applyRequest(
  * Read time, like the outage swap; a day frozen since 2026-11-12 never has one.
  */
 export function applyHostSwap(program: DayProgram, catalogByHash: ReadonlyMap<string, CatalogRow>): DayProgram {
-  const keep = (h: string) => !NOT_ART_HOSTED.has(h);
+  const keep = (h: string) => !NOT_ART_HOSTED.has(h) || ON_ITS_DATE_ONLY.has(h);
   if (program.slots.every((s) => keep(s.fileHash))) return program;
   const candidates = program.ranking
     .map((h) => catalogByHash.get(h))

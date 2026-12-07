@@ -27,6 +27,7 @@ import {
   requestHourLabel,
   pacificHourLabel,
   NOT_ART_HOSTED,
+  ON_ITS_DATE_ONLY,
   MIN_PROGRAM_SEC,
   TIGHT_MS,
   type BuildInputs,
@@ -633,6 +634,37 @@ describe("only Art Bell's own nights air (2026-11-12, docs/hosts.md)", () => {
     const renamed = CATALOG.map((r) => (r.fileHash === NOORY ? { ...r, fileHash: "archive:control:noory.mp3" } : r));
     expect(buildDay("2026-11-12", { catalog: renamed, plays: new Map() }, []).slots.some((s) => s.fileHash === "archive:control:noory.mp3")).toBe(true);
     expect(buildDay("2026-11-12", { catalog: CATALOG, plays: new Map() }, []).slots.some((s) => s.airDate === "2001-11-12")).toBe(false);
+  });
+
+  it("Ramona Bell's Christmas Eve airs on Christmas Eve only, Jackson's exception (2026-12-06): never a favorite, filler or other day", () => {
+    const RAMONA = "archive:ultimate-ultimate-art-bell-collection:1997-12-24 - Coast to Coast AM with Art Bell - Open Lines - Ramona - Christmas Eve.mp3";
+    expect(ON_ITS_DATE_ONLY.has(RAMONA)).toBe(true);
+    expect(NOT_ART_HOSTED.has(RAMONA)).toBe(true);
+    expect(byHash.get(RAMONA)!.duration!).toBeLessThan(MIN_PROGRAM_SEC);
+    const plays = new Map(CATALOG.map((r) => [communityKey(r)!, 1000]));
+    let history: DayProgram[] = [];
+    let aired = 0;
+    for (let i = 0; i < 20; i++) {
+      const day = addDays("2026-12-15", i);
+      const p = buildDay(day, { catalog: CATALOG, plays }, history);
+      history = [p, ...history];
+      const slots = p.slots.filter((s) => s.fileHash === RAMONA);
+      if (day === "2026-12-24") {
+        expect(slots).toHaveLength(1);
+        expect(slots[0].kind).toBe("on-this-date");
+        expect(slots[0].end - slots[0].start).toBe(Math.round(byHash.get(RAMONA)!.duration! * 1000));
+        aired++;
+      } else expect(slots, day).toHaveLength(0);
+      expect(p.ranking).not.toContain(RAMONA);
+      // No other show that is not Art's comes in with it.
+      for (const s of p.slots) if (s.fileHash !== RAMONA) expect(NOT_ART_HOSTED.has(s.fileHash)).toBe(false);
+    }
+    expect(aired).toBe(1);
+    // Frozen with it, the host swap leaves it where it is.
+    const eve = history.find((p) => p.day === "2026-12-24")!;
+    expect(applyHostSwap(eve, byHash)).toBe(eve);
+    // Control: the other Ramona Bell night (Dreamland, 1999-03-21) still stays off its own date.
+    expect(buildDay("2027-03-21", { catalog: CATALOG, plays: new Map() }, []).slots.some((s) => s.airDate === "1999-03-21")).toBe(false);
   });
 
   it("applyHostSwap: a day frozen with a non-Art show swaps it, slot times unchanged", () => {

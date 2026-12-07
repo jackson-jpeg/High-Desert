@@ -204,6 +204,22 @@ export const MUTATIONS = [
     why: "any string from the wire would draw as a badge",
   },
   {
+    id: "christmas-eve-ramona-airs",
+    test: "src/lib/live/__tests__/schedule.test.ts",
+    file: "src/lib/live/schedule.ts",
+    find: "    .filter((r) => isProgrammable(r) || (ON_ITS_DATE_ONLY.has(r.fileHash) && hasAudio(r)))",
+    replace: "    .filter((r) => isProgrammable(r))",
+    why: "Jackson approved Ramona Bell's Christmas Eve for its date (2026-12-06); it would stay off",
+  },
+  {
+    id: "christmas-eve-ramona-host-swap",
+    test: "src/lib/live/__tests__/schedule.test.ts",
+    file: "src/lib/live/schedule.ts",
+    find: "  const keep = (h: string) => !NOT_ART_HOSTED.has(h) || ON_ITS_DATE_ONLY.has(h);",
+    replace: "  const keep = (h: string) => !NOT_ART_HOSTED.has(h);",
+    why: "the frozen Christmas Eve would swap the approved show out at read time",
+  },
+  {
     id: "area51-pick-closes-vote",
     test: "services/live/test/requests.db.test.mjs",
     file: "services/live/lib/requests.mjs",
