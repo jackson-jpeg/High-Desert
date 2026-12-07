@@ -73,7 +73,7 @@ describe("/api/archive/health", () => {
     const catalog = JSON.parse(readFileSync("public/seed/library.json", "utf8")) as { sourceUrl?: string }[];
     expect(catalog.some((e) => e.sourceUrl === PROBE_URL)).toBe(true);
     expect(await up()).toBe(true);
-    expect(upstream.mock.calls[0][0]).toBe(PROBE_URL);
+    expect((upstream.mock.calls[0] as unknown[])[0]).toBe(PROBE_URL);
     __testing.reset();
     status = 404;
     const v = await (await GET()).json();

@@ -56,7 +56,7 @@ export const SYNC_NUDGE_TEXT =
 export function SyncHost() {
   const [open, setOpen] = useState(false);
   const [incoming, setIncoming] = useState<string | null>(null);
-  const [nudge, setNudge] = useState(false);
+  const [nudgeDismissed, setNudgeDismissed] = useState(false);
   // Never offered, no code: count favorites (the index, not the rows).
   const [watching] = useState(() => typeof window !== "undefined" && !savedSyncCode() && !safeGetItem("local", NUDGE_KEY));
   const favorites = useLiveQuery(() => (watching ? db.episodes.where("favoritedAt").above(0).count() : 0), [watching]);
@@ -68,38 +68,44 @@ export function SyncHost() {
     if (linked) {
       // The code leaves the address bar (and this history entry) at once.
       window.history.replaceState(window.history.state, "", SYNC_PATH);
-      setIncoming(linked);
-      setOpen(true);
     }
+    const arrived = linked
+      ? setTimeout(() => {
+          setIncoming(linked);
+          setOpen(true);
+        }, 0)
+      : null;
     const code = linked ? null : savedSyncCode();
     const t = code ? setTimeout(() => void syncNow(code), AUTO_SYNC_DELAY_MS) : null;
     return () => {
       openers.delete(fn);
       if (t) clearTimeout(t);
+      if (arrived) clearTimeout(arrived);
     };
   }, []);
 
+  // `watching` already means never offered and no code when the page loaded.
+  const nudgeDue = watching && favorites !== undefined && shouldNudge(favorites, false, false);
   useEffect(() => {
-    if (!watching || open || favorites === undefined) return;
-    if (shouldNudge(favorites, !!savedSyncCode(), !!safeGetItem("local", NUDGE_KEY))) {
-      // Written as offered before it shows: once, even if the tab closes now.
+    if (nudgeDue) {
+      // Written as offered the moment it shows: once, even if the tab closes now.
       safeSetItem("local", NUDGE_KEY, String(Date.now()));
-      setNudge(true);
     }
-  }, [watching, open, favorites]);
+  }, [nudgeDue]);
+  const nudge = nudgeDue && !nudgeDismissed;
 
   if (nudge && !open) {
     return (
-      <Dialog open onClose={() => setNudge(false)} title={SYNC_NUDGE_TITLE} width="380px">
+      <Dialog open onClose={() => setNudgeDismissed(true)} title={SYNC_NUDGE_TITLE} width="380px">
         <div className="p-4 flex flex-col gap-3 bg-midnight/90" data-testid="sync-nudge">
           <p className="text-hd-body text-desktop-gray">{SYNC_NUDGE_TEXT}</p>
           <div className="flex justify-end gap-2 flex-wrap">
-            <Button onClick={() => setNudge(false)} data-testid="sync-nudge-later">
+            <Button onClick={() => setNudgeDismissed(true)} data-testid="sync-nudge-later">
               Not now
             </Button>
             <Button
               onClick={() => {
-                setNudge(false);
+                setNudgeDismissed(true);
                 setOpen(true);
               }}
               data-testid="sync-nudge-open"
@@ -155,8 +161,6 @@ function SyncDialog({ onClose, incoming }: { onClose: () => void; incoming: stri
   // Opened from a link: connect to that code at once (its box must exist).
   useEffect(() => {
     if (incoming) void go(incoming, true);
-    // Once per link: `go` is recreated each render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [incoming]);
 
   const make = () => void go(normalizeSyncCode(newSyncCode())!, false);
