@@ -19,6 +19,7 @@
  * (see `src/audio/engine.ts`) and useAudioPlayer is instantiated more than once.
  */
 
+import { elementTimeOf, showTimeOf } from "@/audio/time-map";
 import { reportPlaybackFailure } from "@/services/stats/client";
 import { uaClass } from "@/lib/utils/platform";
 import { isFailoverKind, type PlaySource, type SourceKind } from "@/audio/sources";
@@ -432,7 +433,8 @@ function failover(kind: FailureKind, attempt: Attempt, wantedHint?: boolean): bo
   const wanted = wantedHint ?? audio.paused === false;
   // Where the listener is: mid-load that is the start position (a seek is held
   // until metadata, so currentTime may still read 0); later, wherever they got to.
-  const position = Math.max(audio.currentTime || 0, attempt.startAt);
+  // Both in the show's seconds (an edited copy's clock converted, time-map.ts).
+  const position = Math.max(showTimeOf(attempt.url, audio.currentTime || 0), attempt.startAt);
 
   attempt.failedOver = { from: attempt.source, kind };
   attempt.source = next.kind;
@@ -502,7 +504,8 @@ function retry(kind: FailureKind, attempt: Attempt) {
 
   resetElement(audio);
   audio.src = withCacheBuster(attempt.url, 1);
-  audio.currentTime = attempt.startAt;
+  // startAt is the show's second; the element takes its own.
+  audio.currentTime = elementTimeOf(attempt.url, attempt.startAt);
 
   // The retry is silent by design — the listener is already waiting and being
   // told "retrying" mid-wait only makes the wait feel longer. They find out

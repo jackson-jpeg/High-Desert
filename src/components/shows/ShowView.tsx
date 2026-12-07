@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { elementTimeOf } from "@/audio/time-map";
 import { Fragment } from "react";
 import type { ShowCatalog } from "@/lib/shows/catalog";
 import {
@@ -176,7 +177,8 @@ export function ShowView({
   const slipSlug = people.map((p) => catalog.guestSlugByPerson.get(personKey(p))).find(Boolean);
   const slipGuest = slipSlug ? catalog.guests.get(slipSlug) ?? null : null;
   const crumbs = showCrumbs(show);
-  const fragment = moment != null ? `#t=${moment}` : "";
+  // The moment is the show's second; an edited copy takes its own (time-map.ts).
+  const fragment = (url: string) => (moment != null ? `#t=${Math.round(elementTimeOf(url, moment))}` : "");
   const categoryTopic = row.aiCategory ? topics.find((t) => t.id === `category:${row.aiCategory}`) : undefined;
   const shownTopics = topics.slice(0, SHOW_TOPICS_MAX);
 
@@ -240,7 +242,7 @@ export function ShowView({
               A moment's sources carry #t=, so the browser starts there. */}
           <audio id={SHOW_AUDIO_ID} controls preload="none" className="hd-show-audio w-full" aria-label={`Play ${subject}`}>
             {sources.map((s) => (
-              <source key={s.url} src={`${s.url}${fragment}`} type="audio/mpeg" />
+              <source key={s.url} src={`${s.url}${fragment(s.url)}`} type="audio/mpeg" />
             ))}
           </audio>
           <div className="flex flex-wrap items-center gap-3">

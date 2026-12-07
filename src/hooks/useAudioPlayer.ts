@@ -15,6 +15,7 @@
 //   persistence.ts    the position tick, position saves, the unload flush
 //   media-session.ts  lock screen / headset controls
 
+import { showTime } from "@/audio/time-map";
 import { useCallback, useEffect, useRef } from "react";
 import { usePlayerStore } from "@/stores/player-store";
 import { positionOf, useProgressStore } from "@/stores/progress-store";
@@ -366,7 +367,7 @@ export function useAudioPlayer() {
       // The source is already assigned, so openListen runs against it rather
       // than before it — the only ordering difference between the two paths.
       if (ep) openListen(ep, usePlayerStore.getState().objectUrl ?? "");
-      armListen(ep, audio, audio.currentTime);
+      armListen(ep, audio, showTime(audio));
     }
 
     // The source this play() is for. A failover or the watchdog's retry can

@@ -95,18 +95,42 @@ describe("a show with a better-quality copy plays it first, the rip behind it (d
     expect(resolveSources(ep)[0]).toEqual({ kind: "archive", url: ep.sourceUrl });
   });
 
-  it("every listed copy is a catalog show's: on archive.org, not the rip itself, higher bitrate and bandwidth, the rip's timeline to 2 s", () => {
+  it("every listed copy is a catalog show's: on archive.org, not the rip itself, higher bitrate and bandwidth, the rip's timeline to 2 s or a checked map", () => {
     const byHash = new Map(catalog.map((r) => [r.fileHash, r]));
     expect(betterCopies.length).toBeGreaterThan(0);
-    for (const c of betterCopies) {
+    for (const c of betterCopies as (typeof betterCopies[number] & { map?: number[][]; ripSeconds?: number; checks?: { at: number; lagSec: number; ncc: number; why: string }[] })[]) {
       const row = byHash.get(c.fileHash);
       expect(row, c.fileHash).toBeTruthy();
       expect(c.url).toMatch(/^https:\/\/archive\.org\/download\//);
       expect(c.url).not.toBe(row!.sourceUrl);
       expect(c.kbps).toBeGreaterThan(c.ripKbps);
       expect(c.bandwidthHz).toBeGreaterThan(c.ripBandwidthHz);
-      expect(Math.abs(c.seconds - row!.duration), c.fileHash).toBeLessThanOrEqual(2);
       expect(isRepaired(row!), c.fileHash).toBe(false);
+      if (!c.map) {
+        expect(Math.abs(c.seconds - row!.duration), c.fileHash).toBeLessThanOrEqual(2);
+        continue;
+      }
+      // An edited copy: a map onto the rip's clock (the rip is the catalog's
+      // length), in order, covering most of it, and spot-checked against the
+      // audio at 4+ points, every one within a quarter second.
+      expect(Math.abs(c.ripSeconds! - row!.duration), c.fileHash).toBeLessThanOrEqual(2);
+      let covered = 0;
+      c.map.forEach(([cs, rs, len], i) => {
+        covered += len;
+        expect(cs + len, c.fileHash).toBeLessThanOrEqual(c.seconds + 1);
+        expect(rs + len, c.fileHash).toBeLessThanOrEqual(c.ripSeconds! + 1);
+        if (i > 0) {
+          const [pc, pr, pl] = c.map![i - 1];
+          expect(cs, c.fileHash).toBeGreaterThanOrEqual(pc + pl - 0.05);
+          expect(rs, c.fileHash).toBeGreaterThanOrEqual(pr + pl - 0.05);
+        }
+      });
+      expect(covered / c.ripSeconds!, c.fileHash).toBeGreaterThanOrEqual(0.85);
+      expect(c.checks!.length, c.fileHash).toBeGreaterThanOrEqual(4);
+      for (const k of c.checks!) {
+        expect(Math.abs(k.lagSec), `${c.fileHash} at ${k.at}`).toBeLessThanOrEqual(0.25);
+        expect(k.ncc, `${c.fileHash} at ${k.at}`).toBeGreaterThanOrEqual(0.8);
+      }
     }
   });
 });

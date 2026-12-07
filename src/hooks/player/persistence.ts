@@ -3,6 +3,7 @@
 // Each install runs once, under its own GlobalKey (./globals.ts) — useAudioPlayer
 // is mounted twice, and both instances used to write the same row every tick.
 
+import { showTime } from "@/audio/time-map";
 import { usePlayerStore } from "@/stores/player-store";
 import { useProgressStore } from "@/stores/progress-store";
 import { getMediaElement, isBridging } from "@/audio/engine";
@@ -56,7 +57,9 @@ export function installPositionTimer(): () => void {
       // The live station's bridge is playing between shows: its seconds are
       // nobody's position and nobody's listening time.
       if (audio && !audio.paused && !isBridging()) {
-        usePlayerStore.getState().setPosition(audio.currentTime);
+        // The show's second (an edited copy's clock converted, time-map.ts);
+        // listening time stays the element's own: it is time heard.
+        usePlayerStore.getState().setPosition(showTime(audio));
         noteListenTick(audio.currentTime, performance.now(), audio.playbackRate);
       }
     }, 250);

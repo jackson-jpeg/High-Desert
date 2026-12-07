@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { momentLabel } from "@/lib/shows/share";
+import { elementTimeOf, showTimeOf } from "@/audio/time-map";
 import { installShowListen } from "@/services/stats/show-page-listen";
 import { SHOW_SWITCH_EVENT, type ShowSwitchDetail } from "@/lib/shows/next";
 
@@ -62,7 +63,10 @@ export function ShowPlayButton({
         "loadedmetadata",
         () => {
           // Once: a browser that ignored #t= still lands on the moment.
-          if (startAt != null && !started.current && audio.currentTime < startAt - 1) audio.currentTime = startAt;
+          // startAt is the show's second; an edited copy has its own clock (time-map.ts).
+          if (startAt != null && !started.current && showTimeOf(audio.currentSrc, audio.currentTime) < startAt - 1) {
+            audio.currentTime = elementTimeOf(audio.currentSrc, startAt);
+          }
           started.current = true;
         },
       ],

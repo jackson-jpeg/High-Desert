@@ -110,7 +110,8 @@ export const PREFETCH_BYTES = 256 * 1024;
  * Best effort: a failure here changes nothing.
  */
 export async function prefetchSlotStart(slot: ProgramSlot, fetchImpl: typeof fetch = fetch): Promise<void> {
-  const plan = currentStartPlan(rows.get(slot.fileHash) ?? episodeFromSlot(slot));
+  // The next slot is the station's, though not on the air yet.
+  const plan = currentStartPlan(rows.get(slot.fileHash) ?? episodeFromSlot(slot), { live: true });
   if (plan.kind !== "play") return;
   try {
     const res = await fetchImpl(plan.source.url, {

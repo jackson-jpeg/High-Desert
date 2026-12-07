@@ -45,6 +45,7 @@
  * one sound is exposed, and a same-origin source (/mirror, the e2e stack's
  * silent show) cannot be refused.
  */
+import { showTime } from "@/audio/time-map";
 import { safeSetItem } from "@/lib/utils/safe-storage";
 import { getMediaElement, isBridging, onEngineEvent } from "@/audio/engine";
 import { isIOSDevice } from "@/lib/utils/platform";
@@ -492,7 +493,7 @@ function updateEnvelope(now = false): void {
     envActive = want;
     post({ type: "envelope", on: want, now });
     if (!now) {
-      envGainDb = want ? gainAt(env!, el!.currentTime + HANDOVER_SEC) : 0;
+      envGainDb = want ? gainAt(env!, showTime(el) + HANDOVER_SEC) : 0;
       rampTo(param, envGainDb, t);
       handoverUntil = t + HANDOVER_SEC;
       return;
@@ -506,7 +507,10 @@ function updateEnvelope(now = false): void {
     }
   }
   if (!want || t < handoverUntil) return;
-  envGainDb = scheduleEnvelope(param, env!, { now: t, pos: el!.currentTime, rate: el!.playbackRate, playing: audible(el!) });
+  // The envelope is in the show's seconds (an edited copy's is mapped onto the
+  // rip's clock, level-envelopes.mjs). Across a cut it is right again at the
+  // next timeupdate (a quarter second), which reschedules from here.
+  envGainDb = scheduleEnvelope(param, env!, { now: t, pos: showTime(el), rate: el!.playbackRate, playing: audible(el!) });
 }
 
 // ── Seeks and new sources: duck, then unduck ──

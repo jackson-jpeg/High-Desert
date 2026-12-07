@@ -2,6 +2,7 @@ import type { Episode } from "@/db/schema";
 import type { FailureKind } from "@/audio/playback-watchdog";
 import repairedEpisodes from "@/data/repaired-episodes.json";
 import betterCopies from "@/data/better-copies.json";
+import { isMappedUrl } from "@/audio/time-map";
 
 /**
  * Where an episode's audio can come from, in the order to try it.
@@ -27,9 +28,14 @@ import betterCopies from "@/data/better-copies.json";
  * A show with a **better copy** (src/data/better-copies.json, the lead for
  * Jackson, 2026-12-07) plays that copy from archive.org first, in place of the
  * catalog's low-bitrate rip; the mirror, which serves the rip, stays behind it
- * as the fallback. Every listed copy has the rip's timeline to the second
- * (scripts/find-better-copies.mjs), so a failover, a saved position, the
- * station's offset and the level envelope all land on the same moment.
+ * as the fallback. A listed copy either has the rip's timeline to the second,
+ * or (an edited copy, breaks cut: the lead, Inbox 3386fb4d) a time map built
+ * from the audio and spot-checked against it, through which the element's
+ * clock is read and set (src/audio/time-map.ts). Either way a failover, a
+ * saved position, a bookmark, a shared moment and the level envelope land on
+ * the same moment. **The live station plays the rip for an edited copy**: a
+ * cut would put every listener on it ahead of the station's second, and the
+ * drift check would pull them back to the cut every ten seconds.
  * docs/better-copies.md.
  */
 
@@ -61,10 +67,11 @@ export function isRepaired(episode: Pick<Episode, "fileHash">): boolean {
 
 export function resolveSources(
   episode: Pick<Episode, "fileHash" | "sourceUrl">,
-  { archiveDown = false }: { archiveDown?: boolean } = {},
+  { archiveDown = false, live = false }: { archiveDown?: boolean; live?: boolean } = {},
 ): PlaySource[] {
   const mirror = mirrorUrl(episode);
-  const archive = (episode.sourceUrl && betterCopyUrl(episode)) || episode.sourceUrl || null;
+  const better = episode.sourceUrl ? betterCopyUrl(episode) : null;
+  const archive = (better && !(live && isMappedUrl(better)) ? better : null) || episode.sourceUrl || null;
   if ((archiveDown || isRepaired(episode)) && mirror) return [{ kind: "mirror", url: mirror }];
   const out: PlaySource[] = [];
   if (archive) out.push({ kind: "archive", url: archive });
@@ -116,9 +123,9 @@ export type StartPlan =
 
 export function planStart(
   episode: Pick<Episode, "fileHash" | "sourceUrl">,
-  { archiveDown, playable }: { archiveDown: boolean; playable: ReadonlySet<string> | null },
+  { archiveDown, playable, live = false }: { archiveDown: boolean; playable: ReadonlySet<string> | null; live?: boolean },
 ): StartPlan {
-  const first = resolveSources(episode, { archiveDown })[0];
+  const first = resolveSources(episode, { archiveDown, live })[0];
   if (!first) return { kind: "none" };
   if (first.kind === "mirror" && archiveDown && playable && !playable.has(episode.fileHash!)) {
     return { kind: "unavailable" };

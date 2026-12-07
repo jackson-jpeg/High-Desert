@@ -35,7 +35,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { archiveUrls, loadItems } from "./archive-items.mjs";
 import { communityKey } from "./verify-live-day.mjs";
-import { ENVELOPE_VERSION, encodeEnvelope, levelEnvelope } from "../src/lib/audio/level-envelope.ts";
+import { ENVELOPE_HOP_SEC, ENVELOPE_OFFSET_SEC, ENVELOPE_VERSION, encodeEnvelope, levelEnvelope } from "../src/lib/audio/level-envelope.ts";
+import { toCopy } from "./lib/time-map.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const UA = "HighDesert-level/1 (+https://highdesert.space)";
@@ -141,6 +142,32 @@ export function loadBetter() {
   return new Map(JSON.parse(readFileSync(path.join(ROOT, "src/data/better-copies.json"), "utf8")).map((e) => [e.fileHash, e.url]));
 }
 
+/** The edited copies' time maps (fileHash → {map, ripSeconds}): docs/better-copies.md, "Edited copies". */
+export function loadBetterMaps() {
+  return new Map(
+    JSON.parse(readFileSync(path.join(ROOT, "src/data/better-copies.json"), "utf8"))
+      .filter((e) => e.map?.length)
+      .map((e) => [e.fileHash, { map: e.map, ripSeconds: e.ripSeconds }]),
+  );
+}
+
+/**
+ * An envelope measured on an edited copy, put on the rip's clock, which is
+ * the clock the player reads it by (src/audio/time-map.ts): frame i is rip
+ * second OFFSET + i HOP, and takes the copy's gain at the copy second the map
+ * gives (in a cut, where the copy resumes).
+ */
+export function onRipClock(g, map, ripSeconds) {
+  const n = Math.max(0, Math.floor((ripSeconds - ENVELOPE_OFFSET_SEC) / ENVELOPE_HOP_SEC) + 1);
+  const out = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const c = toCopy(map, ENVELOPE_OFFSET_SEC + i * ENVELOPE_HOP_SEC);
+    const j = Math.max(0, Math.min(g.length - 1, Math.round((c - ENVELOPE_OFFSET_SEC) / ENVELOPE_HOP_SEC)));
+    out[i] = g[j];
+  }
+  return out;
+}
+
 /**
  * Envelopes done at this version: a show with a better copy counts only when
  * its envelope was measured on that copy, so one measured on the rip before
@@ -209,7 +236,7 @@ async function throttledFetch(url, sink) {
 }
 
 /** One episode: measure, compute, store. Throws on failure (the parent records it). */
-export async function runOne(row, { stateDir, repaired, items, better = new Map(), pool, dry = false }) {
+export async function runOne(row, { stateDir, repaired, items, better = new Map(), maps = new Map(), pool, dry = false }) {
   const src = sourceFor(row, stateDir, repaired, items, better);
   let text;
   if (src.path) text = await ebur128(src.path);
@@ -227,7 +254,9 @@ export async function runOne(row, { stateDir, repaired, items, better = new Map(
   }
   const { L, lufs } = parseEbur128(text);
   if (L.length < 100) throw new Error(`only ${L.length} loudness frames`);
-  const q = encodeEnvelope(levelEnvelope(L));
+  const g = levelEnvelope(L);
+  const mapped = src.kind === "better" ? maps.get(row.fileHash) : null;
+  const q = encodeEnvelope(mapped ? onRipClock(g, mapped.map, mapped.ripSeconds) : g);
   if (!dry) {
     await pool.query(
       `INSERT INTO level_envelopes (file_hash, version, frames, data, lufs, source, error, tries, measured_at)
@@ -268,6 +297,7 @@ async function main() {
   const repaired = new Set(JSON.parse(readFileSync(path.join(ROOT, "src/data/repaired-episodes.json"), "utf8")).map((e) => e.fileHash));
   const items = loadItems();
   const better = loadBetter();
+  const maps = loadBetterMaps();
   const dry = process.argv.includes("--dry-run");
   try {
     const one = arg("--one", null);
@@ -276,7 +306,7 @@ async function main() {
       if (!row) throw new Error(`not in the catalog: ${one}`);
       const t0 = Date.now();
       try {
-        const r = await runOne(row, { stateDir, repaired, items, better, pool, dry });
+        const r = await runOne(row, { stateDir, repaired, items, better, maps, pool, dry });
         console.error(`[level-envelopes] ${row.airDate} ok: ${r.frames} frames, ${r.lufs} LUFS, from ${r.from}, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
       } catch (e) {
         console.error(`[level-envelopes] ${row.airDate} failed: ${e?.message ?? e}`);

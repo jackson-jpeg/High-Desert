@@ -2,17 +2,23 @@ import type { Episode } from "@/db/schema";
 import { mirrorUrl, planStart, type StartPlan } from "@/audio/sources";
 import { archiveKnownDown, checkArchiveHealth } from "@/services/archive/health";
 import { useOutageStore } from "@/stores/outage-store";
+import { currentLiveStart } from "@/audio/live-session";
 
 /**
  * The start plan against what the app knows right now: the published health
  * verdict and the mirror's manifest. Synchronous — the play path calls it
  * between the tap and `play()`.
  */
-export function currentStartPlan(episode: Pick<Episode, "fileHash" | "sourceUrl">): StartPlan {
+export function currentStartPlan(
+  episode: Pick<Episode, "fileHash" | "sourceUrl">,
+  // The station's show (an edited better copy is not for the station, sources.ts).
+  { live = !!episode.fileHash && currentLiveStart()?.fileHash === episode.fileHash }: { live?: boolean } = {},
+): StartPlan {
   const outage = useOutageStore.getState();
   const plan = planStart(episode, {
     archiveDown: archiveKnownDown(),
     playable: outage.manifest?.fileHashes ?? null,
+    live,
   });
   // archive.org already failed this show in this tab (the watchdog moved it to
   // the mirror). Try Again, or the next start of it, goes to the mirror rather

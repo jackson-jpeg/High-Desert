@@ -7,6 +7,7 @@
 // so a second instance's registration replaces the first's rather than adding
 // to it, and both instances register the same callbacks.
 
+import { showTime } from "@/audio/time-map";
 import { useEffect } from "react";
 import { usePlayerStore } from "@/stores/player-store";
 import { useLiveStore } from "@/stores/live-store";
@@ -98,12 +99,12 @@ export function useMediaSession({
       ["seekforward", (details) => {
         const offset = (details as MediaSessionActionDetails & { seekOffset?: number }).seekOffset ?? 30;
         const audio = getMediaElement();
-        if (audio?.src) seek(audio.currentTime + offset);
+        if (audio?.src) seek(showTime(audio) + offset);
       }],
       ["seekbackward", (details) => {
         const offset = (details as MediaSessionActionDetails & { seekOffset?: number }).seekOffset ?? 15;
         const audio = getMediaElement();
-        if (audio?.src) seek(audio.currentTime - offset);
+        if (audio?.src) seek(showTime(audio) - offset);
       }],
       ["seekto", (details) => {
         const seekTime = (details as MediaSessionActionDetails & { seekTime?: number }).seekTime;

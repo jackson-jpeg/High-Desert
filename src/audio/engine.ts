@@ -12,6 +12,7 @@
  * the graph is never torn down. On iOS nothing is routed (see levels.ts).
  */
 
+import { elementTimeOf, showDurationOf, showTimeOf } from "@/audio/time-map";
 import { processingAnalyser, resumeProcessing, setProcessingVolume } from "@/audio/processing";
 
 let mediaElement: HTMLAudioElement | null = null;
@@ -207,18 +208,20 @@ function clampToDuration(audio: HTMLAudioElement, t: number): number {
 export function seekEngine(t: number): number {
   const audio = mediaElement;
   if (!audio || !Number.isFinite(t)) return 0;
+  // `t` is the show's second; an edited copy's own clock differs (time-map.ts).
+  const e = elementTimeOf(audio.src, Math.max(0, t));
   if (audio.readyState === 0) {
-    pendingSeek = Math.max(0, t);
+    pendingSeek = Math.max(0, e);
     try {
       audio.currentTime = pendingSeek;
     } catch {
       // Some engines refuse a write before metadata; loadedmetadata applies it.
     }
-    return pendingSeek;
+    return Math.max(0, t);
   }
   pendingSeek = null;
-  audio.currentTime = clampToDuration(audio, t);
-  return audio.currentTime;
+  audio.currentTime = clampToDuration(audio, e);
+  return showTimeOf(audio.src, audio.currentTime);
 }
 
 /**
@@ -227,6 +230,7 @@ export function seekEngine(t: number): number {
  * reaching for the element itself. Null before there is an element.
  */
 export interface EngineState {
+  /** The show's second (an edited copy's own clock converted: time-map.ts). */
   currentTime: number;
   paused: boolean;
   ended: boolean;
@@ -234,7 +238,7 @@ export interface EngineState {
   hasError: boolean;
   /** The URL the element was given (currentSrc): a redirect it followed does not change it. */
   src: string;
-  /** Seconds; NaN before metadata. */
+  /** The show's length in seconds; NaN before metadata. */
   duration: number;
 }
 
@@ -242,13 +246,13 @@ export function engineState(): EngineState | null {
   const a = mediaElement;
   if (!a) return null;
   return {
-    currentTime: a.currentTime,
+    currentTime: showTimeOf(a.src, a.currentTime),
     paused: a.paused,
     ended: a.ended,
     readyState: a.readyState,
     hasError: a.error != null,
     src: a.currentSrc || a.src,
-    duration: a.duration,
+    duration: showDurationOf(a.src, a.duration),
   };
 }
 

@@ -7,6 +7,7 @@
 // could not see. noteListenersAttached()/noteListenersDetached() bracket the
 // install so that armWatchdog() refuses to supervise blind.
 
+import { showDurationOf, showTime, showTimeOf } from "@/audio/time-map";
 import { usePlayerStore } from "@/stores/player-store";
 import { isBridging, seekEngine } from "@/audio/engine";
 import { writeProgress } from "@/services/episodes/progress";
@@ -72,7 +73,7 @@ export function installMediaEvents(
     // next show start and conclude they had mis-clicked. Again.
     const unplayable =
       assessDuration({
-        actual: audio.duration,
+        actual: showDurationOf(audio.src, audio.duration),
         expected: usePlayerStore.getState().currentEpisode?.duration ?? null,
         stage: "ended",
       }) !== "ok";
@@ -92,14 +93,16 @@ export function installMediaEvents(
     if (
       current &&
       usePlayerStore.getState().source !== "local" &&
+      // In the show's seconds: an edited copy ends where its map says the
+      // show is, and a copy that reached its own end is not early.
       endedEarly({
-        currentTime: audio.currentTime,
-        elementDuration: audio.duration,
+        currentTime: showTime(audio),
+        elementDuration: showTimeOf(audio.src, audio.duration),
         catalogDuration: current.duration ?? null,
         hasError: audio.error != null,
       })
     ) {
-      const at = audio.currentTime;
+      const at = showTime(audio);
       armListen(current, audio, at);
       noteError("network-error", `ended-early at=${Math.round(at)} of=${Math.round(current.duration ?? 0)}`);
       void checkArchiveHealth();
@@ -154,7 +157,7 @@ export function installMediaEvents(
   const onLoadedMetadata = () => {
     // The station ID's eight seconds are not the show's length.
     if (isBridging()) return;
-    setDuration(audio.duration);
+    setDuration(showDurationOf(audio.src, audio.duration));
 
     // Advisory. For a VBR rip with no Xing header — most of this catalog —
     // `duration` here is extrapolated from the first frame and browsers
@@ -169,7 +172,7 @@ export function installMediaEvents(
     const ep = usePlayerStore.getState().currentEpisode;
     if (
       assessDuration({
-        actual: audio.duration,
+        actual: showDurationOf(audio.src, audio.duration),
         expected: ep?.duration ?? null,
         stage: "metadata",
       }) !== "ok"
@@ -208,7 +211,7 @@ export function installMediaEvents(
       // mirror as its fallback, and report the error into it: failover takes
       // it from there, and the dialog if that fails too.
       const ep = usePlayerStore.getState().currentEpisode!;
-      armListen(ep, audio, audio.currentTime);
+      armListen(ep, audio, showTime(audio));
       noteError("network-error", describeMediaError(audio.error));
     } else if (usePlayerStore.getState().loadState === "failed") {
       // The failure dialog is already up for this show and is the one message
@@ -264,7 +267,7 @@ export function installMediaEvents(
       const { buffered, currentTime } = audio;
       for (let i = 0; i < buffered.length; i++) {
         if (buffered.start(i) <= currentTime + 0.5) {
-          setBufferedTo(buffered.end(i));
+          setBufferedTo(showTimeOf(audio.src, buffered.end(i)));
         }
       }
     } catch {

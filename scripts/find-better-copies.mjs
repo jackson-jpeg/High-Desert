@@ -37,9 +37,11 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { createWalker, audioVerdict } from "./measure-duration.mjs";
+import { buildMap, energyFrames, FPS } from "./lib/time-map.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "src/data/better-copies.json");
@@ -113,6 +115,17 @@ export function clearlyBetter(rip, copy) {
   return copy[copyBand] - ripThere >= BAND_MARGIN_DB;
 }
 
+/** Edited copies: same date, a clearly higher bitrate, its length off the rip's by more than 2 s and at most 10%. */
+export const EDITED_MAX_SHARE = 0.1;
+export function editedFor(row, files) {
+  const mine = kbpsOf(row.fileSize, row.duration);
+  return files
+    .filter((f) => !(f.identifier === row.archiveIdentifier && f.name === row.fileName))
+    .filter((f) => f.length && Math.abs(f.length - row.duration) > SAME_TIMELINE_SEC && Math.abs(f.length - row.duration) <= row.duration * EDITED_MAX_SHARE)
+    .filter((f) => f.kbps >= Math.max(48, mine + 16))
+    .sort((a, b) => b.kbps - a.kbps);
+}
+
 /** Same date, same timeline, a clearly higher bitrate: worth walking and measuring. */
 export function candidatesFor(row, files) {
   const mine = kbpsOf(row.fileSize, row.duration);
@@ -135,6 +148,47 @@ async function walk(url) {
   return w.end();
 }
 
+/**
+ * One download: the frame walk and the speech-band energy contour (10 ms
+ * frames, time-map.mjs) together. ffmpeg decodes to 8 kHz mono, 200 to
+ * 3,400 Hz, so a 16 kbps rip and a 128 kbps copy are compared on what both
+ * carry. Only the contour is kept (cached by URL, loudness numbers, no audio).
+ */
+async function walkAndFeatures(url, cacheDir, { walkIt = true } = {}) {
+  const key = crypto.createHash("sha1").update(url).digest("hex").slice(0, 16);
+  const fPath = path.join(cacheDir, `${key}.f32`), wPath = path.join(cacheDir, `${key}.walk.json`);
+  if (fs.existsSync(fPath) && (!walkIt || fs.existsSync(wPath))) {
+    const b = fs.readFileSync(fPath);
+    return { features: new Float32Array(b.buffer, b.byteOffset, b.length / 4), walked: walkIt ? JSON.parse(fs.readFileSync(wPath, "utf8")) : null };
+  }
+  const w = walkIt ? createWalker() : null;
+  const ff = spawn("nice", ["-n", "19", "ffmpeg", "-hide_banner", "-loglevel", "error", "-i", "pipe:0", "-ac", "1", "-af", "highpass=f=200,lowpass=f=3400", "-ar", "8000", "-f", "s16le", "pipe:1"], { stdio: ["pipe", "pipe", "inherit"] });
+  const pcm = [];
+  ff.stdout.on("data", (d) => pcm.push(d));
+  const done = new Promise((res) => ff.on("close", res));
+  ff.stdin.on("error", () => {});
+  const r = await fetch(url, { headers: { "user-agent": UA } });
+  if (!r.ok || !r.body) throw new Error(`${r.status} ${url}`);
+  for await (const chunk of r.body) {
+    const b = Buffer.from(chunk);
+    w?.push(b);
+    if (!ff.stdin.write(b)) await new Promise((res) => ff.stdin.once("drain", res));
+  }
+  ff.stdin.end();
+  await done;
+  const all = Buffer.concat(pcm);
+  const samples = new Int16Array(all.buffer, all.byteOffset, Math.floor(all.length / 2));
+  const features = energyFrames(samples, 8000);
+  fs.writeFileSync(fPath, Buffer.from(features.buffer));
+  let walked = null;
+  if (w) {
+    const res = w.end();
+    walked = { seconds: res.seconds, segments: res.segments, error: res.error ?? null };
+    fs.writeFileSync(wPath, JSON.stringify(walked));
+  }
+  return { features, walked };
+}
+
 async function levels(url, bytes, tmp) {
   const start = Math.floor(bytes * 0.45);
   const r = await fetch(url, { headers: { "user-agent": UA, range: `bytes=${start}-${start + 1_500_000}` } });
@@ -155,6 +209,11 @@ function meanVolume(file, af) {
   return m ? +m[1] : null;
 }
 
+const argValue = (name) => {
+  const i = process.argv.indexOf(name);
+  return i > 0 ? process.argv[i + 1] : undefined;
+};
+
 async function main() {
   const write = process.argv.includes("--write");
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "public/seed/library.json"), "utf8"));
@@ -172,27 +231,62 @@ async function main() {
     await pause(700);
   }
 
+  if (process.argv.includes("--list")) {
+    for (const row of catalog) {
+      const e = row.airDate && row.duration ? editedFor(row, byDate.get(row.airDate) ?? []) : [];
+      if (e.length) console.log(`${row.airDate} rip ${Math.round(row.duration)}s ${kbpsOf(row.fileSize, row.duration)} kbps: ${e.map((f) => `${f.identifier} ${Math.round(f.length)}s ${f.kbps}k`).join(", ")}`);
+    }
+    return;
+  }
+  if (write && argValue("--only")) throw new Error("--write writes the whole list: not with --only");
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "hd-better-"));
+  const cacheDir = argValue("--cache") ?? path.join(tmp, "cache");
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const only = argValue("--only");
+  const edited = process.argv.includes("--edited");
+  const repaired = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, "src/data/repaired-episodes.json"), "utf8")).map((e) => e.fileHash));
   const listed = [];
-  const report = { candidates: 0, sameRip: 0, failedWalk: 0, listed: 0 };
+  const report = { candidates: 0, sameRip: 0, failedWalk: 0, listed: 0, edited: 0, mapFailed: 0, mapped: 0 };
+  const better = async (row, c) => {
+    const url = downloadUrl(c.identifier, c.name);
+    const ripLevels = await levels(row.sourceUrl, row.fileSize, path.join(tmp, "rip.mp3"));
+    await pause(500);
+    const copyLevels = await levels(url, c.size, path.join(tmp, "copy.mp3"));
+    await pause(500);
+    const ripBand = bandwidthOf(ripLevels, ripLevels.sampleRate), copyBand = bandwidthOf(copyLevels, copyLevels.sampleRate);
+    const ok = clearlyBetter(ripLevels, copyLevels);
+    if (!ok) {
+      report.sameRip++;
+      console.log(`same rip  ${row.airDate} ${c.kbps} kbps ${c.identifier}/${c.name} (bands ${ripBand} vs ${copyBand})`);
+    }
+    return { ok, url, ripBand, copyBand };
+  };
+  const entry = (row, c, url, walked, ripBand, copyBand) => {
+    const seg = walked.segments[0];
+    return {
+      fileHash: row.fileHash,
+      url,
+      identifier: c.identifier,
+      file: c.name,
+      kbps: c.kbps,
+      ripKbps: kbpsOf(row.fileSize, row.duration),
+      seconds: walked.seconds,
+      sampleRate: seg.sampleRate,
+      channels: seg.mono ? "mono" : "stereo",
+      bandwidthHz: copyBand,
+      ripBandwidthHz: ripBand,
+    };
+  };
   try {
     for (const row of catalog) {
-      if (!row.airDate || !row.duration) continue;
+      if (!row.airDate || !row.duration || repaired.has(row.fileHash)) continue;
+      if (only && row.airDate !== only) continue;
+      let done = false;
       for (const c of candidatesFor(row, byDate.get(row.airDate) ?? [])) {
         report.candidates++;
-        const url = downloadUrl(c.identifier, c.name);
-        const ripUrl = row.sourceUrl;
-        const ripLevels = await levels(ripUrl, row.fileSize, path.join(tmp, "rip.mp3"));
-        await pause(500);
-        const copyLevels = await levels(url, c.size, path.join(tmp, "copy.mp3"));
-        await pause(500);
-        const ripBand = bandwidthOf(ripLevels, ripLevels.sampleRate), copyBand = bandwidthOf(copyLevels, copyLevels.sampleRate);
-        if (!clearlyBetter(ripLevels, copyLevels)) {
-          report.sameRip++;
-          console.log(`same rip  ${row.airDate} ${c.kbps} kbps ${c.identifier}/${c.name} (bands ${ripBand} vs ${copyBand})`);
-          continue;
-        }
-        const walked = await walk(url);
+        const b = await better(row, c);
+        if (!b.ok) continue;
+        const walked = await walk(b.url);
         await pause(500);
         const verdict = audioVerdict(walked, row.duration);
         const fits = Math.abs(walked.seconds - row.duration) <= SAME_TIMELINE_SEC;
@@ -201,22 +295,42 @@ async function main() {
           console.log(`walk fail ${row.airDate} ${c.identifier}/${c.name}: ${verdict.reason ?? ""} segments ${walked.segments.length} ${walked.seconds}s vs ${row.duration}s`);
           continue;
         }
-        const seg = walked.segments[0];
-        listed.push({
-          fileHash: row.fileHash,
-          url,
-          identifier: c.identifier,
-          file: c.name,
-          kbps: c.kbps,
-          ripKbps: kbpsOf(row.fileSize, row.duration),
-          seconds: walked.seconds,
-          sampleRate: seg.sampleRate,
-          channels: seg.mono ? "mono" : "stereo",
-          bandwidthHz: copyBand,
-          ripBandwidthHz: ripBand,
-        });
+        listed.push(entry(row, c, b.url, walked, b.ripBand, b.copyBand));
         report.listed++;
-        console.log(`LISTED    ${row.airDate} ${c.kbps} kbps ${seg.sampleRate} Hz ${seg.mono ? "mono" : "stereo"}, bands ${ripBand} -> ${copyBand}: ${c.identifier}/${c.name}`);
+        console.log(`LISTED    ${row.airDate} ${c.kbps} kbps, bands ${b.ripBand} -> ${b.copyBand}: ${c.identifier}/${c.name}`);
+        done = true;
+        break;
+      }
+      if (done || !edited) continue;
+      // An edited copy: playable only with a time map checked against the audio.
+      for (const c of editedFor(row, byDate.get(row.airDate) ?? [])) {
+        report.edited++;
+        const b = await better(row, c);
+        if (!b.ok) continue;
+        const copy = await walkAndFeatures(b.url, cacheDir);
+        await pause(500);
+        const verdict = audioVerdict(copy.walked, c.length);
+        if (!verdict.ok || copy.walked.segments.length !== 1) {
+          report.failedWalk++;
+          console.log(`walk fail ${row.airDate} ${c.identifier}/${c.name}: ${verdict.reason ?? ""} segments ${copy.walked.segments.length}`);
+          continue;
+        }
+        const rip = await walkAndFeatures(row.sourceUrl, cacheDir, { walkIt: false });
+        await pause(500);
+        const m = buildMap(copy.features, rip.features);
+        const fails = m.checks.filter((x) => !x.ok).map((x) => `${x.at}s lag ${x.lagSec} ncc ${x.ncc}`).join("; ");
+        if (!m.ok) {
+          report.mapFailed++;
+          console.log(`map fail  ${row.airDate} ${c.identifier}/${c.name}: ${m.why} (${m.map.length} segments, cover ${m.cover}, anchors ${m.matched}/${m.anchors}) ${fails}`);
+          continue;
+        }
+        const e = entry(row, c, b.url, copy.walked, b.ripBand, b.copyBand);
+        e.ripSeconds = Math.round((rip.features.length / FPS) * 100) / 100;
+        e.map = m.map;
+        e.checks = m.checks.map(({ at, lagSec, ncc, why }) => ({ at, lagSec, ncc, why }));
+        listed.push(e);
+        report.mapped++;
+        console.log(`MAPPED    ${row.airDate} ${c.kbps} kbps, bands ${b.ripBand} -> ${b.copyBand}, ${m.map.length} segments, cover ${m.cover}, ${m.checks.length} checks ok: ${c.identifier}/${c.name}`);
         break;
       }
     }
