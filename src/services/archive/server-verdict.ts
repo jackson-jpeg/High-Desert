@@ -18,6 +18,16 @@
  */
 
 export const HEALTH_TIMEOUT = 8000; // 8s — quick check
+
+/**
+ * A real catalog file (1992-12-12, Area 51), asked for by HEAD through
+ * /download and its redirect to the storage node. The probe used to ask
+ * `https://archive.org/metadata/`, a path archive.org answers 404, and counted
+ * anything under 500 as up: the endpoint read `{up: true, status: 404}` every
+ * time (the lead, 2026-12-07). Up is now a 2xx for a file a listener plays.
+ */
+export const PROBE_URL =
+  "https://archive.org/download/ultimate-ultimate-art-bell-collection/1992-12-12%20-%20Coast%20to%20Coast%20AM%20with%20Art%20Bell%20-%20Area%2051%20-%20John%20Lear%20-%20Bob%20Lazar.mp3";
 export const UP_MEMO_MS = 60_000;
 export const DOWN_MEMO_MS = 10_000;
 
@@ -42,12 +52,13 @@ async function probe(): Promise<Verdict> {
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), HEALTH_TIMEOUT);
-    const res = await fetch("https://archive.org/metadata/", {
+    const res = await fetch(PROBE_URL, {
       method: "HEAD",
+      redirect: "follow",
       signal: controller.signal,
     });
     clearTimeout(timeout);
-    return { up: res.status < 500, status: res.status, checkedAt: Date.now() };
+    return { up: res.ok, status: res.status, checkedAt: Date.now() };
   } catch {
     // Timeout or network failure = archive is down
     return { up: false, status: 0, checkedAt: Date.now() };

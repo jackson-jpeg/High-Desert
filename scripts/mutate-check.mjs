@@ -5392,6 +5392,14 @@ export const MUTATIONS = [
     why: "every polling tab would be its own HEAD to archive.org, each hanging 8 s during an outage",
   },
   {
+    id: "health-probe-real-file",
+    test: "src/app/api/archive/health/__tests__/memo.test.ts",
+    file: "src/services/archive/server-verdict.ts",
+    find: "    return { up: res.ok, status: res.status, checkedAt: Date.now() };",
+    replace: "    return { up: res.status < 500, status: res.status, checkedAt: Date.now() };",
+    why: "a 404 for the probe file read as archive.org up (it did, on every poll, until 2026-12-07)",
+  },
+  {
     id: "archive-search-parens",
     test: "src/app/api/archive/__tests__/proxy-params.test.ts",
     file: "src/app/api/archive/search/route.ts",

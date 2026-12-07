@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
 import { GET, UP_MEMO_MS, DOWN_MEMO_MS, __testing } from "../route";
+import { PROBE_URL } from "@/services/archive/server-verdict";
 
 /** One probe of archive.org serves every tab that polls within the memo. */
 
@@ -63,5 +65,18 @@ describe("/api/archive/health", () => {
     expect((await (await first).json()).up).toBe(false);
     expect(await up()).toBe(false);
     expect(upstream).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks for a real catalog file and calls a 404 down, not up", async () => {
+    // It asked https://archive.org/metadata/, which archive.org answers 404,
+    // and called anything under 500 up: {up: true, status: 404} on every poll.
+    const catalog = JSON.parse(readFileSync("public/seed/library.json", "utf8")) as { sourceUrl?: string }[];
+    expect(catalog.some((e) => e.sourceUrl === PROBE_URL)).toBe(true);
+    expect(await up()).toBe(true);
+    expect(upstream.mock.calls[0][0]).toBe(PROBE_URL);
+    __testing.reset();
+    status = 404;
+    const v = await (await GET()).json();
+    expect(v).toMatchObject({ up: false, status: 404 });
   });
 });
