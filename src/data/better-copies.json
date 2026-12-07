@@ -1,5 +1,108 @@
 [
   {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1994-04-03 - Dreamland with Art Bell - Aliens, Abductions and More - Budd Hopkins.mp3",
+    "url": "https://archive.org/download/art-bell-episodes/1994-04-03-Dreamland-Budd%20Hopkins-Alien%20Abductions.mp3",
+    "identifier": "art-bell-episodes",
+    "file": "1994-04-03-Dreamland-Budd Hopkins-Alien Abductions.mp3",
+    "kbps": 85,
+    "ripKbps": 32,
+    "seconds": 7544.23,
+    "sampleRate": 24000,
+    "channels": "stereo",
+    "bandwidthHz": 5000,
+    "ripBandwidthHz": 0,
+    "ripSeconds": 7679.26,
+    "map": [
+      [
+        0.1,
+        10.54,
+        285.3
+      ],
+      [
+        285.4,
+        295.84,
+        1155
+      ],
+      [
+        1440.4,
+        1469.26,
+        1274.1
+      ],
+      [
+        2714.5,
+        2750.72,
+        1221.3
+      ],
+      [
+        3935.8,
+        4020.89,
+        3601.9
+      ]
+    ],
+    "checks": [
+      {
+        "at": 614.34,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 1843.02,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 3071.7,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 4300.39,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 5529.07,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 6757.75,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 300.84,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 1474.26,
+        "lagSec": 0,
+        "ncc": 0.92,
+        "why": "after-cut"
+      },
+      {
+        "at": 2755.72,
+        "lagSec": 0,
+        "ncc": 0.91,
+        "why": "after-cut"
+      },
+      {
+        "at": 4025.89,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      }
+    ]
+  },
+  {
     "fileHash": "archive:ultimate-ultimate-art-bell-collection:1994-06-07 - Coast to Coast AM with Art Bell - Richard C. Hoagland - Mars.mp3",
     "url": "https://archive.org/download/art-bell-1990-2000/1994-06-07%20-%20Coast%20to%20Coast%20AM%20with%20Art%20Bell%20-%20Richard%20C%20Hoagland%20-%20Mars.mp3",
     "identifier": "art-bell-1990-2000",
@@ -13,6 +116,1410 @@
     "ripBandwidthHz": 7000
   },
   {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1994-07-24 - Dreamland with Art Bell - The Great Pyramid of Giza - John Zajack.mp3",
+    "url": "https://archive.org/download/art-bell-episodes/1994-07-24-Dreamland-Great%20Pyramid%20of%20Giza-John%20Zajack.mp3",
+    "identifier": "art-bell-episodes",
+    "file": "1994-07-24-Dreamland-Great Pyramid of Giza-John Zajack.mp3",
+    "kbps": 98,
+    "ripKbps": 32,
+    "seconds": 7219.07,
+    "sampleRate": 22050,
+    "channels": "stereo",
+    "bandwidthHz": 7000,
+    "ripBandwidthHz": 0,
+    "ripSeconds": 7269.61,
+    "map": [
+      [
+        0,
+        0.05,
+        85.8
+      ],
+      [
+        85.8,
+        85.85,
+        699
+      ],
+      [
+        784.8,
+        784.85,
+        410.9
+      ],
+      [
+        1198.3,
+        1198.35,
+        47.6
+      ],
+      [
+        1245.9,
+        1245.95,
+        130.7
+      ],
+      [
+        1376.6,
+        1376.65,
+        201.5
+      ],
+      [
+        1578.1,
+        1578.15,
+        1001.8
+      ],
+      [
+        2579.9,
+        2579.95,
+        1042.3
+      ],
+      [
+        3622.2,
+        3622.25,
+        1363.7
+      ],
+      [
+        4985.9,
+        5036.65,
+        36.3
+      ],
+      [
+        5022.2,
+        5072.95,
+        104.9
+      ],
+      [
+        5127.1,
+        5177.85,
+        364.8
+      ],
+      [
+        5491.9,
+        5542.65,
+        1546.7
+      ],
+      [
+        7038.6,
+        7089.35,
+        180.2
+      ]
+    ],
+    "checks": [
+      {
+        "at": 581.57,
+        "lagSec": 0,
+        "ncc": 0.96,
+        "why": "spread"
+      },
+      {
+        "at": 1744.71,
+        "lagSec": 0,
+        "ncc": 0.96,
+        "why": "spread"
+      },
+      {
+        "at": 2907.84,
+        "lagSec": 0,
+        "ncc": 0.95,
+        "why": "spread"
+      },
+      {
+        "at": 4070.98,
+        "lagSec": 0,
+        "ncc": 0.95,
+        "why": "spread"
+      },
+      {
+        "at": 5234.12,
+        "lagSec": 0,
+        "ncc": 0.94,
+        "why": "spread"
+      },
+      {
+        "at": 6397.26,
+        "lagSec": 0,
+        "ncc": 0.94,
+        "why": "spread"
+      },
+      {
+        "at": 90.85,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 789.85,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 1203.35,
+        "lagSec": 0,
+        "ncc": 0.8,
+        "why": "after-cut"
+      },
+      {
+        "at": 1250.95,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 1381.65,
+        "lagSec": 0,
+        "ncc": 0.96,
+        "why": "after-cut"
+      },
+      {
+        "at": 1583.15,
+        "lagSec": 0,
+        "ncc": 0.96,
+        "why": "after-cut"
+      },
+      {
+        "at": 2584.95,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 3627.25,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 5041.65,
+        "lagSec": 0,
+        "ncc": 0.89,
+        "why": "after-cut"
+      },
+      {
+        "at": 5077.95,
+        "lagSec": 0,
+        "ncc": 0.94,
+        "why": "after-cut"
+      },
+      {
+        "at": 5182.85,
+        "lagSec": 0,
+        "ncc": 0.94,
+        "why": "after-cut"
+      },
+      {
+        "at": 5547.65,
+        "lagSec": 0,
+        "ncc": 0.95,
+        "why": "after-cut"
+      },
+      {
+        "at": 7094.35,
+        "lagSec": 0,
+        "ncc": 0.93,
+        "why": "after-cut"
+      }
+    ]
+  },
+  {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1994-09-18 - Dreamland with Art Bell - The Nature of Souls and Spirits - David Scott.mp3",
+    "url": "https://archive.org/download/art-bell-episodes/1994-09-18-Dreamland-Souls%20and%20Spirits-David%20Scott.mp3",
+    "identifier": "art-bell-episodes",
+    "file": "1994-09-18-Dreamland-Souls and Spirits-David Scott.mp3",
+    "kbps": 121,
+    "ripKbps": 32,
+    "seconds": 7465.64,
+    "sampleRate": 44100,
+    "channels": "stereo",
+    "bandwidthHz": 7000,
+    "ripBandwidthHz": 0,
+    "ripSeconds": 7944.62,
+    "map": [
+      [
+        0,
+        3.6,
+        861.6
+      ],
+      [
+        861.6,
+        871.91,
+        462.3
+      ],
+      [
+        1329.3,
+        1345.17,
+        660.8
+      ],
+      [
+        1990.1,
+        2008.26,
+        685.4
+      ],
+      [
+        2675.5,
+        2695.52,
+        110.9
+      ],
+      [
+        2806.9,
+        2868.73,
+        1083.1
+      ],
+      [
+        3912.5,
+        4026.65,
+        1267.8
+      ],
+      [
+        5180.3,
+        5659.46,
+        2285.1
+      ]
+    ],
+    "checks": [
+      {
+        "at": 635.57,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 1906.71,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 3177.85,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 4448.99,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 5720.13,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 6991.27,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 876.91,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 1350.17,
+        "lagSec": 0,
+        "ncc": 0.84,
+        "why": "after-cut"
+      },
+      {
+        "at": 2013.26,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 2700.52,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 2873.73,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 4031.65,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 5664.46,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      }
+    ]
+  },
+  {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1994-11-06 - Dreamland with Art Bell - Interview with an Abductee - Katarina Wilson.mp3",
+    "url": "https://archive.org/download/art-bell-episodes/1994-11-06-Dreamland-Alien%20Abductee%20Katarina%20Wilson.mp3",
+    "identifier": "art-bell-episodes",
+    "file": "1994-11-06-Dreamland-Alien Abductee Katarina Wilson.mp3",
+    "kbps": 95,
+    "ripKbps": 40,
+    "seconds": 7330.87,
+    "sampleRate": 48000,
+    "channels": "stereo",
+    "bandwidthHz": 11000,
+    "ripBandwidthHz": 7000,
+    "ripSeconds": 7432.93,
+    "map": [
+      [
+        0.02,
+        0,
+        2503.88
+      ],
+      [
+        2506.7,
+        2526.9,
+        1248.7
+      ],
+      [
+        3755.4,
+        3780.54,
+        395
+      ],
+      [
+        4150.4,
+        4175.55,
+        781.9
+      ],
+      [
+        4932.3,
+        4997.41,
+        436.7
+      ],
+      [
+        5369,
+        5440.23,
+        775.9
+      ],
+      [
+        6144.9,
+        6247.04,
+        1185.8
+      ]
+    ],
+    "checks": [
+      {
+        "at": 594.63,
+        "lagSec": 0,
+        "ncc": 0.96,
+        "why": "spread"
+      },
+      {
+        "at": 1783.9,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 2973.17,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 4182.44,
+        "lagSec": 0.01,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 5351.71,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 6540.98,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 2531.9,
+        "lagSec": 0,
+        "ncc": 0.87,
+        "why": "after-cut"
+      },
+      {
+        "at": 3785.54,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 4180.55,
+        "lagSec": 0.01,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 5002.41,
+        "lagSec": 0,
+        "ncc": 0.96,
+        "why": "after-cut"
+      },
+      {
+        "at": 5445.23,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 6252.04,
+        "lagSec": 0,
+        "ncc": 0.93,
+        "why": "after-cut"
+      }
+    ]
+  },
+  {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1994-11-13 - Dreamland with Art Bell - Talmud Jmmanuel - ETs and the Bible - Jim Deardorff and Linda Moulton Howe - Animal Mutiliations.mp3",
+    "url": "https://archive.org/download/art-bell-episodes/1994-11-13-Dreamland-Jim%20Deardorff-Aliens%20and%20the%20Bible.mp3",
+    "identifier": "art-bell-episodes",
+    "file": "1994-11-13-Dreamland-Jim Deardorff-Aliens and the Bible.mp3",
+    "kbps": 159,
+    "ripKbps": 80,
+    "seconds": 6983.24,
+    "sampleRate": 44100,
+    "channels": "stereo",
+    "bandwidthHz": 11000,
+    "ripBandwidthHz": 7000,
+    "ripSeconds": 7212.12,
+    "map": [
+      [
+        0,
+        7.03,
+        1109.5
+      ],
+      [
+        1109.5,
+        1163.67,
+        1266.6
+      ],
+      [
+        2376.1,
+        2438.36,
+        297.1
+      ],
+      [
+        2673.2,
+        2745.27,
+        808.7
+      ],
+      [
+        3481.9,
+        3599.5,
+        1142.5
+      ],
+      [
+        4624.4,
+        4797.04,
+        818.3
+      ],
+      [
+        5442.7,
+        5627.21,
+        280
+      ],
+      [
+        5722.7,
+        5951.71,
+        1247.6
+      ]
+    ],
+    "checks": [
+      {
+        "at": 576.97,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 1730.91,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 2884.85,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 4038.79,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 5192.73,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 6346.67,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 1168.67,
+        "lagSec": 0,
+        "ncc": 0.96,
+        "why": "after-cut"
+      },
+      {
+        "at": 2443.36,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 2750.27,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 3604.5,
+        "lagSec": 0,
+        "ncc": 0.95,
+        "why": "after-cut"
+      },
+      {
+        "at": 4802.04,
+        "lagSec": 0,
+        "ncc": 0.96,
+        "why": "after-cut"
+      },
+      {
+        "at": 5632.21,
+        "lagSec": 0,
+        "ncc": 0.96,
+        "why": "after-cut"
+      },
+      {
+        "at": 5956.71,
+        "lagSec": 0,
+        "ncc": 0.95,
+        "why": "after-cut"
+      }
+    ]
+  },
+  {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1994-11-15 - Coast to Coast AM with Art Bell -  John Hogue - Prophecy.mp3",
+    "url": "https://archive.org/download/art-bell-episodes/1994-11-15-Coast-John%20Hogue-Nostradamus.mp3",
+    "identifier": "art-bell-episodes",
+    "file": "1994-11-15-Coast-John Hogue-Nostradamus.mp3",
+    "kbps": 95,
+    "ripKbps": 32,
+    "seconds": 9669.83,
+    "sampleRate": 44100,
+    "channels": "stereo",
+    "bandwidthHz": 11000,
+    "ripBandwidthHz": 7000,
+    "ripSeconds": 10276.96,
+    "map": [
+      [
+        0,
+        0.02,
+        1284.6
+      ],
+      [
+        1284.6,
+        1350.16,
+        56.9
+      ],
+      [
+        1341.5,
+        1415.87,
+        1159
+      ],
+      [
+        2500.5,
+        2652.03,
+        49.4
+      ],
+      [
+        2549.9,
+        2710.73,
+        1200.1
+      ],
+      [
+        3778.1,
+        4022.79,
+        1189.8
+      ],
+      [
+        4967.9,
+        5276.37,
+        80.7
+      ],
+      [
+        5048.6,
+        5366.34,
+        1045.9
+      ],
+      [
+        6126.5,
+        6544.2,
+        1203.5
+      ],
+      [
+        7343.4,
+        7848.92,
+        1086.6
+      ],
+      [
+        8440,
+        9034.5,
+        1229.7
+      ]
+    ],
+    "checks": [
+      {
+        "at": 822.16,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 2466.47,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 4110.78,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 5755.1,
+        "lagSec": 0,
+        "ncc": 1,
+        "why": "spread"
+      },
+      {
+        "at": 7399.41,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 9043.72,
+        "lagSec": -0.01,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 1355.16,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 1420.87,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 2657.03,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 2715.73,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 4027.79,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 5281.37,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 5371.34,
+        "lagSec": 0,
+        "ncc": 1,
+        "why": "after-cut"
+      },
+      {
+        "at": 6549.2,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 7853.92,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 9039.5,
+        "lagSec": -0.01,
+        "ncc": 0.96,
+        "why": "after-cut"
+      }
+    ]
+  },
+  {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1994-11-20 - Dreamland with Art Bell - Immanuel Velikovsky's Works - Dave Talbot.mp3",
+    "url": "https://archive.org/download/art-bell-episodes/1994-11-20-Dreamland-Dave%20Talbot-Immanuel%20Velikovsky%20Work.mp3",
+    "identifier": "art-bell-episodes",
+    "file": "1994-11-20-Dreamland-Dave Talbot-Immanuel Velikovsky Work.mp3",
+    "kbps": 131,
+    "ripKbps": 32,
+    "seconds": 6854.5,
+    "sampleRate": 44100,
+    "channels": "stereo",
+    "bandwidthHz": 7000,
+    "ripBandwidthHz": 0,
+    "ripSeconds": 6990.36,
+    "map": [
+      [
+        0,
+        0.05,
+        571.5
+      ],
+      [
+        571.5,
+        571.55,
+        322.7
+      ],
+      [
+        894.2,
+        894.25,
+        57.1
+      ],
+      [
+        951.3,
+        987.53,
+        1206.3
+      ],
+      [
+        2157.6,
+        2204.11,
+        1108.8
+      ],
+      [
+        3266.4,
+        3339.6,
+        1237.8
+      ],
+      [
+        4504.2,
+        4599.46,
+        1102.4
+      ],
+      [
+        5606.6,
+        5721.1,
+        1245
+      ]
+    ],
+    "checks": [
+      {
+        "at": 579.23,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 1677.69,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 2796.14,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 3914.6,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 5033.06,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 6151.52,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 576.55,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 899.25,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 992.53,
+        "lagSec": 0,
+        "ncc": 0.92,
+        "why": "after-cut"
+      },
+      {
+        "at": 2209.11,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 3344.6,
+        "lagSec": 0,
+        "ncc": 0.94,
+        "why": "after-cut"
+      },
+      {
+        "at": 4604.46,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 5726.1,
+        "lagSec": 0,
+        "ncc": 0.88,
+        "why": "after-cut"
+      }
+    ]
+  },
+  {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1995-02-05 - Dreamland with Art Bell - Prophecies & Predictions - Sean David Morton.mp3",
+    "url": "https://archive.org/download/art-bell-episodes/1995-02-05-Dreamland-Sean%20David%20Morton-Predictions.mp3",
+    "identifier": "art-bell-episodes",
+    "file": "1995-02-05-Dreamland-Sean David Morton-Predictions.mp3",
+    "kbps": 105,
+    "ripKbps": 32,
+    "seconds": 6850.14,
+    "sampleRate": 44100,
+    "channels": "stereo",
+    "bandwidthHz": 7000,
+    "ripBandwidthHz": 0,
+    "ripSeconds": 6880.96,
+    "map": [
+      [
+        0,
+        0.05,
+        432.7
+      ],
+      [
+        432.7,
+        432.75,
+        649.7
+      ],
+      [
+        1082.4,
+        1096.94,
+        1581.1
+      ],
+      [
+        2663.5,
+        2678.04,
+        774.5
+      ],
+      [
+        3438,
+        3452.54,
+        439.2
+      ],
+      [
+        3877.2,
+        3891.74,
+        629.3
+      ],
+      [
+        4506.5,
+        4521.04,
+        56.2
+      ],
+      [
+        4562.7,
+        4593.71,
+        2287.2
+      ]
+    ],
+    "checks": [
+      {
+        "at": 550.48,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 1651.43,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 2752.38,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 3853.34,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 4954.29,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 6055.24,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 437.75,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 1101.94,
+        "lagSec": 0,
+        "ncc": 0.96,
+        "why": "after-cut"
+      },
+      {
+        "at": 2683.04,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 3457.54,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 3896.74,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 4526.04,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 4598.71,
+        "lagSec": 0,
+        "ncc": 0.91,
+        "why": "after-cut"
+      }
+    ]
+  },
+  {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1995-02-12 - Dreamland with Art Bell - Future Life & Past Lives - Dr. Bruce Goldberg.mp3",
+    "url": "https://archive.org/download/art-bell-episodes/1995-02-12-Dreamland-Bruce%20Goldberg-Past%20and%20Future%20Lives.mp3",
+    "identifier": "art-bell-episodes",
+    "file": "1995-02-12-Dreamland-Bruce Goldberg-Past and Future Lives.mp3",
+    "kbps": 76,
+    "ripKbps": 32,
+    "seconds": 6641.24,
+    "sampleRate": 44100,
+    "channels": "stereo",
+    "bandwidthHz": 7000,
+    "ripBandwidthHz": 0,
+    "ripSeconds": 6727.31,
+    "map": [
+      [
+        0,
+        30.57,
+        1005.1
+      ],
+      [
+        1005.1,
+        1047.55,
+        89.6
+      ],
+      [
+        1094.7,
+        1137.15,
+        1038.2
+      ],
+      [
+        2132.9,
+        2175.35,
+        1121.6
+      ],
+      [
+        3255.7,
+        3310.03,
+        1204
+      ],
+      [
+        4459.7,
+        4532.45,
+        173.2
+      ],
+      [
+        4632.9,
+        4705.65,
+        324.3
+      ],
+      [
+        4957.2,
+        5029.95,
+        548.7
+      ],
+      [
+        5505.9,
+        5592.1,
+        1135.2
+      ]
+    ],
+    "checks": [
+      {
+        "at": 538.18,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 1614.55,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 2690.92,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 3767.29,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 4843.66,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 5920.03,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 1052.55,
+        "lagSec": 0,
+        "ncc": 0.85,
+        "why": "after-cut"
+      },
+      {
+        "at": 1142.15,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 2180.35,
+        "lagSec": 0,
+        "ncc": 0.93,
+        "why": "after-cut"
+      },
+      {
+        "at": 3315.03,
+        "lagSec": 0,
+        "ncc": 0.96,
+        "why": "after-cut"
+      },
+      {
+        "at": 4537.45,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 4710.65,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 5034.95,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 5597.1,
+        "lagSec": 0,
+        "ncc": 0.94,
+        "why": "after-cut"
+      }
+    ]
+  },
+  {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1995-03-05 - Dreamland with Art Bell - Pres. of Tesla - J. W. McGinnis.mp3",
+    "url": "https://archive.org/download/art-bell-episodes/1995-03-05-Dreamland-JW%20McGinnis-Tesla.mp3",
+    "identifier": "art-bell-episodes",
+    "file": "1995-03-05-Dreamland-JW McGinnis-Tesla.mp3",
+    "kbps": 94,
+    "ripKbps": 32,
+    "seconds": 6747.59,
+    "sampleRate": 44100,
+    "channels": "stereo",
+    "bandwidthHz": 11000,
+    "ripBandwidthHz": 0,
+    "ripSeconds": 6783.26,
+    "map": [
+      [
+        0,
+        4.17,
+        1056.6
+      ],
+      [
+        1056.6,
+        1076.48,
+        2260.8
+      ],
+      [
+        3317.4,
+        3353.21,
+        3430
+      ]
+    ],
+    "checks": [
+      {
+        "at": 542.66,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 1627.98,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 2713.3,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 3798.63,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 4883.95,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 5969.27,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 1081.48,
+        "lagSec": 0,
+        "ncc": 0.88,
+        "why": "after-cut"
+      },
+      {
+        "at": 3358.21,
+        "lagSec": 0,
+        "ncc": 0.95,
+        "why": "after-cut"
+      }
+    ]
+  },
+  {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1995-03-12 - Dreamland with Art Bell - The Hidden History of the Human Race - Michael Cremo.mp3",
+    "url": "https://archive.org/download/art-bell-episodes/1995-03-12-Dreamland-Michael%20Cremo-The%20Hidden%20History%20of%20the%20Human%20Race.mp3",
+    "identifier": "art-bell-episodes",
+    "file": "1995-03-12-Dreamland-Michael Cremo-The Hidden History of the Human Race.mp3",
+    "kbps": 92,
+    "ripKbps": 32,
+    "seconds": 6934.57,
+    "sampleRate": 44100,
+    "channels": "stereo",
+    "bandwidthHz": 7000,
+    "ripBandwidthHz": 0,
+    "ripSeconds": 6983.05,
+    "map": [
+      [
+        0,
+        0.05,
+        58.6
+      ],
+      [
+        58.6,
+        58.65,
+        592.3
+      ],
+      [
+        650.9,
+        650.95,
+        145.1
+      ],
+      [
+        796,
+        796.05,
+        356.1
+      ],
+      [
+        1152.1,
+        1155.65,
+        394.4
+      ],
+      [
+        1546.5,
+        1550.05,
+        851.7
+      ],
+      [
+        2398.2,
+        2427.37,
+        2241.5
+      ],
+      [
+        4639.7,
+        4688.34,
+        2294.7
+      ]
+    ],
+    "checks": [
+      {
+        "at": 558.64,
+        "lagSec": 0,
+        "ncc": 0.96,
+        "why": "spread"
+      },
+      {
+        "at": 1675.93,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 2793.22,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 3910.51,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 5027.8,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 6145.08,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 63.65,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 655.95,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      },
+      {
+        "at": 801.05,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 1160.65,
+        "lagSec": 0,
+        "ncc": 0.91,
+        "why": "after-cut"
+      },
+      {
+        "at": 1555.05,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 2432.37,
+        "lagSec": 0.01,
+        "ncc": 0.83,
+        "why": "after-cut"
+      },
+      {
+        "at": 4693.34,
+        "lagSec": 0,
+        "ncc": 0.96,
+        "why": "after-cut"
+      }
+    ]
+  },
+  {
     "fileHash": "archive:ultimate-ultimate-art-bell-collection:1995-04-09 - Dreamland with Art Bell - Travis Walton and Mike Rogers - Fire in the Sky Abduction.mp3",
     "url": "https://archive.org/download/art-bell-episodes/1995-04-09-Dreamland-Travis%20Walton-Mike%20Rogers-Fire%20in%20the%20Sky.mp3",
     "identifier": "art-bell-episodes",
@@ -24,5 +1531,512 @@
     "channels": "stereo",
     "bandwidthHz": 7000,
     "ripBandwidthHz": 0
+  },
+  {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1995-05-11 - Coast to Coast AM with Art Bell - Ebola Crisis - Lindsey Williams.mp3",
+    "url": "https://archive.org/download/art-bell-episodes/1995-05-11-Coast-Lindsey%20Williams-Ebola.mp3",
+    "identifier": "art-bell-episodes",
+    "file": "1995-05-11-Coast-Lindsey Williams-Ebola.mp3",
+    "kbps": 86,
+    "ripKbps": 32,
+    "seconds": 9136.8,
+    "sampleRate": 44100,
+    "channels": "stereo",
+    "bandwidthHz": 11000,
+    "ripBandwidthHz": 7000,
+    "ripSeconds": 9745.5,
+    "map": [
+      [
+        0,
+        0.02,
+        1189.5
+      ],
+      [
+        1189.5,
+        1289.63,
+        1157
+      ],
+      [
+        2346.5,
+        2543.12,
+        1107.8
+      ],
+      [
+        3454.3,
+        3709.81,
+        1245.1
+      ],
+      [
+        4699.4,
+        5049.55,
+        351.3
+      ],
+      [
+        5050.7,
+        5400.85,
+        735.7
+      ],
+      [
+        5786.4,
+        6222.07,
+        1146.1
+      ],
+      [
+        6932.5,
+        7429.16,
+        1029.4
+      ],
+      [
+        7961.9,
+        8570.71,
+        1174.7
+      ]
+    ],
+    "checks": [
+      {
+        "at": 779.64,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 2338.92,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 3898.2,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 5457.48,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 7016.76,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 8576.04,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 1294.63,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 2548.12,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 3714.81,
+        "lagSec": 0,
+        "ncc": 0.95,
+        "why": "after-cut"
+      },
+      {
+        "at": 5054.55,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 5405.85,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 6227.07,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 7434.16,
+        "lagSec": 0,
+        "ncc": 0.96,
+        "why": "after-cut"
+      },
+      {
+        "at": 8575.71,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "after-cut"
+      }
+    ]
+  },
+  {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1995-06-01 - Coast to Coast AM with Art Bell -  Open Lines. Bob Dole's Attacks on Hollywood.mp3",
+    "url": "https://archive.org/download/art-bell-episodes/1995-06-01-Coast-Open%20Lines-Politics%20and%20Censorship.mp3",
+    "identifier": "art-bell-episodes",
+    "file": "1995-06-01-Coast-Open Lines-Politics and Censorship.mp3",
+    "kbps": 84,
+    "ripKbps": 32,
+    "seconds": 9328.17,
+    "sampleRate": 44100,
+    "channels": "stereo",
+    "bandwidthHz": 11000,
+    "ripBandwidthHz": 7000,
+    "ripSeconds": 9989.45,
+    "map": [
+      [
+        0,
+        4.49,
+        375.2
+      ],
+      [
+        375.2,
+        421.87,
+        795.3
+      ],
+      [
+        1170.5,
+        1301.87,
+        1176.6
+      ],
+      [
+        2347.1,
+        2549.46,
+        1229.6
+      ],
+      [
+        3576.7,
+        3847.17,
+        1131
+      ],
+      [
+        4707.7,
+        5070.17,
+        1044.9
+      ],
+      [
+        5752.6,
+        6220.72,
+        1202
+      ],
+      [
+        6954.6,
+        7517.07,
+        1211
+      ],
+      [
+        8165.6,
+        8827,
+        1162.4
+      ]
+    ],
+    "checks": [
+      {
+        "at": 799.16,
+        "lagSec": 0,
+        "ncc": 1,
+        "why": "spread"
+      },
+      {
+        "at": 2397.47,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 3995.78,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 5594.09,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 7192.4,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "spread"
+      },
+      {
+        "at": 8830.72,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 426.87,
+        "lagSec": 0,
+        "ncc": 1,
+        "why": "after-cut"
+      },
+      {
+        "at": 1306.87,
+        "lagSec": 0,
+        "ncc": 0.96,
+        "why": "after-cut"
+      },
+      {
+        "at": 2554.46,
+        "lagSec": 0,
+        "ncc": 1,
+        "why": "after-cut"
+      },
+      {
+        "at": 3852.17,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 5075.17,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 6225.72,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 7522.07,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 8832,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      }
+    ]
+  },
+  {
+    "fileHash": "archive:ultimate-ultimate-art-bell-collection:1995-07-04 - Coast to Coast AM with Art Bell -  Open Lines - Unabomber, other topics.mp3",
+    "url": "https://archive.org/download/art-bell-episodes/1995-07-04-Open%20Lines-Unabomber-Politics-Arts%20New%20Cat.mp3",
+    "identifier": "art-bell-episodes",
+    "file": "1995-07-04-Open Lines-Unabomber-Politics-Arts New Cat.mp3",
+    "kbps": 88,
+    "ripKbps": 32,
+    "seconds": 9665.75,
+    "sampleRate": 44100,
+    "channels": "stereo",
+    "bandwidthHz": 11000,
+    "ripBandwidthHz": 7000,
+    "ripSeconds": 10304.41,
+    "map": [
+      [
+        0,
+        0.02,
+        368.3
+      ],
+      [
+        368.3,
+        378.08,
+        901.4
+      ],
+      [
+        1269.7,
+        1364.68,
+        732.4
+      ],
+      [
+        2002.1,
+        2105.53,
+        456.1
+      ],
+      [
+        2458.2,
+        2641.66,
+        507.1
+      ],
+      [
+        2965.3,
+        3157.39,
+        627.3
+      ],
+      [
+        3592.6,
+        3908.4,
+        511.4
+      ],
+      [
+        4104,
+        4426.54,
+        652.3
+      ],
+      [
+        4756.3,
+        5173.96,
+        1093.7
+      ],
+      [
+        5853.7,
+        6280.92,
+        120.7
+      ],
+      [
+        5974.4,
+        6466.5,
+        895.9
+      ],
+      [
+        6870.4,
+        7371.19,
+        311.6
+      ],
+      [
+        7182,
+        7736.01,
+        634.7
+      ],
+      [
+        7818.7,
+        8379.34,
+        585
+      ],
+      [
+        8403.7,
+        9042.49,
+        1261.9
+      ]
+    ],
+    "checks": [
+      {
+        "at": 824.35,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 2473.06,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 4121.76,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 5770.47,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 7419.18,
+        "lagSec": 0,
+        "ncc": 0.97,
+        "why": "spread"
+      },
+      {
+        "at": 9067.88,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "spread"
+      },
+      {
+        "at": 383.08,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 1369.68,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 2110.53,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 2646.66,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 3162.39,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 3913.4,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 4431.54,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 5178.96,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 6285.92,
+        "lagSec": 0.01,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 6471.5,
+        "lagSec": 0,
+        "ncc": 0.89,
+        "why": "after-cut"
+      },
+      {
+        "at": 7376.19,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 7741.01,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      },
+      {
+        "at": 8384.34,
+        "lagSec": 0,
+        "ncc": 0.98,
+        "why": "after-cut"
+      },
+      {
+        "at": 9047.49,
+        "lagSec": 0,
+        "ncc": 0.99,
+        "why": "after-cut"
+      }
+    ]
   }
 ]

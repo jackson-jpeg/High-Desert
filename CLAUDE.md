@@ -830,10 +830,15 @@ archive. Feasibility, measurements and sizing: `docs/torrent-mirror-feasibility.
 - **Better-quality copies first** (2026-12-07, the lead for Jackson, `docs/better-copies.md`).
   `src/data/better-copies.json` lists shows with a better copy elsewhere on archive.org;
   `resolveSources()` plays it in place of `sourceUrl`, the mirror (the rip) behind it. Listed
-  only with the rip's timeline to 2 s (positions, station offsets, envelopes and failover are
-  seconds into the show), a clean frame walk and a wider band by 6 dB
+  only with the rip's timeline to 2 s or a checked time map (positions, station offsets,
+  envelopes and failover are the rip's seconds), a clean frame walk and a wider band by 6 dB
   (`scripts/find-better-copies.mjs`). The level envelope is measured on the copy
-  (`source = 'better'`). 2 shows so far; edited copies need a time map, not built.
+  (`source = 'better'`). **Edited copies** (breaks cut; the lead, Inbox 3386fb4d) play
+  through a time map built from the audio and spot-checked against it
+  (`scripts/lib/time-map.mjs`); `src/audio/time-map.ts` converts at the element only
+  (seek, position tick, duration, end checks, watchdog, `#t=`, envelope), so every kept
+  second is the rip's. Never read an engine element's `currentTime` as a show position
+  without `showTime()`. The station plays the rip for an edited copy.
 - **The torrents stay, as verification and magnets.** `/mirror/magnet/{fileHash}`
   is the static catalog file; the magnet's webseed is archive.org, with no `x.pe`
   (nothing here seeds).

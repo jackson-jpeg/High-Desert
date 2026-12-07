@@ -22,12 +22,64 @@ the rip) stays behind it as the fallback, by the usual failover. Every start
 path goes through `resolveSources`: the player, the station, a show page's
 `<audio>`, the scan preview. The play is still recorded as source `archive`.
 
-**Same timeline, or not listed.** A saved position, a bookmark, a shared
-moment, the station's offset into a slot, the level envelope and the
-failover's seek are all seconds into the show. A copy is listed only when its
-frames add up to the catalog's length within 2 s, so the rip can take over at
-the same moment. An edited copy (breaks cut, an intro missing) is not listed,
-however good it sounds.
+**Same timeline, or a checked time map.** A saved position, a bookmark, a
+shared moment, the station's offset into a slot, the level envelope and the
+failover's seek are all seconds into the show, the rip's seconds. A copy is
+listed when its frames add up to the catalog's length within 2 s, or, if it
+is an edited copy (breaks cut, an intro missing), when it has a time map onto
+the rip that was checked against the audio (below).
+
+## Edited copies (the lead for Jackson, 2026-12-07, Inbox 3386fb4d)
+
+*"Play the edited better copies too, but only where the time map is checked
+against the audio (spot-check a few points per show) so chapter marks and
+show notes still line up."* The app has no chapter marks as such; what is
+tied to seconds in a show is listed above, and all of it stays in the rip's
+seconds.
+
+**The map** (`map` in the entry, `[c, r, len]` segments: copy seconds
+c..c+len are rip seconds r..r+len; `ripSeconds`, the rip's length).
+`scripts/lib/time-map.mjs` builds it from the audio: both files decoded to an
+8 kHz speech-band (200 to 3,400 Hz) energy contour, 10 ms frames, so a 16 kbps
+rip and a 128 kbps copy are compared on what both carry. Every 20 s, a 30 s
+window of the copy is matched against the rip (normalised cross-correlation,
+coarse at 100 ms, then to 10 ms); windows that agree on an offset form a
+segment; each segment's edges are walked out in 0.1 s steps with a 3 s window,
+and where two meet, the cut is put at the crossover.
+
+**The check.** Listed only when the map is in order in both clocks, covers
+85% of the rip or more, and every spot check passes: 15 s of the rip at six
+points across the show (8% to 88%) and 5 s after every cut, compared with
+the copy where the map puts it, at every lag within 2 s. A point passes when
+its best lag is within 0.25 s of the map and correlates at 0.8 or better. The
+checks are written into the entry (`checks`), and
+`src/audio/__tests__/sources.test.ts` holds every listed map to them. A map
+off by one second fails (`scripts/__tests__/time-map.test.ts`, with its
+control), and so does an unrelated recording.
+
+**The player** converts only where it meets the element
+(`src/audio/time-map.ts`, keyed by the copy's URL, `hd_retry` ignored):
+`seekEngine` takes the show's second, the position tick and `engineState`
+report it, the duration is the rip's, the end checks (`ended-early`,
+`duration-sanity`) and the watchdog's retry and failover seek work in it, the
+show page's `#t=` and its Play button convert, and the Level envelope is
+read at it. A seek into a cut lands where the copy resumes. The rip, the
+mirror and a same-timeline copy have no map, so nothing changes for them.
+Listening time stays the element's own (time heard).
+
+**Not on the station.** The live station plays the rip for an edited copy
+(`resolveSources(…, {live})`, the next slot's prefetch too). Everyone on the
+station hears the same second; a cut would put a copy's listeners ahead of it
+and the drift check would pull them back to the cut every ten seconds.
+Same-timeline copies still play on the station.
+
+**The level envelope** of an edited copy is measured on the copy and put on
+the rip's clock (`onRipClock`, `scripts/level-envelopes.mjs`): each rip frame
+takes the copy's gain at the mapped second. Across a cut the browser is right
+again at the next `timeupdate`.
+
+**Its run:** `node scripts/find-better-copies.mjs --edited --cache <dir>
+[--write]` (the contours are cached by URL, loudness numbers only).
 
 **The level envelope** is measured on the copy that plays
 (`scripts/level-envelopes.mjs`, `source = 'better'`). An envelope measured on
@@ -75,7 +127,24 @@ sample rate, same bandwidth) and would sound no better.
 
 The other 100 are edited (their lengths differ from the rip's by 3 s to more
 than 5 minutes; most are `art-bell-episodes`, with breaks cut) or split into
-hour files. By the same rough measure (no margin), about 34 of the 100
-reach a wider band than their rip: that is what a time map from the copy to
-the rip (for every position, offset, envelope and failover) would unlock. Not
-built; whether to is the lead's call.
+hour files.
+
+### Edited copies, mapped (2026-12-07)
+
+Of the 100, 31 were clearly better by the same 6 dB rule (69 were the rip's
+band again, at a higher bitrate). **14 are listed** with a map that passed
+every spot check:
+
+1994-04-03, 1994-07-24, 1994-09-18, 1994-11-06, 1994-11-13, 1994-11-15,
+1994-11-20, 1995-02-05, 1995-02-12, 1995-03-05, 1995-03-12, 1995-05-11,
+1995-06-01, 1995-07-04 (3 to 15 segments each, covering 93% to 100% of the
+rip, 8 to 20 checks each).
+
+**Refused, 17:** 3 whose maps had the right offsets but a spot check that
+correlated under 0.8 (1994-07-31, 1994-08-21, 1994-09-04), and 14 whose
+segments came out of order in one clock (2002-12-18 and thirteen 2005 shows in
+`art-bell-2001-to-2010`: the copy's parts are in another order than the rip's,
+or repeat). A map that is not in order in both clocks is never listed.
+
+**16 shows in all** play a better copy: the 2 with the rip's timeline and the
+14 edited.
