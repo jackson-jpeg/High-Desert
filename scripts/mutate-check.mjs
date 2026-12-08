@@ -7760,8 +7760,8 @@ export const MUTATIONS = [
     id: "live-bridge-no-duration",
     test: "src/audio/__tests__/live-station.test.ts",
     file: "src/hooks/player/media-events.ts",
-    find: "    if (isBridging()) return;\n    setDuration(audio.duration);",
-    replace: "    setDuration(audio.duration);",
+    find: "    if (isBridging()) return;\n    setDuration(showDurationOf(audio.src, audio.duration));",
+    replace: "    setDuration(showDurationOf(audio.src, audio.duration));",
     why: "the station ID's eight seconds became the show's duration on the player and the lock screen",
   },
   {
@@ -11044,8 +11044,8 @@ export const MUTATIONS = [
     id: "moment-media-fragment",
     test: "src/components/shows/__tests__/show-page.test.tsx",
     file: "src/components/shows/ShowView.tsx",
-    find: "  const fragment = moment != null ? `#t=${moment}` : \"\";",
-    replace: "  const fragment = \"\";",
+    find: "  const fragment = (url: string) => (moment != null ? `#t=${Math.round(elementTimeOf(url, moment))}` : \"\");",
+    replace: "  const fragment = (_url: string) => \"\";",
     why: "a shared moment's page would play from the top without JavaScript",
   },
   {
