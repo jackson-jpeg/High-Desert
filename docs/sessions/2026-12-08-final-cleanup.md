@@ -57,11 +57,41 @@ Nothing below is deployed yet unless it says live.
 - **Most Finished** already has a floor of 5 plays (`MIN_FINISH_PLAYS`);
   production shows it working. Raise it only if the lead names a number.
 
+## Standing tasks (carry these into Maintenance Mode)
+
+- **Christmas Eve check, 2026-12-23 (UTC afternoon or later):** open
+  `https://highdesert.space/tonight/2026-12-24`. Once the day freezes (a day
+  ahead) it must list Ramona Bell's Christmas Eve (1997-12-24, 15 min),
+  allowed by `ON_ITS_DATE_ONLY` (`docs/hosts.md`, 1c70d47). Not there:
+  read `live_days` for 2026-12-24 and `isAirable`, fix, deploy. It cannot be
+  done before the 23rd; NEXT says so under the item.
+- **Joseph K.'s supporter badge (Inbox 02f42838):** waiting on Jackson to relay
+  Joseph's chat name. Jackson messaged Joseph himself. When the name comes:
+  `POST /live-api/admin/supporter {name, tier}` on loopback with
+  `LIVE_ADMIN_TOKEN` (`docs/admin-console.md`). The tier comes from his gifts'
+  total (`TIERS` in `src/lib/support/supporters.ts`). Check the board shows him
+  as first name plus last initial only.
+- **The downtime chat rule (Jackson, standing):** any time highdesert.space
+  goes down, even for seconds, the phone lines get a station warning before
+  and an apology after.
+  - `scripts/deploy.sh` does it itself once `f01b69c` is deployed:
+    `scripts/station-notice.mjs before|after|after-rollback`.
+  - Any other restart of `highdesert` by hand: run
+    `node scripts/station-notice.mjs before` first and `... after` once it is
+    back.
+  - A chat restart (`deploy-live.sh`): post after it.
+  - Check the deploy's output for "was not posted", and post by hand if you
+    see it.
+
 ## In flight
 
 - **Full gate on `bd79f13`** in `/root/hd-health` (background):
   - lint, typecheck, four vitest shards, then the build.
   - Logs: `/root/scratch/hd-final/k-*.log`.
+  - Lint's last failure was linting a leftover build folder (`.next-final`,
+    1,007 errors, none in `src/`); the folder is removed and lint is
+    re-running. The build at the end of the gate recreates it, so lint runs
+    before the build.
   - Earlier runs failed only on load timeouts, a 45-minute heavy cap and missing
     chat-service packages (now installed). The last real lint error is fixed in
     `966fb86`.
