@@ -83,6 +83,10 @@ before adding a test, and add a mutation alongside it.
 (`npm run test:mutations`). `--changed-from <ref>` checks what a change touched
 and `--shard i/n` splits the list. Until 2026-10-15 GitHub ran them on every
 PR, on main and nightly at 09:30 UTC; that workflow is now manual only.
+- **Maintenance Mode (2026-12-08): the nightly timer is off.** `highdesert-mutations.timer` is
+  disabled; a full run happens only before a release (a runtime drop-in with
+  `HD_MUTATIONS_MODE=full`, then `systemctl start --no-block highdesert-mutations`). Status's
+  `mutations` line WARNs once the last run is over 3 days old; that is expected between releases.
 - **The mutation run is nightly and capped** (the lead for Jackson, 2026-11-27; weekly full
   runs from 2026-10-15 held the box near the host's CPU limit and kept Sanger's tests and
   typecheck re-checks from a heavy slot for days). `highdesert-mutations.timer`, 20:30 UTC

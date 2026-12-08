@@ -5,6 +5,15 @@ first, one line per item (the foreman's format); the dated notes below it are
 the log, newest first. **No deploy window since 2026-11-17 (Jackson): each
 item deploys as soon as its checks pass.**
 
+## Maintenance Mode (Jackson, via the lead, 2026-12-07; in force from 2026-12-08)
+
+High Desert is finished. No new features and no new background jobs.
+
+- **Every Monday, a check-in:** `highdesert-status` (site up, deploy, failures), play one show and tune in to the station, read the error log (`journalctl -u highdesert --since -7d -p err`), and read the open feedback (the Monday digest's "Feedback"). Fix only real bugs.
+- **The full mutation run only before a release** (a runtime drop-in with `HD_MUTATIONS_MODE=full`, then `systemctl start --no-block highdesert-mutations`); `highdesert-mutations.timer` is disabled. Run the full suite before any deploy.
+- **Two standing tasks:** Joseph K.'s chat badge once Jackson relays his chat name (Inbox 02f42838; steps in `docs/sessions/2026-12-08-final-cleanup.md`), and the Christmas Eve check on 2026-12-23 (Dated, below).
+- **Any downtime gets the station notice** before and the apology after; `scripts/deploy.sh` posts both itself.
+
 ## Dated (not before the date; the foreman skips this section)
 
 - [ ] **2026-12-23: Check Christmas Eve:** `/tonight/2026-12-24` lists Ramona Bell's Christmas Eve (1997) once the day freezes, a day ahead.

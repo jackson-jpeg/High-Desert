@@ -1,175 +1,126 @@
-# High Desert: final cleanup before Maintenance Mode (handoff, 2026-12-08 ~01:30 UTC)
+# High Desert: final cleanup before Maintenance Mode (handoff, 2026-12-08)
 
-Session claude-high-desert-1. Asked for by Jackson ("write your handoff now").
-Nothing below is deployed yet unless it says live.
+Session claude-high-desert-1, for the lead's Maintenance Mode instruction
+(2026-12-07 20:47 UTC). High Desert is now in Maintenance Mode (top of
+`docs/NEXT.md`).
 
-## Done
+## Done, live (f39f71d, deployed 2026-12-08 05:57 UTC)
 
-- **Nibiki thanks posted** in the phone lines, word for word as Jackson sent
-  it, read back from the public stream (live, 2026-12-07 23:07 UTC).
-- **Final sweep of highdesert.space** (Playwright, 390 and 1280, both looks):
-  - SEO crawl: 50 pages, 905 links, no findings.
-  - CSP: clean on 9 routes.
-  - archive.org playback plays.
-  - Live tunes in.
-  - No mixed content and no broken links.
-  - Found the show-page phone header problem (fixed below).
-- **Committed, gated piecemeal, not yet deployed** (branch `lib-phone`, worktrees
-  `/root/hd-lib` and `/root/hd-health`, head `bd79f13`):
-  - `440c05b` Show pages on a phone: Tonight and Topics hide below 640 px (a bare
-    `inline-flex` beat `hidden`); nav links and Open in High Desert stay on one line.
-  - `33acd98` `/api/archive/health` probes a real catalog file (HEAD through
-    /download), up only on a 2xx. It asked `/metadata/` (a 404) and called
-    anything under 500 up. Note: this is stricter, so a failing /download now
-    reads as an outage (banner, unpinned shows refused).
-  - `236e022` + `aef6e0c` + `966fb86` Sync, easy to find:
-    - Start > Sync with Another Device, and a Your Devices card on Stats > You.
-    - One offer at 5 favorites.
-    - A QR code and a link `highdesert.space/sync#HD-...`. The code sits after
-      the `#`, so no browser sends it to a server; opening the link connects
-      that device. Typing the code still works.
-    - Deps: `uqr` (dependency), `jsqr` (dev, the test decodes the QR).
-  - `e85f39f` Phone Library at 375 px:
-    - The sort row is one line that scrolls sideways.
-    - Phones get a short search hint.
-    - The Win98 taskbar fits: each place is as wide as its word, and the tray
-      count sits over the clock.
-    - No empty gray strip under the sort row.
-  - `f01b69c` deploy.sh tells the phone lines (Jackson's standing rule):
-    - A station warning before every restart.
-    - An apology once verified (`after-rollback` after a rollback).
-    - `scripts/station-notice.mjs`, `HD_NOTICE_CMD`, written into CLAUDE.md.
-  - `bd79f13` NEXT: the Christmas Eve check is dated 2026-12-23, so the foreman
-    skips it until then.
-- **Checks so far:**
-  - 15 new mutations, every one red.
-  - Targeted tests pass: sync 7, library and taskbar 261, deploy and notice 34,
-    archive 29.
-  - Typecheck and the production build passed on `aef6e0c`.
-- **Measured, nothing changed:**
-  - High Desert uses about 0.8 GB of 16 GB RAM (~5%) and ~1% of box CPU,
-    leaving out the nightly mutation run, which is exempt.
-  - `/var/cache/highdesert-mirror` is 21 GB (the nginx fill cache, capped at 20g).
-  - `/var/lib/highdesert-mirror` is 16 GB.
-- **Joseph K.:** no sure chat-name match. Inbox 02f42838 is filed for Jackson,
-  and Jackson has messaged Joseph himself. The item still reads as a to-do and
-  was not marked "sent, waiting".
-- **Most Finished** already has a floor of 5 plays (`MIN_FINISH_PLAYS`);
-  production shows it working. Raise it only if the lead names a number.
+- **Show pages on a phone** (440c05b): Tonight and Topics hide below 640 px; the
+  nav fits on one line.
+- **`/api/archive/health`** (33acd98) probes a real catalog file through
+  /download, so it reads up only on a 2xx. It reads `status: 200` live. It is
+  stricter now, so a failing /download reads as an outage.
+- **Sync, easy to find** (236e022, aef6e0c, 966fb86):
+  - Start > Sync with Another Device;
+  - a Your Devices card on Stats > You;
+  - one offer at 5 favorites;
+  - a QR code and a `highdesert.space/sync#HD-...` link (the code stays after
+    the `#`, so it never reaches a server).
+- **Phone Library at 375 px** (e85f39f): a one-line sort row, a short search
+  hint, and a Win98 taskbar that fits.
+- **deploy.sh posts to the phone lines** (f01b69c): a station warning before
+  every restart and an apology after. This deploy posted both, read back on
+  the public stream.
+- **The returning check keeps each failing run's evidence** (3c0a03b): it
+  writes `failures/` next to its result, keeping the newest 20. The 25 s
+  limit stays.
+- **Joseph K. is $55** (a1d21a6, `gifts: [50, 5]`). That is the only place
+  his total lives. sang3r's Supporters tab reads it through
+  `donor-shoutout.mjs --status`, which reads back `amount: 55`.
+- **The envelope job finished the catalog** (1,412 of 1,412). Its timer is
+  disabled.
+- **The gate on f39f71d:**
+  - lint 0 errors, typecheck OK;
+  - all 4 vitest shards (shards 1 and 2 had only load timeouts, rerun alone
+    and passing);
+  - the production build;
+  - the `returning-keeps-evidence` mutation went red, as it should.
+- **Checks after the deploy:**
+  - `check:seo`: 50 pages and 907 links, no findings.
+  - `check:csp`: 9 routes, clean.
+  - Screens at 375 and 1280 in both looks, delivered to For Jackson.
 
-## Standing tasks (carry these into Maintenance Mode)
+## Measured, nothing changed
 
-- **Christmas Eve check, 2026-12-23 (UTC afternoon or later):** open
-  `https://highdesert.space/tonight/2026-12-24`. Once the day freezes (a day
-  ahead) it must list Ramona Bell's Christmas Eve (1997-12-24, 15 min),
-  allowed by `ON_ITS_DATE_ONLY` (`docs/hosts.md`, 1c70d47). Not there:
-  read `live_days` for 2026-12-24 and `isAirable`, fix, deploy. It cannot be
-  done before the 23rd; NEXT says so under the item.
-- **Joseph K.'s supporter badge (Inbox 02f42838):** waiting on Jackson to relay
-  Joseph's chat name. Jackson messaged Joseph himself. When the name comes:
-  `POST /live-api/admin/supporter {name, tier}` on loopback with
-  `LIVE_ADMIN_TOKEN` (`docs/admin-console.md`). The tier comes from his gifts'
-  total (`TIERS` in `src/lib/support/supporters.ts`). Check the board shows him
-  as first name plus last initial only.
-- **The downtime chat rule (Jackson, standing):** any time highdesert.space
-  goes down, even for seconds, the phone lines get a station warning before
-  and an apology after.
-  - `scripts/deploy.sh` does it itself once `f01b69c` is deployed:
-    `scripts/station-notice.mjs before|after|after-rollback`.
-  - Any other restart of `highdesert` by hand: run
-    `node scripts/station-notice.mjs before` first and `... after` once it is
-    back.
-  - A chat restart (`deploy-live.sh`): post after it.
-  - Check the deploy's output for "was not posted", and post by hand if you
-    see it.
+- **Stats stress test** (300 fake listeners for 10 minutes, a local build on a
+  throwaway database, never production). Every figure equals what the server
+  accepted:
+  - online and listening match the truth exactly from minute 8 on;
+  - plays 215, visitors 300 (60 returning, 240 new), views 334, minutes
+    3,072.
 
-## In flight
+  The script's own "want" had two errors, both in the script:
+  - it counted a padded 200 KB play as bad, though it was a valid play;
+  - it left out the duplicate heartbeats it sent itself.
 
-- **Full gate on `bd79f13`** in `/root/hd-health` (background):
-  - lint, typecheck, four vitest shards, then the build.
-  - Logs: `/root/scratch/hd-final/k-*.log`.
-  - Lint's last failure was linting a leftover build folder (`.next-final`,
-    1,007 errors, none in `src/`); the folder is removed and lint is
-    re-running. The build at the end of the gate recreates it, so lint runs
-    before the build.
-  - Earlier runs failed only on load timeouts, a 45-minute heavy cap and missing
-    chat-service packages (now installed). The last real lint error is fixed in
-    `966fb86`.
-- **Scratch database `hd_stress_scratch`** (owner `highdesert_test`) is created
-  with the schema and 60 returning browsers seeded. Load script:
-  `/root/scratch/hd-final/stress/load.mjs`.
+  The database was dropped afterwards.
+- **"Stats takes 7.6 s under load":** this is not the page.
+  - A primed revisit of `/stats?tab=you` draws "Your Listening" in 0.4 s, and
+    in 1.9 s with the CPU throttled 6x.
+  - No request takes over 300 ms, and the CPU profile has no hot function.
+  - The numbers come from IndexedDB, not the server.
+  - The 7.6 s was the status check's own headless Chromium (`nice -n 10` in
+    `scripts/status.sh`), starved on a box 45 to 65% busy with 8 to 12%
+    steal while the nightly mutation run ended.
+  - With the nightly run off, that overlap is gone. If it recurs, the
+    evidence is in `/var/lib/highdesert-returning/status/failures/`.
+- **High Desert's share of the box:** about 1% of CPU, and about 0.8 GB of
+  16 GB RAM (about 5%).
+- **`/var/cache/highdesert-mirror`:** 21 GB (the nginx fill cache, capped at
+  20g).
 
-## Held: heavy paused until 2026-12-08 08:00 UTC (the lead, CPU allowance 0%)
+## Standing tasks
 
-- Gate on `bd79f13`: lint 0 errors (the earlier lint failure was a leftover
-  `.next-final` being linted), typecheck OK. Shards 1 and 2 failed only on
-  timeouts from the starved box (`no-em-dash`, `route-headings`,
-  `presence-surfaces`, `library-url-page`, `mutate-select`, `e2e-tokens`).
-  Shard 3 was refused by the pause; shard 4 and the build are not run.
-- When heavy reopens:
-  1. Rerun those six files.
-  2. Rerun shards 3 and 4.
-  3. Run `HD_DIST_DIR=.next-final npm run build`.
-  4. Run `returning-visitor.test.ts` and the mutation `returning-keeps-evidence`
-     (`3c0a03b`, on `lib-phone` in `/root/hd-lib`; move hd-health up to it
-     first).
-- **Returning check (problem d57d4836), the lead approved:**
-  - It failed three times. Dec 2 and Dec 4 were WebKit navigation noise,
-    fixed Dec 6 (5fa9678).
-  - Dec 7 09:01 was Chromium's Stats not showing within 25 s, cause unknown.
-    The nightly mutation run had ended at 08:57, and the box was about 45 to
-    65% busy.
-  - `3c0a03b` keeps each failing run's evidence. The 25 s limit stays.
-- **After the deploy (the lead):**
-  - Find why Stats takes 7.6 s under load and fix it. Measure first.
-  - Turn off the nightly mutation run (`highdesert-mutations.timer`) when
-    Maintenance Mode starts: full tests only before a release.
+- **Christmas Eve, 2026-12-23 (UTC afternoon or later):** open
+  `https://highdesert.space/tonight/2026-12-24`. Once the day freezes, it must
+  list Ramona Bell's Christmas Eve (1997-12-24, 15 min), which is allowed by
+  `ON_ITS_DATE_ONLY` (`docs/hosts.md`). If it is not there, read `live_days`
+  for 2026-12-24 and `isAirable`, then fix and deploy.
+- **Joseph K.'s badge (Inbox 02f42838):** wait for Jackson to relay Joseph's
+  chat name. Then `POST /live-api/admin/supporter {name, tier: "mels-hole"}` on
+  loopback with `LIVE_ADMIN_TOKEN` (`docs/admin-console.md`). Check that the
+  board shows "Joseph K." only.
+- **The downtime rule (Jackson):** every outage, even of seconds, gets a
+  station warning before and an apology after.
+  - `deploy.sh` does both itself; check its output for "not posted".
+  - For a restart by hand, run `node scripts/station-notice.mjs before`, then
+    `... after` once the site is back.
 
-## Next, in order
+## Maintenance Mode
 
-1. When the gate is green:
-   - Push `lib-phone` to main, `git pull` in `/root/High-Desert`, then
-     `bash scripts/deploy.sh`. It posts the station warning and apology itself;
-     check its output for "not posted".
-   - Read back on production at 375 and 1280, both looks:
-     - show pages, with three nav links;
-     - the Library sort row, taskbar and search hint;
-     - `/api/archive/health` reading `status: 200`;
-     - Start > Sync, the Stats card, the QR and a `/sync#` link connecting.
-   - Run `check:seo` and `check:csp` against production.
-   - Send the screens to the lead (`mac deliver`).
-2. **Stats stress test** (the lead):
-   - Start a local `next start` from the `.next-final` build on a free port
-     against `hd_stress_scratch`, never production.
-   - Run `BASE=http://127.0.0.1:<port> node load.mjs` through heavy:
-     300 listeners for 10 min.
-   - Compare online, listening, plays, views, minutes and new vs returning with
-     the truth (`result.json`).
-   - Then `dropdb hd_stress_scratch` and stop the server.
-3. Run the 18-pass mutation check once through heavy. Let the envelope job
-   finish (16 `source = 'better'` rows), then disable
-   `highdesert-level-envelopes.timer`.
-4. Write Maintenance Mode at the top of `docs/NEXT.md`:
-   - a Monday check-in;
-   - real bug fixes only;
-   - the mutation check only before a release;
-   - no new features or jobs;
-   - the dated tasks: Joseph's badge when Jackson relays his name, and the
-     Christmas Eve check on 2026-12-23.
-5. Clean up:
-   - the worktrees `/root/hd-views`, `/root/hd-health` and `/root/hd-lib`;
-   - `/root/scratch/hd-final`;
-   - `.next-final`.
-   Then report to the lead in 10 lines.
+- **A Monday check-in:** status, playback, the error log and open feedback.
+- **Real bug fixes only.** No features and no new jobs.
+- **The full mutation run only before a release.** `highdesert-mutations.timer`
+  is disabled.
+  - Status's `mutations` line will WARN once the last run is over 3 days old.
+    That is expected.
+- **This session's final full run** (f39f71d, 06:19 to 10:56 UTC): 1,631 of
+  1,633 red. The other two were STALE, not survivors:
+  - `live-bridge-no-duration` and `moment-media-fragment` pointed at lines
+    the time-map commit (4ef46e8) had changed.
+  - I re-anchored both in bbb5f0a. A re-run on bbb5f0a went 1,633 of 1,633
+    red, with no survivors.
+- **After that run:** the timer was disabled and the full-run drop-in
+  removed.
 
 ## Blocks hit this session
 
-- The `pipefail` hook rewrites piped commands (expected).
-- The npm hook blocked `cd services/live && npm ci` after a `;`, because it
-  could not tell the directory. `npm --prefix /root/hd-health/services/live ci`
-  worked.
-- The auto-mode classifier refused a broad `pkill -P $(pgrep -f ...)`. That was
-  right: I looked instead, and nothing was left over.
-- heavy capped a test shard at 45 min under load. Four shards now.
+- **The `pipefail` hook rewrites piped commands** (expected).
+- **The npm hook blocked `cd services/live && npm ci` after a `;`.** I used
+  `npm --prefix <worktree>/services/live ci` instead.
+- **The auto-mode classifier refused a broad `pkill -P $(pgrep -f ...)`.** I
+  looked instead, and nothing was left running.
+- **heavy capped a test shard at 45 minutes under load,** so I split the tests
+  into four shards.
+- **The lead paused heavy (CPU allowance 0%) from 02:2x to 05:20 UTC.** The
+  gate and the nightly mutation batch waited.
 
-Mac: not touched this session.
+## Cleanup
+
+- Worktrees `hd-views`, `hd-health` and `hd-lib` are removed, all merged, and
+  their local branches deleted.
+- The scratch database is dropped.
+- `/root/scratch/hd-final` is removed.
+
+Mac: not touched apart from `mac deliver` and `mac handoff`.
