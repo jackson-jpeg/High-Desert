@@ -300,6 +300,22 @@ export const MUTATIONS = [
     why: "a phone would have no way in",
   },
   {
+    id: "deploy-warns-before-restart",
+    test: "scripts/__tests__/deploy.test.ts",
+    file: "scripts/deploy.sh",
+    find: "  station_notice before\n",
+    replace: "",
+    why: "the site would go down with no warning in the phone lines (Jackson's standing rule)",
+  },
+  {
+    id: "deploy-apologizes-after",
+    test: "scripts/__tests__/deploy.test.ts",
+    file: "scripts/deploy.sh",
+    find: "station_notice after\nsay \"Deployed",
+    replace: "say \"Deployed",
+    why: "listeners would get the warning and never hear the station was back",
+  },
+  {
     id: "phone-sort-row-scrolls",
     test: "src/components/library/__tests__/phone-library-375.test.tsx",
     file: "src/components/library/LibraryFilterBars.tsx",

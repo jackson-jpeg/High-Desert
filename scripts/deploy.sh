@@ -65,6 +65,11 @@
 #                 Empty skips it. (default: node scripts/returning-visitor.mjs)
 #   HD_RETURNING_DIR  where its profiles and results live
 #                 (default: /var/lib/highdesert-returning/deploy)
+#   HD_NOTICE_CMD posts a "From the station" line in the phone lines, run as
+#                 `<cmd> before|after|after-rollback`: a warning before every
+#                 restart and an apology once the site is back (Jackson's
+#                 standing rule, 2026-12-07). Never fails the deploy. Empty
+#                 skips it. (default: node scripts/station-notice.mjs)
 #   HD_SCHEMA_CMD applies a schema file given as its argument
 #                 (default: psql on the env file's DATABASE_URL, one transaction)
 #
@@ -89,6 +94,7 @@ BASE="http://127.0.0.1:$PORT"
 RETURNING_CMD="${HD_RETURNING_CMD-node scripts/returning-visitor.mjs}"
 RETURNING_DIR="${HD_RETURNING_DIR:-/var/lib/highdesert-returning/deploy}"
 RETURNING_BROWSERS=(chromium webkit)
+NOTICE_CMD="${HD_NOTICE_CMD-node scripts/station-notice.mjs}"
 
 LIVE=".next"
 STAGING=".next-staging"
@@ -183,7 +189,15 @@ returning() {
   (( failed == 0 ))
 }
 
+# The phone lines hear about a restart before it and an apology after (the
+# chat is its own unit and stays up). A notice that cannot be posted warns.
+station_notice() {
+  [[ -n "$NOTICE_CMD" ]] || return 0
+  $NOTICE_CMD "$1" || warn "the station notice ($1) was not posted"
+}
+
 restart() {
+  station_notice before
   say "Restarting $SERVICE"
   "$SYSTEMCTL" restart "$SERVICE"
 }
@@ -236,6 +250,7 @@ if [[ "$MODE" == rollback ]]; then
   restart
   say "Verifying"
   verify || die "the rolled-back build failed verification too — the site needs a human"
+  station_notice after-rollback
   say "Rolled back and verified. Run --rollback again to undo."
   exit 0
 fi
@@ -430,9 +445,11 @@ if (( ! VERIFIED )); then
   swap_back  # undo the failed deploy
   restart
   if verify; then
+    station_notice after-rollback
     die "Deploy of $BUILD_REF failed verification and was rolled back. The previous build is live and verified."
   fi
   die "Deploy of $BUILD_REF failed verification, and the rolled-back build failed too. The site needs a human."
 fi
 
+station_notice after
 say "Deployed $BUILD_REF cleanly (previous build kept as $PREV; undo with --rollback)"

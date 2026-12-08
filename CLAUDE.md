@@ -1800,6 +1800,14 @@ bash scripts/deploy.sh --rollback      # swap live <-> previous build, restart, 
 highdesert-status                      # deploy drift, service, backup, sampler, failures, audit
 ```
 
+- **Any time the site goes down, even for seconds, the phone lines hear it
+  first and get an apology after** (Jackson's standing rule, 2026-12-07).
+  `deploy.sh` does it itself: `scripts/station-notice.mjs before` ahead of every
+  restart (deploy, rollback, the rollback of a failed verify), `after` once the
+  new build is verified, `after-rollback` once a rolled-back one is
+  (`HD_NOTICE_CMD`; a notice that cannot be posted warns, never fails the
+  deploy). Any other restart of `highdesert` by hand: run the same two commands
+  around it.
 - **It builds into `.next-staging`** (`HD_DIST_DIR`, read by `next.config.ts`), never
   into the live `.next`. `next build` empties its distDir first, so building in place
   meant a failed build left the running server serving deleted chunks. A failed build

@@ -68,6 +68,8 @@ function run(
           HD_ENV_FILE: path.join(h.root, "..", "no-such-env"),
           HD_RETURNING_CMD: `bash ${path.join(h.root, "..", "returning-stub")}`,
           HD_RETURNING_DIR: path.join(h.root, "..", "returning"),
+          // Never the real phone lines from a test: the stub logs beside the restarts.
+          HD_NOTICE_CMD: path.join(h.root, "..", "notice-stub"),
           ...env,
         },
         timeout: 60_000,
@@ -144,6 +146,10 @@ beforeEach(async () => {
   h = { root, port: await freePort(), server: null, systemctlLog: path.join(base, "systemctl.log") };
 
   await writeFile(path.join(base, "systemctl-stub"), `#!/bin/sh\necho "$@" >> "${h.systemctlLog}"\n`, {
+    mode: 0o755,
+  });
+  // The station notice: logged in the same file, so the order with the restart shows.
+  await writeFile(path.join(base, "notice-stub"), `#!/bin/sh\necho "notice $1" >> "${h.systemctlLog}"\n[ -z "$NOTICE_FAIL" ] || exit 2\n`, {
     mode: 0o755,
   });
   // A build that writes a registration chunk carrying HEAD's short sha, like the
@@ -362,6 +368,39 @@ async function commitSchema(sql: string): Promise<void> {
   await git("-c", "user.email=t@t", "-c", "user.name=t", "add", "-A");
   await git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "schema");
 }
+
+/** The restarts and station notices, in order. */
+async function restartLog(): Promise<string[]> {
+  try {
+    return (await readFile(h.systemctlLog, "utf8")).split("\n").filter((l) => /^(restart|notice)/.test(l)).map((l) => l.split(" ").slice(0, 2).join(" "));
+  } catch {
+    return [];
+  }
+}
+
+describe("deploy.sh: the phone lines hear about it (Jackson's standing rule, 2026-12-07)", () => {
+  it("a warning before the restart, an apology once the new build is verified", async () => {
+    await startServer();
+    expect((await run([])).code).toBe(0);
+    expect(await restartLog()).toEqual(["notice before", "restart highdesert", "notice after"]);
+  });
+
+  it("a rolled-back deploy warns before each restart and apologizes once the old build is back", async () => {
+    await startServer();
+    expect((await run([], { FAKE_BUILD: "no-chunks" })).code).not.toBe(0);
+    expect(await restartLog()).toEqual(["notice before", "restart highdesert", "notice before", "restart highdesert", "notice after-rollback"]);
+  });
+
+  it("a notice that cannot be posted warns and the deploy stands; a failed build posts nothing", async () => {
+    await startServer();
+    const r = await run([], { NOTICE_FAIL: "1" });
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("the station notice (before) was not posted");
+    await rm(h.systemctlLog, { force: true });
+    expect((await run([], { FAKE_BUILD: "fail" })).code).not.toBe(0);
+    expect(await restartLog()).toEqual([]);
+  });
+});
 
 describe("deploy.sh: the schema", () => {
   it("a failed build leaves the schema untouched", async () => {
