@@ -39,7 +39,8 @@
  * visitor, 2 = could not run (no browser, site unreachable while priming).
  */
 
-import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { mkdir, readFile, writeFile, rm, readdir } from "node:fs/promises";
+import { loadavg } from "node:os";
 import path from "node:path";
 
 const SERVER_WRITES = /(\/api\/(stats\/(play|stop|rate|heartbeat|funnel|view)|playback-event)|\/live-api\/tuned)(\?|$)/;
@@ -107,6 +108,30 @@ export const NAVIGATION_NOISE = /(?:\/api\/(?:stats\/[a-z]+|live\/(?:time|schedu
  * path is still judged.
  */
 export const RSC_NOISE = /\/[a-z0-9/-]*\?_rsc=[A-Za-z0-9_-]+ due to access control checks/;
+
+/**
+ * A failing revisit keeps its evidence (the lead, 2026-12-08: the 2026-12-07
+ * 09:01 failure could not be explained, the check kept only its newest
+ * result). Written beside the --json file, in failures/: the result with the
+ * load average, the console's errors, failed and slow requests, and a
+ * screenshot of the page as it stood. The newest KEEP_FAILURES are kept.
+ */
+export const KEEP_FAILURES = 20;
+export const SLOW_REQUEST_MS = 2_000;
+
+export async function keepEvidence(dir, record, screenshot, now = new Date()) {
+  const failures = path.join(dir, "failures");
+  await mkdir(failures, { recursive: true });
+  const stem = `${now.toISOString().replace(/[:.]/g, "-")}-${record.browser}`;
+  await writeFile(path.join(failures, `${stem}.json`), JSON.stringify({ at: now.toISOString(), ...record }, null, 2));
+  if (screenshot) await writeFile(path.join(failures, `${stem}.png`), screenshot);
+  const stems = [...new Set((await readdir(failures)).map((f) => f.replace(/\.(json|png)$/, "")))].sort();
+  for (const old of stems.slice(0, Math.max(0, stems.length - KEEP_FAILURES))) {
+    await rm(path.join(failures, `${old}.json`), { force: true });
+    await rm(path.join(failures, `${old}.png`), { force: true });
+  }
+  return path.join(failures, `${stem}.json`);
+}
 
 export function judgeRevisit(r) {
   const problems = [];
@@ -239,12 +264,28 @@ async function revisit(opts) {
     statsMs: 0,
     statsTimedOut: false,
     pageErrors: [],
+    // Evidence, kept when the revisit fails (keepEvidence).
+    loadAvg: loadavg().map((n) => Math.round(n * 100) / 100),
+    consoleErrors: [],
+    failedRequests: [],
+    slowRequests: [],
   };
   if (!marker) return r;
   const context = await launch(opts.browser, opts.profile);
   try {
     const page = context.pages()[0] ?? (await context.newPage());
     page.on("pageerror", (e) => r.pageErrors.push(String(e.message ?? e).slice(0, 160)));
+    page.on("console", (m) => {
+      if (m.type() === "error" && r.consoleErrors.length < 30) r.consoleErrors.push(m.text().slice(0, 200));
+    });
+    page.on("requestfailed", (q) => {
+      if (r.failedRequests.length < 30) r.failedRequests.push(`${q.url().slice(0, 160)} ${q.failure()?.errorText ?? ""}`.trim());
+    });
+    page.on("requestfinished", (q) => {
+      const t = q.timing();
+      const ms = t.responseEnd >= 0 ? Math.round(t.responseEnd) : -1;
+      if (ms >= SLOW_REQUEST_MS && r.slowRequests.length < 30) r.slowRequests.push(`${ms}ms ${q.url().slice(0, 160)}`);
+    });
     if (opts.hold) await holdDatabase(context, opts.base);
 
     const t0 = Date.now();
@@ -271,6 +312,7 @@ async function revisit(opts) {
     r.statsMs = Date.now() - t1;
     r.statsShown = await stats.isVisible().catch(() => false);
     r.statsTimedOut = await timeout.isVisible().catch(() => false);
+    if (!judgeRevisit(r).ok) r.screenshot = await page.screenshot({ fullPage: false }).catch(() => null);
     return r;
   } finally {
     await context.close();
@@ -309,10 +351,14 @@ async function main() {
     process.exit(2);
   }
   try {
-    const r = await revisit(opts);
+    const { screenshot, ...r } = await revisit(opts);
     const verdict = judgeRevisit(r);
     console.log(summary(r, verdict));
     await write({ mode: "revisit", ...r, ok: verdict.ok, problems: verdict.problems });
+    if (!verdict.ok && opts.json) {
+      const kept = await keepEvidence(path.dirname(opts.json), { mode: "revisit", ...r, problems: verdict.problems }, screenshot).catch(() => null);
+      if (kept) console.log(`${r.browser}: evidence kept in ${kept}`);
+    }
     process.exit(verdict.ok ? 0 : 1);
   } catch (err) {
     console.log(`${opts.browser}: could not run: ${String(err.message ?? err).split("\n")[0]}`);

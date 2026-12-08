@@ -300,6 +300,14 @@ export const MUTATIONS = [
     why: "a phone would have no way in",
   },
   {
+    id: "returning-keeps-evidence",
+    test: "scripts/__tests__/returning-visitor.test.ts",
+    file: "scripts/returning-visitor.mjs",
+    find: "  if (screenshot) await writeFile(path.join(failures, `${stem}.png`), screenshot);\n",
+    replace: "",
+    why: "a failing returning check would lose the screenshot that says why it failed",
+  },
+  {
     id: "deploy-warns-before-restart",
     test: "scripts/__tests__/deploy.test.ts",
     file: "scripts/deploy.sh",

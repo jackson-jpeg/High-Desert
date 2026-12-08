@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { judgeRevisit, parseArgs, summary, NAVIGATION_NOISE } from "../returning-visitor.mjs";
+import { judgeRevisit, parseArgs, summary, NAVIGATION_NOISE, keepEvidence, KEEP_FAILURES } from "../returning-visitor.mjs";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 /**
  * The returning-visitor check's verdict, without a browser. The browser half
@@ -101,5 +104,23 @@ describe("parseArgs", () => {
     expect(() => parseArgs(["look", "--profile", "/p"])).toThrow();
     expect(() => parseArgs(["check", "--browser", "firefox", "--profile", "/p"])).toThrow();
     expect(() => parseArgs(["check"])).toThrow();
+  });
+});
+
+describe("a failing revisit keeps its evidence (the lead, 2026-12-08)", () => {
+  it("writes the result and the screenshot under failures/, and keeps only the newest", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "hd-returning-"));
+    try {
+      const record = { browser: "chromium", statsShown: false, loadAvg: [3.1, 2.4, 2], slowRequests: ["9000ms /api/stats/community"] };
+      const kept = await keepEvidence(dir, record, Buffer.from("png"), new Date("2026-12-07T09:01:00Z"));
+      expect(JSON.parse(await readFile(kept, "utf8"))).toMatchObject({ at: "2026-12-07T09:01:00.000Z", ...record });
+      expect(await readFile(kept.replace(/\.json$/, ".png"), "utf8")).toBe("png");
+      for (let i = 0; i < KEEP_FAILURES + 3; i++) await keepEvidence(dir, record, null, new Date(Date.UTC(2026, 11, 8, 0, i)));
+      const files = await readdir(path.join(dir, "failures"));
+      expect(files.length).toBe(KEEP_FAILURES);
+      expect(files.some((f) => f.startsWith("2026-12-07"))).toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });
