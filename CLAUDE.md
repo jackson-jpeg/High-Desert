@@ -1305,6 +1305,10 @@ Two switches in the player, in the listener's browser (desktop and Android;
 never iOS, which never routes the player through Web Audio). Full account:
 `docs/audio-processing/README.md`.
 
+- **The envelope timer is off since 2026-12-08** (Maintenance Mode, the lead):
+  every catalog show has its envelope (1,412). It runs again only if Jackson
+  asks; a new show or a new better copy needs it: `systemctl enable --now
+  highdesert-level-envelopes.timer`, then disable it once its log says `left: 0`.
 - **Level is two-pass.** `highdesert-level-envelopes.timer` (hourly,
   `CPUQuota=10%`, each episode in the `heavy` slot) runs one ffmpeg
   `ebur128` pass per episode and stores a gain envelope (`level_envelopes`,
