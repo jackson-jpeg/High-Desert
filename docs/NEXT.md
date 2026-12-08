@@ -5,13 +5,16 @@ first, one line per item (the foreman's format); the dated notes below it are
 the log, newest first. **No deploy window since 2026-11-17 (Jackson): each
 item deploys as soon as its checks pass.**
 
+## Dated (not before the date; the foreman skips this section)
+
+- [ ] **2026-12-23: Check Christmas Eve:** `/tonight/2026-12-24` lists Ramona Bell's Christmas Eve (1997) once the day freezes, a day ahead.
+  - **Dated, not blocked: nothing to do before 2026-12-23.** The station freezes a day only a day ahead (`frozenDay()`), so before 23 December `/tonight/2026-12-24` shows the date's broadcasts, not the frozen program; checked 2026-12-08: the item cannot be done early. Foreman: skip it until 2026-12-23 UTC.
+
 ## Queue
 
 - [x] Edited better copies (the lead, Inbox 3386fb4d): 14 more shows play an edited copy through a time map checked against the audio, 16 in all; the station keeps the rip for them. Live f127a49, read back 2026-12-07 (show page `#t=` converted; the app played the copy from the shared moment, 50:10 of the rip's 2:07:59).
 - [x] Problem c8fce546: the nightly mutation run on 60f44f2 read all 1,605 red; gone from triage (2026-12-07).
 - [x] **Jackson's answers of 2026-12-06 (via the lead):** Christmas Eve airs Ramona Bell's show (1c70d47, `ON_ITS_DATE_ONLY`, `docs/hosts.md`); the sync code, free for everyone (0f2024d, `docs/sync.md`), deployed and read back on production (a code made in Win98, typed in Night, synced, deleted: 404). Mutation survivors fixed (b525d86). Follow-ups below.
-- [ ] **Check Christmas Eve on 23 December:** `/tonight/2026-12-24` lists Ramona Bell's Christmas Eve (1997) once the day freezes, a day ahead.
-  - **Dated, not blocked: nothing to do before 2026-12-23.** The station freezes a day only a day ahead (`frozenDay()`), so before 23 December `/tonight/2026-12-24` shows the date's broadcasts, not the frozen program; checked 2026-12-08: the item cannot be done early. Foreman: skip it until 2026-12-23 UTC.
 - [ ] **Envelopes for the 14 edited copies:** the hourly envelope job re-measures them on the copy and puts them on the rip's clock (`onRipClock`); confirm 16 rows `source = 'better'` in `level_envelopes` for the shows in `src/data/better-copies.json` (2 of 16 on 2026-12-07 13:xx UTC).
 - [x] **Better-quality copies (Inbox 25291924, the lead for Jackson, 2026-12-07):** live 2026-12-07 as 3c30293. A listed copy plays first, the rip (mirror) behind it; listed only with the rip's timeline to 2 s, a clean frame walk and a band wider by 6 dB. 2 shows (1994-06-07, 1995-04-09); 16 of 18 same-length copies were re-encodes. Read back: both show pages list and play the copy. `docs/better-copies.md`.
 - [ ] **14 refused edited copies, optional:** 13 2005 shows (`art-bell-2001-to-2010`) and 2002-12-18 map out of order (parts rearranged or repeated); 3 have one weak spot check. Only if the lead wants more: support segments out of order (both `toCopy`/`toRip` and the generator assume order today). `docs/better-copies.md`.
