@@ -99,6 +99,32 @@ Nothing below is deployed yet unless it says live.
   with the schema and 60 returning browsers seeded. Load script:
   `/root/scratch/hd-final/stress/load.mjs`.
 
+## Held: heavy paused until 2026-12-08 08:00 UTC (the lead, CPU allowance 0%)
+
+- Gate on `bd79f13`: lint 0 errors (the earlier lint failure was a leftover
+  `.next-final` being linted), typecheck OK. Shards 1 and 2 failed only on
+  timeouts from the starved box (`no-em-dash`, `route-headings`,
+  `presence-surfaces`, `library-url-page`, `mutate-select`, `e2e-tokens`).
+  Shard 3 was refused by the pause; shard 4 and the build are not run.
+- When heavy reopens:
+  1. Rerun those six files.
+  2. Rerun shards 3 and 4.
+  3. Run `HD_DIST_DIR=.next-final npm run build`.
+  4. Run `returning-visitor.test.ts` and the mutation `returning-keeps-evidence`
+     (`3c0a03b`, on `lib-phone` in `/root/hd-lib`; move hd-health up to it
+     first).
+- **Returning check (problem d57d4836), the lead approved:**
+  - It failed three times. Dec 2 and Dec 4 were WebKit navigation noise,
+    fixed Dec 6 (5fa9678).
+  - Dec 7 09:01 was Chromium's Stats not showing within 25 s, cause unknown.
+    The nightly mutation run had ended at 08:57, and the box was about 45 to
+    65% busy.
+  - `3c0a03b` keeps each failing run's evidence. The 25 s limit stays.
+- **After the deploy (the lead):**
+  - Find why Stats takes 7.6 s under load and fix it. Measure first.
+  - Turn off the nightly mutation run (`highdesert-mutations.timer`) when
+    Maintenance Mode starts: full tests only before a release.
+
 ## Next, in order
 
 1. When the gate is green:
