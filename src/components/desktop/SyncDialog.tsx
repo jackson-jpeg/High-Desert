@@ -139,15 +139,13 @@ function summaryText(r: SyncResult & { ok: true }): string {
 function SyncDialog({ onClose, incoming }: { onClose: () => void; incoming: string | null }) {
   const [code, setCode] = useState<string | null>(() => savedSyncCode());
   const [typed, setTyped] = useState("");
-  const [busy, setBusy] = useState(false);
+  // A link's code is connecting from the first render.
+  const [busy, setBusy] = useState(() => !!incoming);
   const [note, setNote] = useState<{ text: string; alert: boolean } | null>(null);
   const [at, setAt] = useState<number | null>(() => lastSyncedAt());
   const [copied, setCopied] = useState(false);
 
-  const go = async (bare: string, mustExist: boolean) => {
-    setBusy(true);
-    setNote(null);
-    const r = await syncNow(bare, { mustExist });
+  const settle = (bare: string, r: SyncResult) => {
     setBusy(false);
     if (r.ok) {
       setCode(bare);
@@ -157,10 +155,23 @@ function SyncDialog({ onClose, incoming }: { onClose: () => void; incoming: stri
       setNote({ text: SYNC_FAILURE_TEXT[r.reason], alert: true });
     }
   };
+  const go = async (bare: string, mustExist: boolean) => {
+    setBusy(true);
+    setNote(null);
+    settle(bare, await syncNow(bare, { mustExist }));
+  };
 
   // Opened from a link: connect to that code at once (its box must exist).
+  // State changes only when the answer comes back.
   useEffect(() => {
-    if (incoming) void go(incoming, true);
+    if (!incoming) return;
+    let live = true;
+    void syncNow(incoming, { mustExist: true }).then((r) => {
+      if (live) settle(incoming, r);
+    });
+    return () => {
+      live = false;
+    };
   }, [incoming]);
 
   const make = () => void go(normalizeSyncCode(newSyncCode())!, false);
