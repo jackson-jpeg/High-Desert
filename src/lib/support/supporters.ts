@@ -15,6 +15,7 @@ export interface Supporter {
 }
 
 export const SUPPORTERS: readonly Supporter[] = [
+  { name: "Cheryl O.", gifts: [5] },
   { name: "Joseph K.", gifts: [50, 5] },
   { name: "Austin M.", gifts: [5] },
   { name: "Alexandra M.", gifts: [15] },

@@ -43,7 +43,7 @@ describe("the lines", () => {
       { tier: "area51", heading: "Area 51 Caller", open: true, people: [] },
       { tier: "mels-hole", heading: "Mel's Hole", open: false, people: ["Joseph K."] },
       { tier: "wild-card", heading: "Wild Card Line", open: false, people: ["Alexandra M.", "Rachel B."] },
-      { tier: "first-time", heading: "First-Time Caller", open: false, people: ["Austin M.", "Craig A."] },
+      { tier: "first-time", heading: "First-Time Caller", open: false, people: ["Cheryl O.", "Austin M.", "Craig A."] },
     ]);
   });
 
