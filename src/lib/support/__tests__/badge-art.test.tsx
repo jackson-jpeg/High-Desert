@@ -69,6 +69,8 @@ describe("the supporters' badge art", () => {
       const icon = badge.querySelector('[data-testid="caller-badge-icon"]')!;
       expect(icon.tagName.toLowerCase()).toBe("svg");
       expect(icon.querySelectorAll("rect").length).toBeGreaterThan(5);
+      const fills = [...icon.querySelectorAll("rect")].map((r) => r.getAttribute("fill"));
+      expect(fills.every((f) => f !== null && Object.values(BADGE_PIXEL_FILL).includes(f)), `${tier} fills ${fills.join(",")}`).toBe(true);
       expect(icon.getAttribute("aria-hidden")).toBe("true");
       expect(badge.textContent).toBe(tier === "area51" ? "Area 51" : "Mel's Hole");
       expect(badge.style.background).toBe(`var(${BADGE_CHIP[tier].fill})`);
