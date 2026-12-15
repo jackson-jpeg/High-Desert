@@ -11,7 +11,7 @@ High Desert is finished. No new features and no new background jobs.
 
 - **Every Monday, a check-in:** `highdesert-status` (site up, deploy, failures), play one show and tune in to the station, read the error log (`journalctl -u highdesert --since -7d -p err`), and read the open feedback (the Monday digest's "Feedback"). Fix only real bugs.
 - **The full mutation run only before a release** (a runtime drop-in with `HD_MUTATIONS_MODE=full`, then `systemctl start --no-block highdesert-mutations`); `highdesert-mutations.timer` is disabled. Run the full suite before any deploy.
-- **Two standing tasks:** Joseph K.'s chat badge once Jackson relays his chat name (Inbox 02f42838; steps in `docs/sessions/2026-12-08-final-cleanup.md`), and the Christmas Eve check on 2026-12-23 (Dated, below).
+- **One standing task:** the Christmas Eve check on 2026-12-23 (Dated, below). Joseph K.'s Mel's Hole badge is done (2026-12-15, Jackson: he is "Puzzled Time Traveler", calling from New Jersey); it is keyed on his caller, so it stays through a rename.
 - **Any downtime gets the station notice** before and the apology after; `scripts/deploy.sh` posts both itself.
 
 ## Dated (not before the date; the foreman skips this section)
