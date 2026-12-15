@@ -60,6 +60,19 @@ describe("judgeRevisit", () => {
     expect(judgeRevisit({ ...good, pageErrors: [vote] }).ok).toBe(false);
   });
 
+  it("WebKit's closed worker is noise only when everything it cut off is an excused read (e923c18, 2026-12-15)", () => {
+    const closed = "Service Worker context closed";
+    const read = "http://127.0.0.1:3003/api/stats/community Service Worker context closed";
+    expect(judgeRevisit({ ...good, pageErrors: [closed], failedRequests: [read] }).ok).toBe(true);
+    const chunk = "http://127.0.0.1:3003/_next/static/chunks/1ktyzvtg3t7zi.js Service Worker context closed";
+    expect(judgeRevisit({ ...good, pageErrors: [closed], failedRequests: [read, chunk] }).ok).toBe(false);
+    const vote = "http://127.0.0.1:3003/api/live/guest-down Service Worker context closed";
+    expect(judgeRevisit({ ...good, pageErrors: [closed], failedRequests: [vote] }).ok).toBe(false);
+    expect(judgeRevisit({ ...good, pageErrors: [closed], failedRequests: [] }).ok).toBe(false);
+    expect(judgeRevisit({ ...good, pageErrors: [closed] }).ok).toBe(false);
+    expect(judgeRevisit({ ...good, pageErrors: [closed, "TypeError: x is undefined"], failedRequests: [read] }).ok).toBe(false);
+  });
+
   it("a Next.js RSC fetch cut off by the navigation is noise; the same page fetched plainly is not", () => {
     const rsc = "Fetch API cannot load http://127.0.0.1:3003/request-line?_rsc=P_aoUsy0Wh8ikTP7 due to access control checks.";
     expect(judgeRevisit({ ...good, pageErrors: [rsc] }).ok).toBe(true);

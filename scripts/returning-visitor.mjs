@@ -110,6 +110,22 @@ export const NAVIGATION_NOISE = /(?:\/api\/(?:stats\/[a-z]+|live\/(?:time|schedu
 export const RSC_NOISE = /\/[a-z0-9/-]*\?_rsc=[A-Za-z0-9_-]+ due to access control checks/;
 
 /**
+ * WebKit's "Service Worker context closed": the old build's worker was torn
+ * down while a fetch it was serving was in flight, the same handover as the
+ * cut-off reads above (deploy of e923c18, WebKit, 2026-12-15: its one
+ * request was /api/stats/community, and the Library and Stats loaded in
+ * under a second; rolled back on this alone). Noise only when every request
+ * it cut off is a route NAVIGATION_NOISE already excuses; a chunk, a page or
+ * any other read it took down is still judged, and so is the message with no
+ * request to show what it cut.
+ */
+export const SW_CLOSED = "Service Worker context closed";
+export function swClosedIsNoise(r) {
+  const cut = (r.failedRequests ?? []).filter((q) => q.endsWith(SW_CLOSED)).map((q) => q.slice(0, -SW_CLOSED.length).trim());
+  return cut.length > 0 && cut.every((url) => NAVIGATION_NOISE.test(`${url} due to access control checks`));
+}
+
+/**
  * A failing revisit keeps its evidence (the lead, 2026-12-08: the 2026-12-07
  * 09:01 failure could not be explained, the check kept only its newest
  * result). Written beside the --json file, in failures/: the result with the
@@ -135,7 +151,7 @@ export async function keepEvidence(dir, record, screenshot, now = new Date()) {
 
 export function judgeRevisit(r) {
   const problems = [];
-  const pageErrors = r.pageErrors.filter((e) => !NAVIGATION_NOISE.test(e) && !RSC_NOISE.test(e));
+  const pageErrors = r.pageErrors.filter((e) => !NAVIGATION_NOISE.test(e) && !RSC_NOISE.test(e) && !(e === SW_CLOSED && swClosedIsNoise(r)));
   if (!r.primed) problems.push("profile was never primed");
   if (r.libraryRows < 1) problems.push(`Library showed no rows within ${LIBRARY_DEADLINE_MS / 1000}s`);
   if (r.libraryTimedOut) problems.push("Library said it was taking too long");
