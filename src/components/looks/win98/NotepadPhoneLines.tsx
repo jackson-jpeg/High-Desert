@@ -402,7 +402,7 @@ function NotepadLog({
                   <span className="hd-w98-notepad-name" data-testid="caller-name">
                     {m.name}
                   </span>
-                  <CallerBadge badge={m.badge} plain />
+                  <CallerBadge badge={m.badge} />
                   <span className="hd-w98-notepad-meta">
                     {m.place && <span data-testid="caller-place">, calling from {m.place}</span>}
                     {shownLine(m) && (
