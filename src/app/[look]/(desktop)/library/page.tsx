@@ -15,13 +15,12 @@ import { GuestSheet } from "@/components/library/GuestSheet";
 import { FacetSidebar } from "@/components/library/FacetSidebar";
 import { DetailSheet } from "@/components/library/DetailSheet";
 import { ExploreBand } from "@/components/library/ExploreBand";
-import { StationWelcome } from "@/components/library/StationWelcome";
 import { LibraryRequestLine } from "@/components/library/LibraryRequestLine";
 import { ContinueListening } from "@/components/library/ContinueListening";
 import { WidgetErrorBoundary } from "@/components/WidgetErrorBoundary";
 import { InstallPrompt } from "@/components/install/InstallPrompt";
 import { LibraryToolbar } from "@/components/library/LibraryToolbar";
-import { ActiveFilterBar, MoodFilterBar, PlayableNowBar, SortPresets } from "@/components/library/LibraryFilterBars";
+import { ActiveFilterBar, PlayableNowBar } from "@/components/library/LibraryFilterBars";
 import { LibraryListSkeleton, EmptyLibrary, NoFilterMatches, NoSearchMatches, NothingInProgress, SpellingNote } from "@/components/library/LibraryListStates";
 import { correctedSearch } from "@/lib/library/fuzzy-search";
 import { selectLibraryView, type ShowFilter } from "@/lib/library/filter-episodes";
@@ -299,9 +298,13 @@ export default function LibraryPage() {
         toggleFacets={panels.toggleFacets}
         showFilter={showFilter}
         onShowTab={onShowTab}
+        sortMode={dialMode ? undefined : sortMode}
+        onSortChange={filters.setSortMode}
+        topic={filters}
+        topicSetters={filters}
         trailing={
           libraryView.available ? (
-            <div className="hd-library-modebar flex items-center flex-shrink-0 ml-auto" data-testid="library-modebar">
+            <div className="hd-library-modebar flex items-center flex-shrink-0" data-testid="library-modebar">
               <LibraryViewSwitch view={libraryView.view} onChange={libraryView.setView} />
             </div>
           ) : null
@@ -319,30 +322,14 @@ export default function LibraryPage() {
 
       <PlayableNowBar filters={filters} />
 
-      <MoodFilterBar filters={filters} moodFilters={facets.moodFilters} />
-
-      {!dialMode && <SortPresets filters={filters} />}
-
       {spelling && visibleEpisodes.length > 0 && (
         <SpellingNote search={deferredSearch} suggestion={spellingSuggestion} onAccept={setSearch} />
       )}
 
-      {/* A new desktop visitor meets the station first (src/lib/live/station-welcome.ts). */}
-      {!isMobile && !dialMode && <StationWelcome />}
-
-      {/* Tonight's request, the reason to come back at 8 PM (src/components/library/LibraryRequestLine.tsx). */}
-      {!isMobile && !dialMode && <LibraryRequestLine />}
-
-      {/* Discovery section — collapsed by default, compact when expanded */}
-      {!isMobile && !deferredSearch.trim() && !hasActiveFilters && !dialMode && (
-        <ExploreBand
-          expanded={panels.discoveryOpen}
-          onToggle={panels.toggleDiscovery}
-          recentlyPlayed={recentlyPlayed}
-          onPlay={handlePlay}
-          episodes={allEpisodes}
-        />
-      )}
+      {/* The list starts right under the toolbar (views plan batch 1, Jackson
+          2026-11-30). No "On the air now" window here any more: the player
+          bar at the bottom already offers the station. Tonight's request and
+          Explore sit under the list, on a desktop as on a phone. */}
 
       <div className="flex-1 overflow-hidden flex">
         {/* Faceted browsing sidebar — desktop only */}
@@ -499,9 +486,13 @@ export default function LibraryPage() {
         </div>
       )}
 
-      {/* On a phone, Explore (recently played, On this date) sits under the
-          list, collapsed: the first screen is for the shows themselves. */}
-      {isMobile && !deferredSearch.trim() && !hasActiveFilters && !dialMode && (
+      {/* Tonight's request, the reason to come back at 8 PM
+          (src/components/library/LibraryRequestLine.tsx): one line under the list. */}
+      {!isMobile && !dialMode && <LibraryRequestLine />}
+
+      {/* Explore (recently played, On this date) sits under the list,
+          collapsed, at every width: the first screen is for the shows themselves. */}
+      {!deferredSearch.trim() && !hasActiveFilters && !dialMode && (
         <ExploreBand
           expanded={panels.discoveryOpen}
           onToggle={panels.toggleDiscovery}

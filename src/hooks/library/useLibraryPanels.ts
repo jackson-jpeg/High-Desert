@@ -28,14 +28,15 @@ export function useLibraryPanels({
     return () => { cancelled = true; };
   }, []);
 
-  // Sync discovery state from IndexedDB after hydration — default open on first visit
+  // Sync discovery state from IndexedDB after hydration. Closed until the
+  // listener opens it, at every width: Explore sits under the list now, and
+  // open by default it took the list's room (views plan batch 1, 2026-12-17).
   useEffect(() => {
     let cancelled = false;
     getPreference("explore-collapsed").then((val) => {
       if (cancelled) return;
       if (val === null || val === undefined) {
-        // First visit — default open on desktop only, closed on mobile
-        setDiscoveryOpen(window.innerWidth >= 768);
+        setDiscoveryOpen(false);
       } else {
         setDiscoveryOpen(val !== "true");
       }

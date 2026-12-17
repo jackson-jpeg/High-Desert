@@ -12,7 +12,7 @@ import { useIsMobile } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils/cn";
 import { useTextScale, itemHeightFor, headerHeightFor } from "@/hooks/useTextScale";
 import { useLook } from "@/hooks/useLook";
-import { deriveRailGroups, activeGroupIndex, type RailGroup } from "@/lib/library/rail-groups";
+import { deriveRailGroups, activeGroupIndex, railHeading, type RailGroup } from "@/lib/library/rail-groups";
 import { NO_PROGRESS, type ProgressIndex } from "@/stores/progress-store";
 import { buildListLayout } from "@/lib/library/list-layout";
 import { registerListScroll } from "@/lib/library/list-scroll";
@@ -334,7 +334,6 @@ export function TimelineView({
             <span className="hidden lg:block">Category</span>
             <span>Show</span>
             <span className="text-right">Length</span>
-            <span className="hidden lg:block text-right">Size</span>
             <span className="hidden lg:block text-right">{metricHeader(seriesFilter ? "date" : sortMode)}</span>
             <span />
           </div>
@@ -404,7 +403,7 @@ export function TimelineView({
             onRelease={wakeScrubber}
           />
         ) : (
-          <YearNavigator groups={groups} activeIndex={activeIndex} onSelect={handleSelect} />
+          <YearNavigator groups={groups} activeIndex={activeIndex} onSelect={handleSelect} heading={railHeading(sortMode, seriesFilter ?? null)} />
         )}
       </div>
     </div>
