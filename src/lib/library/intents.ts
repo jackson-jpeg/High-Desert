@@ -34,9 +34,9 @@ import { parseMomentSeconds } from "@/lib/shows/share";
  *   /library?shuffle=coast      all | coast | dreamland | special
  *   /library?scroll=current
  *   /library?show=<communityKey>   open that show's detail (a show page's
- *                                  "Open in High Desert", docs/show-pages.md)
+ *                                  "Open in the player", docs/show-pages.md)
  *   /library?show=<key>&t=<s>      ...and play it from that second (a shared
- *                                  moment's "Open in High Desert"); `t` means
+ *                                  moment's "Open in the player"); `t` means
  *                                  nothing without `show`
  *   /library?resume=<communityKey> start that show where it was left (the
  *                                  welcome page's Continue listening, which

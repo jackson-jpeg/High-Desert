@@ -6,6 +6,16 @@
  * Palette tokens only (no-raw-hex.test.ts); no text below /85.
  */
 
+/*
+ * One player everywhere (docs/show-pages.md): the page plays through its own
+ * Play button and bar, drawn like the app's player, so the browser's controls
+ * are hidden in both looks. The element stays: those controls drive it, and
+ * without JavaScript NO_SCRIPT_PLAY_CSS (ShowView.tsx) shows it again.
+ */
+.hd-show-audio {
+  display: none;
+}
+
 /* ---------- Win98: the teal desktop of windows ---------- */
 
 /* The line that says what the site is: a status strip under the menu bar. */
@@ -23,6 +33,7 @@ html[data-look="win98"] .hd-show-intro-text {
 /* Ways in, and the big Play: real Win98 push buttons. */
 html[data-look="win98"] .hd-show-way,
 html[data-look="win98"] .hd-show-play,
+html[data-look="win98"] .hd-show-step,
 html[data-look="win98"] .hd-tonight-tune,
 html[data-look="win98"] .hd-topic-first,
 html[data-look="win98"] .hd-guest-first {
@@ -43,6 +54,7 @@ html[data-look="win98"] .hd-tonight-tune {
 
 html[data-look="win98"] .hd-show-way:active,
 html[data-look="win98"] .hd-show-play:active,
+html[data-look="win98"] .hd-show-step:active,
 html[data-look="win98"] .hd-tonight-tune:active,
 html[data-look="win98"] .hd-topic-first:active,
 html[data-look="win98"] .hd-guest-first:active {
@@ -54,6 +66,12 @@ html[data-look="win98"] .hd-guest-first:active {
 
 html[data-look="win98"] .hd-show-play[data-state="playing"] {
   border-color: var(--hd-ink) var(--hd-chrome-lighter) var(--hd-chrome-lighter) var(--hd-ink);
+}
+
+/* The player bar's clocks, on the white well. */
+html[data-look="win98"] .hd-show-pos,
+html[data-look="win98"] .hd-show-len {
+  color: var(--hd-ink);
 }
 
 /* A moment: a yellow tooltip balloon over the player. */
@@ -157,6 +175,15 @@ html[data-look="night"] .hd-tonight-tune {
   background: var(--cl-accent-soft);
   color: var(--hd-amber);
   box-shadow: none;
+}
+
+html[data-look="night"] .hd-show-step {
+  border: 1px solid var(--cl-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--hd-amber);
+  box-shadow: none;
+  padding-inline: var(--cl-4);
 }
 
 html[data-look="night"] .hd-show-play,

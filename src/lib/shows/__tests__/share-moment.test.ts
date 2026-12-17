@@ -102,7 +102,7 @@ describe("requested start", () => {
   });
 });
 
-describe("startMoment (Open in High Desert from a moment)", () => {
+describe("startMoment (Open in the player from a moment)", () => {
   const ep = { id: 1, fileHash: "archive:x:1.mp3", fileName: "1.mp3", title: "One" } as Episode;
   let played: Episode[];
   let off: () => void;
