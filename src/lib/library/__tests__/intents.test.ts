@@ -62,7 +62,7 @@ describe("parseLibraryIntent", () => {
   });
 });
 
-describe("the show intent (a show page's Open in High Desert)", () => {
+describe("the show intent (a show page's Open in the player)", () => {
   const key = "ultimate-ultimate-art-bell-collection--1992-12-12_-_Coast_to_Coast_AM_with_Art_Bell_-_Area_51";
 
   it("reads a community key", () => {

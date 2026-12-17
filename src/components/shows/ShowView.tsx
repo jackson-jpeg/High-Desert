@@ -25,6 +25,7 @@ import type { Episode } from "@/db/schema";
 import { SHOW_TOPICS_MAX, topicPath, type Topic } from "@/lib/topics/catalog";
 import { momentLabel } from "@/lib/shows/share";
 import { ShowPlayButton } from "@/components/shows/ShowPlayButton";
+import { ShowTransport } from "@/components/shows/ShowTransport";
 import { eraOf } from "@/lib/era/era";
 import { RequestItButton } from "@/components/request-line/RequestItButton";
 import { ShowNextPlay } from "@/components/shows/ShowNextPlay";
@@ -34,20 +35,26 @@ import { nextShow, type NextShow } from "@/lib/shows/next";
  * One show's page (docs/show-pages.md). A server component: the heading, the
  * facts, a native audio player, the topics and the related lists are all in
  * the HTML, so the page works with JavaScript off and is what a crawler
- * indexes. The one client piece is the big Play button (ShowPlayButton),
- * which drives the native player and is hidden without JavaScript.
+ * indexes. With JavaScript the page plays through its own player, drawn like
+ * the app's: the big Play button (ShowPlayButton) and the bar under it
+ * (ShowTransport) drive that same element, whose browser controls are hidden
+ * (show-pages.css). Without JavaScript a <noscript> rule swaps them back.
  *
  * `moment` (seconds, from `?t=`; src/app/[look]/show/[slug]/moment/[t]) is a
  * shared moment: the player starts there (a `#t=` media fragment on each
- * source), the page says so, and "Open in High Desert" carries it.
+ * source), the page says so, and "Open in the player" carries it.
  */
 
 /** The native player's id, for the Play button. */
 export const SHOW_AUDIO_ID = "hd-show-audio";
 
-/** Without JavaScript the big Play button cannot work: hide it, the native controls remain. */
+/**
+ * Without JavaScript the page's own player cannot work: hide its Play button
+ * and bar, and show the browser's controls, which show-pages.css hides when
+ * the page's player is there to drive them.
+ */
 export const NO_SCRIPT_PLAY_CSS =
-  ".hd-show-play{display:none!important}.hd-request-it{display:none!important}.hd-show-next-play{display:none!important}";
+  ".hd-show-play{display:none!important}.hd-show-transport{display:none!important}.hd-request-it{display:none!important}.hd-show-next-play{display:none!important}.hd-show-audio{display:block!important}";
 
 const link = "text-signal-blue hover:text-desktop-gray transition-colors-fast";
 
@@ -236,8 +243,11 @@ export function ShowView({
 
         <div className="hd-show-player w98-inset-dark bg-inset-well p-3 mt-5 flex flex-col gap-3">
           <ShowPlayButton audioId={SHOW_AUDIO_ID} startAt={moment} episodeId={key} />
+          <ShowTransport audioId={SHOW_AUDIO_ID} duration={row.duration ?? null} />
           <noscript dangerouslySetInnerHTML={{ __html: `<style>${NO_SCRIPT_PLAY_CSS}</style>` }} />
-          {/* Native controls: plays with JavaScript off. preload="none" so a
+          {/* The element the page's player drives. Its native controls are
+              hidden with JavaScript on (show-pages.css) and are the player
+              with JavaScript off. preload="none" so a
               visit fetches nothing from archive.org until someone presses play.
               A moment's sources carry #t=, so the browser starts there. */}
           <audio id={SHOW_AUDIO_ID} controls preload="none" className="hd-show-audio w-full" aria-label={`Play ${subject}`}>
@@ -251,7 +261,7 @@ export function ShowView({
                 href={libraryIntentHref({ show: key, t: moment ?? undefined })}
                 className="hd-show-open w98-raised-dark bg-raised-surface w98-font text-hd-body text-desktop-gray hover:text-desert-amber px-4 min-h-touch inline-flex items-center whitespace-nowrap"
               >
-                Open in High Desert
+                Open in the player
               </Link>
             ) : null}
             {row.fileHash.startsWith("archive:") ? (

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -73,7 +75,7 @@ describe("a show page's server HTML", () => {
 
   it("opens the show in the library through the show intent", () => {
     const open = render(area51).querySelector("a.hd-show-open")!;
-    expect(open.textContent).toBe("Open in High Desert");
+    expect(open.textContent).toBe("Open in the player");
     // One line on a 390 phone (it wrapped to three, final sweep 2026-12-07);
     // the row wraps whole buttons instead.
     expect(open.classList.contains("whitespace-nowrap")).toBe(true);
@@ -110,6 +112,24 @@ describe("a show page's server HTML", () => {
     expect(doc.querySelector("noscript")!.innerHTML).toContain(".hd-show-play{display:none!important}");
     // Above the facts: the first thing under the title is the player.
     expect(play.compareDocumentPosition(doc.querySelector(".hd-show-meta")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("plays through its own player, not the browser's controls; without JavaScript the controls come back", () => {
+    const doc = render(area51);
+    const bar = doc.querySelector(".hd-show-player .hd-show-transport")!;
+    expect(bar).not.toBeNull();
+    expect(bar.querySelector("input[type=range].hd-show-seek")).not.toBeNull();
+    // Before anything loads it shows the catalog's length (or --:-- without one).
+    expect(bar.querySelector('[data-testid="show-length"]')!.textContent).toMatch(/^\d+:\d\d(:\d\d)?$|^--:--$/);
+    // The element both drive keeps its controls in the HTML (the no-JavaScript player)...
+    expect(doc.querySelector("audio#hd-show-audio")!.hasAttribute("controls")).toBe(true);
+    // ...hidden by the page's stylesheet with JavaScript on...
+    const css = readFileSync(join(process.cwd(), "src/styles/show-pages.css"), "utf8");
+    expect(css).toMatch(/^\.hd-show-audio \{\n  display: none;\n\}/m);
+    // ...and shown again, with the bar hidden, without it.
+    const noscript = doc.querySelector("noscript")!.innerHTML;
+    expect(noscript).toContain(".hd-show-audio{display:block!important}");
+    expect(noscript).toContain(".hd-show-transport{display:none!important}");
   });
 
   it("names the next show in the player box: a link that works without JavaScript, and one Play hidden without it", () => {

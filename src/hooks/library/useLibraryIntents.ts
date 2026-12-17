@@ -24,13 +24,13 @@ import { momentLabel } from "@/lib/shows/share";
  * `setTimeout` guess. Each fires once: shuffle when the catalog has loaded (or
  * seeding has settled on an empty one, which answers "No episodes to
  * shuffle"), scroll the first time the list has rows, and a show (`?show=`,
- * from a show page's "Open in High Desert") once the library holds it, or once
+ * from a show page's "Open in the player") once the library holds it, or once
  * seeding has settled without it, which says so. `?resume=` (the welcome
  * page's Continue listening) is a show too, started through `onPlay` (the
  * library's own play, i.e. `play-episode`) once the library holds it.
  */
 /**
- * A shared moment's "Open in High Desert" (`?show=<key>&t=<seconds>`): the
+ * A shared moment's "Open in the player" (`?show=<key>&t=<seconds>`): the
  * next start of this show begins at `t` (src/audio/requested-start.ts), and it
  * starts now if the tap that brought the listener here still counts as one.
  * Otherwise nothing is started (a `play()` without a gesture is refused, and

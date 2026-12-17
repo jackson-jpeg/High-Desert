@@ -441,7 +441,7 @@ heard. Keys that merely announce something (`HD_NOTIFICATIONS`: `seed-settled`,
   `/library`. Back/forward (popstate) applies the whole state of the entry (absent = default).
   A state parameter arriving with the page or an intent is merged in.
 - **One-shot actions** are read once and cleared with a replace: `shuffle=all|coast|dreamland|special`,
-  `scroll=current`, `show=<communityKey>` (select that show; a show page's "Open in High Desert"),
+  `scroll=current`, `show=<communityKey>` (select that show; a show page's "Open in the player"),
   with `&t=<seconds>` (a shared moment: play it from there), `resume=<communityKey>` (start that
   show at its saved second through the library's play; the welcome page's Continue listening,
   which sits at the top of the Library too: `src/lib/library/continue-listening.ts`).
@@ -466,8 +466,10 @@ Search Console steps: `docs/show-pages.md`.
   `node scripts/gen-show-slugs.mjs`** and commit the map; `show-slugs.test.ts` fails on a
   show without a slug and on any committed slug that changed.
 - **A light server page, not the app.** `ShowShell` + `ShowView` (`src/components/shows/`):
-  no `(desktop)` layout, no client code. Everything is in the server HTML: a native
-  `<audio controls preload="none">` (archive.org, then the mirror), facts, AI summary,
+  no `(desktop)` layout, no client code but the player. Everything is in the server HTML: a native
+  `<audio controls preload="none">` (archive.org, then the mirror; with JavaScript its
+  controls are hidden and the page's own Play and bar drive it, `ShowTransport`, "One
+  player everywhere" in `docs/show-pages.md`), facts, AI summary,
   related lists (same guest, same day in other years, same category; bounded, every link
   a real page). The root layout's boot screen is hidden by a `<style precedence>` hoisted
   into `<head>` (`NO_BOOT_CSS`); without it the page sat under `#app-loading` for 6 s, and
@@ -494,7 +496,7 @@ Search Console steps: `docs/show-pages.md`.
   moment** in both looks' players sends `/show/<slug>?t=<seconds>`. The moment page is
   `force-dynamic` (no ISR file per second), canonical the plain page, its own card
   ("Starts at 1:23:45"); the plain page stays static whatever the query. Sources carry
-  `#t=` (plays there without JavaScript); "Open in High Desert" carries `t`
+  `#t=` (plays there without JavaScript); "Open in the player" carries `t`
   (`/library?show=<key>&t=`), and `startMoment()` plays only while
   `navigator.userActivation.isActive`, else says "Press play to start at …"; the next
   start of that show begins there through `takeRequestedStart()`
