@@ -35,6 +35,8 @@ const board = (c: HTMLElement) =>
   }));
 const link = (c: HTMLElement) => c.querySelector('[data-testid="donate-links"] a')!;
 const links = (c: HTMLElement) => [...c.querySelectorAll('[data-testid="donate-links"] a')];
+/** Today's list without its Area 51 Callers: the board as it was while that line was open. */
+const OPEN_51 = SUPPORTERS.filter((s) => tierOf(s).id !== "area51");
 const lamp = (c: HTMLElement, tier: string) => c.querySelector(`[data-tier="${tier}"] [data-testid="tier-lamp"]`)!.className;
 
 describe("the lines", () => {
@@ -88,7 +90,7 @@ describe("the lines", () => {
     expect(lines(SUPPORTERS).flatMap((x) => x.supporters).length).toBe(SUPPORTERS.length);
     expect(lines([]).map((x) => x.tier.id)).toEqual(TIERS.map((t) => t.id));
     expect(groupByTier([{ name: "Ann B.", gifts: [15] }]).map((x) => x.tier.id)).toEqual(["wild-card"]);
-    expect(topHeld(SUPPORTERS)?.tier.id).toBe("mels-hole");
+    expect(topHeld(SUPPORTERS)?.tier.id).toBe("area51");
     expect(topHeld([])).toBeNull();
     expect(tierLine()).toBe("Area 51 Caller, $100 or more. Mel's Hole, $50 or more. Wild Card Line, $10 or more. First-Time Caller, any amount.");
   });
@@ -96,7 +98,7 @@ describe("the lines", () => {
 
 describe("the Area 51 line", () => {
   it("while nobody holds it, it is open: its lamp blinks and it asks for the first caller", () => {
-    const c = render(<Supporters />);
+    const c = render(<Supporters supporters={OPEN_51} />);
     expect(c.querySelector('[data-tier="area51"] [data-testid="area51-open"]')!.textContent).toBe(
       "The Area 51 line is open. Be the first caller.",
     );
@@ -134,8 +136,15 @@ describe("the Area 51 line", () => {
 });
 
 describe("the desktop card", () => {
-  it("shows the open Area 51 line, the highest line held, and links to the board", () => {
+  it("today's card names the Area 51 line and its caller (Nibiki, 2026-12-17)", () => {
     const c = render(<SupportersCard />);
+    expect(c.querySelector('[data-testid="area51-open"]')).toBeNull();
+    expect(c.querySelector("[data-tier]")!.getAttribute("data-tier")).toBe("area51");
+    expect(c.textContent).toContain("Nibiki");
+  });
+
+  it("shows the open Area 51 line, the highest line held, and links to the board", () => {
+    const c = render(<SupportersCard supporters={OPEN_51} />);
     expect(c.querySelector('[data-testid="area51-open"]')!.textContent).toBe("The Area 51 line is open.");
     expect(c.querySelector("[data-tier]")!.getAttribute("data-tier")).toBe("mels-hole");
     expect(c.textContent).toContain("Joseph K.");
