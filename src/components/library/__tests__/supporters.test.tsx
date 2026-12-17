@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { Supporters, SupportersCard } from "@/components/library/Supporters";
-import { PAYPAL_URL, PERKS, SUPPORTERS, TIERS, VENMO_URL, groupByTier, lines, tierLine, tierOf, topHeld, totalOf } from "@/lib/support/supporters";
+import { PAYPAL_URL, PERKS, SUPPORTERS, TIERS, USERNAMES, VENMO_URL, groupByTier, lines, tierLine, tierOf, topHeld, totalOf } from "@/lib/support/supporters";
 
 /** The thank-you board on /stats/supporters (2026-10-09; the show's lines and their own tab 2026-12-05). */
 
@@ -40,7 +40,7 @@ const lamp = (c: HTMLElement, tier: string) => c.querySelector(`[data-tier="${ti
 describe("the lines", () => {
   it("every line, highest first, with today's callers by name, newest first inside a line", () => {
     expect(board(render(<Supporters />))).toEqual([
-      { tier: "area51", heading: "Area 51 Caller", open: true, people: [] },
+      { tier: "area51", heading: "Area 51 Caller", open: false, people: ["Nibiki"] },
       { tier: "mels-hole", heading: "Mel's Hole", open: false, people: ["Joseph K."] },
       { tier: "wild-card", heading: "Wild Card Line", open: false, people: ["Alexandra M.", "Rachel B."] },
       { tier: "first-time", heading: "First-Time Caller", open: false, people: ["Cheryl O.", "Austin M.", "Craig A."] },
@@ -160,7 +160,18 @@ describe("the desktop card", () => {
 
 describe("Supporters", () => {
   it("every name is a first name and an initial, never a full name", () => {
-    for (const s of SUPPORTERS) expect(s.name, s.name).toMatch(/^[A-Z][a-z'-]+ [A-Z]\.$/);
+    for (const s of SUPPORTERS) {
+      if (USERNAMES.has(s.name)) continue;
+      expect(s.name, s.name).toMatch(/^[A-Z][a-z'-]+ [A-Z]\.$/);
+    }
+  });
+
+  it("a username is one word, as given, and is on the list", () => {
+    expect([...USERNAMES]).toEqual(["Nibiki"]);
+    for (const u of USERNAMES) {
+      expect(u).toMatch(/^[A-Za-z0-9_]{2,24}$/);
+      expect(SUPPORTERS.some((s) => s.name === u), u).toBe(true);
+    }
   });
 
   it("no full surname is anywhere in src/", () => {
