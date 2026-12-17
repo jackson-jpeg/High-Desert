@@ -490,7 +490,7 @@ function TonightsLog({ schedule, now, phone = false, look = "night" }: { schedul
       aria-labelledby="live-log-heading"
       tabIndex={0}
       className={cn(
-        "flex-1 min-h-[160px] overflow-auto bg-card-surface focus-visible:outline focus-visible:outline-1 focus-visible:outline-signal-blue",
+        "flex-1 min-h-[240px] overflow-auto bg-card-surface focus-visible:outline focus-visible:outline-1 focus-visible:outline-signal-blue",
         phone ? "w98-raised-dark" : "border-t border-bevel-dark/20",
         phone && look === "night" && "rounded-xl",
       )}

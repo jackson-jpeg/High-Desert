@@ -5733,9 +5733,9 @@ export const MUTATIONS = [
     file: "src/components/live/LiveStation.tsx",
     find: `      tabIndex={0}
       className={cn(
-        "flex-1 min-h-[160px]`,
+        "flex-1 min-h-[240px]`,
     replace: `      className={cn(
-        "flex-1 min-h-[160px]`,
+        "flex-1 min-h-[240px]`,
     why: "the day's log scrolls; without a tab stop a keyboard cannot scroll it (axe scrollable-region-focusable)",
   },
   {
@@ -5755,12 +5755,12 @@ export const MUTATIONS = [
     why: "the quick splash is for phones; a desktop's first visit keeps the boot sequence",
   },
   {
-    id: "seed-quiet-on-station",
+    id: "seed-quiet",
     test: "src/db/__tests__/seed-announce.test.ts",
     file: "src/db/seed.ts",
-    find: `    if (announcesSeed(typeof location === "undefined" ? "" : location.pathname)) {`,
-    replace: `    if (true) {`,
-    why: "the catalog toast sat on top of a phone's Listen live card",
+    find: "    return inserted;",
+    replace: "    if (inserted) toast.success(`Loaded ${episodes.length.toLocaleString()} episodes from catalog`);\n    return inserted;",
+    why: "the catalog toast is back: it told first-time visitors about our database and sat on a phone's Listen live (views plan, item 7)",
   },
   {
     id: "e2e-tokens-filter-safe",
@@ -7639,9 +7639,17 @@ export const MUTATIONS = [
     id: "live-guide-reveals-on-air",
     test: "src/components/live/__tests__/program-guide-scroll.test.tsx",
     file: "src/components/live/ProgramGuide.tsx",
-    find: "  else if (r.bottom > c.bottom) box.scrollTop += r.bottom - c.bottom;",
-    replace: "  else if (r.bottom > c.bottom) void box;",
+    find: "  if (r.top < c.top + heading || r.bottom > c.bottom) box.scrollTop += r.top - c.top - heading;",
+    replace: "  if (r.top < c.top + heading) box.scrollTop += r.top - c.top - heading;",
     why: "on desktop the log's own box must still bring the show on air into view",
+  },
+  {
+    id: "live-guide-reveal-by-top",
+    test: "src/components/live/__tests__/program-guide-scroll.test.tsx",
+    file: "src/components/live/ProgramGuide.tsx",
+    find: "  if (r.top < c.top + heading || r.bottom > c.bottom) box.scrollTop += r.top - c.top - heading;",
+    replace: "  if (r.top < c.top + heading) box.scrollTop += r.top - c.top - heading;\n  else if (r.bottom > c.bottom) box.scrollTop += r.bottom - c.bottom;",
+    why: "a row taller than the room under the heading lost its first line under it: Tonight's Log's clipped first row (views plan, 8)",
   },
   {
     id: "live-tune-in-button",

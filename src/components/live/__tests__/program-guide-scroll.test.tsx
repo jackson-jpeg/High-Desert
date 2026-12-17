@@ -32,7 +32,7 @@ const slots: ProgramSlot[] = Array.from({ length: 8 }, (_, i) => ({
 }));
 const NOW = slots[7].start + 60_000; // the last show of the day is on
 
-const ROW = 40;
+let ROW = 40;
 const HEADING = 30;
 
 let root: Root;
@@ -80,6 +80,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  ROW = 40;
   act(() => root.unmount());
   host.remove();
   delete (Element.prototype as unknown as { scrollIntoView?: unknown }).scrollIntoView;
@@ -102,5 +103,12 @@ describe("the log brings the show on air into view", () => {
     expect(r.top).toBeGreaterThanOrEqual(HEADING);
     expect(r.bottom).toBeLessThanOrEqual(160);
     expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("a row taller than the room under the heading shows its top, never under the heading (views plan item 8, 2026-12-17)", () => {
+    ROW = 83; // a row with its Play from the start line, as measured on production
+    mount(100); // 70 px under the heading: less than one row
+    const onAir = box.querySelector<HTMLElement>('li[data-state="now"]')!;
+    expect(onAir.getBoundingClientRect().top).toBe(HEADING);
   });
 });
