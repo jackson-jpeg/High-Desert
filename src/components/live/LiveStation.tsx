@@ -630,7 +630,15 @@ export function NowPlaying({
       <span className="text-hd-micro uppercase tracking-[0.2em] text-static-green" data-testid="live-now-show">
         Now playing · {show ?? KIND_LABEL[slot.kind]}
       </span>
-      <h2 data-testid="live-now-title" className={cn("text-desktop-gray leading-tight", phone ? "text-hd-h2" : "text-hd-h3 md:text-hd-h2")}>
+      {/* A phone's hero headline is at most two lines (views plan batch 3,
+          2026-12-17: "headers on one line"). At 28 px a long title ran to
+          four and pushed Listen live and the phone lines off the first
+          screen; the guest and year follow on their own line anyway. */}
+      <h2
+        data-testid="live-now-title"
+        title={phone ? episode : undefined}
+        className={cn("text-desktop-gray leading-tight", phone ? "text-hd-h3 line-clamp-2" : "text-hd-h3 md:text-hd-h2")}
+      >
         {episode}
       </h2>
       {meta && (

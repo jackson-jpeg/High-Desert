@@ -188,7 +188,7 @@ export function Taskbar({ isAdmin, presence, onAbout, onShortcuts, onSettings, o
     <div
       ref={rootRef}
       data-testid="w98-taskbar"
-      className={cn("hd-w98-taskbar relative flex items-center gap-[3px] w98-font", isMobile ? "h-[56px] px-[3px]" : "h-[30px] px-[2px]")}
+      className={cn("hd-w98-taskbar relative flex items-center gap-[3px] w98-font", isMobile ? "h-[calc(var(--hd-phone-bar)-1px)] px-[2px]" : "h-[30px] px-[2px]")}
     >
       <button
         ref={startRef}
@@ -230,9 +230,11 @@ export function Taskbar({ isAdmin, presence, onAbout, onShortcuts, onSettings, o
                 "hd-w98-task w98-raised-dark bg-raised-surface flex items-center cursor-pointer min-w-0",
                 // A phone: the icon over a one-line label, each button as wide
                 // as its word. Four equal quarters of 375 px gave "Libra…" and a
-                // Phone Lines on two lines (the lead, 2026-12-07).
+                // Phone Lines on two lines (the lead, 2026-12-07). The icon
+                // shows since 2026-12-17 (views plan batch 3), in a bar of
+                // --hd-phone-bar: a 44 px target, nothing taller.
                 isMobile
-                  ? "min-h-touch flex-auto flex-col justify-center gap-0 px-1 text-hd-micro leading-tight whitespace-nowrap"
+                  ? "hd-w98-task-phone min-h-touch flex-auto flex-col justify-center gap-[1px] px-1 text-hd-micro leading-none whitespace-nowrap"
                   : cn("gap-1 h-[24px] w-[150px] px-[6px] text-hd-12", lines ? "whitespace-normal leading-tight text-center" : "truncate"),
                 active && "hd-w98-task-active",
               )}

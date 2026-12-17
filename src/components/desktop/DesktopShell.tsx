@@ -340,8 +340,8 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
               data-nav={nav}
               className={cn(
                 "w98-font cursor-pointer select-none transition-colors-fast relative",
-                "flex flex-col items-center justify-center min-h-[52px] flex-1 text-hd-13 gap-1",
-                "md:flex-row md:flex-none md:min-h-0 md:px-3 md:py-1.5 md:text-hd-11 md:gap-0",
+                "flex flex-col items-center justify-center h-[var(--hd-phone-bar)] flex-1 text-hd-13 gap-1",
+                "md:flex-row md:flex-none md:h-auto md:min-h-0 md:px-3 md:py-1.5 md:text-hd-11 md:gap-0",
                 phoneOnly && "md:hidden",
                 isActive
                   ? "text-desktop-gray md:border-b-2 md:border-b-desert-amber"
@@ -374,7 +374,7 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
           onClick={() => setMobileMenuOpen(true)}
           className={cn(
             "w98-font cursor-pointer select-none transition-colors-fast",
-            "flex flex-col items-center justify-center min-h-[52px] flex-1 text-hd-13 gap-1",
+            "flex flex-col items-center justify-center h-[var(--hd-phone-bar)] flex-1 text-hd-13 gap-1",
             "text-bevel-dark active:text-desktop-gray",
             "md:hidden",
           )}
@@ -420,7 +420,8 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
       {/* Mini player slot — mobile: fixed above tab bar; desktop: static */}
       {player && (
         <section aria-label="Audio player" ref={playerRef} className={cn(
-          "fixed bottom-[calc(56px+var(--safe-bottom))] inset-x-0 z-20",
+          // On the bar, whatever its height (--hd-phone-bar, globals.css).
+          "hd-phone-player fixed bottom-[calc(var(--hd-phone-bar)+var(--safe-bottom))] inset-x-0 z-20",
           "md:static md:flex-shrink-0 md:relative md:z-10",
         )}>
           {player}
