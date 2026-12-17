@@ -395,40 +395,38 @@ html[data-look="night"] {
      element falls back to the public look's styling.
      ========================================================== */
 
-  /* The toolbar: the search field, its tools, the show tabs. */
-  #hd-main div:has(> div > button[aria-label="Toggle browse panel"]) {
+  /* The toolbar: the search field, the three menus, its tools (one row,
+     views plan batch 1). */
+  #hd-main .hd-library-toolbar {
     gap: var(--cl-2);
     padding: var(--cl-3) var(--cl-3) var(--cl-2);
   }
-  /* The show tabs: a segmented control. */
-  #hd-main .hd-show-tabs {
-    gap: 2px;
-    padding: 2px;
+  /* The show, sort and topic menus: quiet rounded fields, amber once set. */
+  #hd-main .hd-lib-menu {
     border: 1px solid var(--cl-line);
     border-radius: var(--cl-r);
-    background: color-mix(in srgb, var(--hd-well) 70%, transparent);
-  }
-  #hd-main .hd-show-tabs > button {
-    border: 0;
-    border-radius: var(--cl-r-s);
     box-shadow: none;
-    background: transparent;
-    color: var(--hd-muted);
-    font-size: var(--hd-text-13);
-    padding: 6px var(--cl-3);
-  }
-  #hd-main .hd-show-tabs > button:hover {
+    background: color-mix(in srgb, var(--hd-well) 70%, transparent);
     color: var(--hd-chrome-light);
+    /* 16 px on a phone: iOS zooms the page into a smaller field it focuses. */
+    font-size: var(--hd-text-16);
+  }
+  #hd-main .hd-lib-menu:hover {
     background: var(--cl-hover);
   }
-  #hd-main .hd-show-tabs > button.w98-inset-dark {
+  #hd-main .hd-lib-menu.hd-lib-menu-set {
+    border-color: var(--cl-accent-line);
     background: var(--cl-accent-soft);
     color: var(--hd-amber);
   }
+  #hd-main .hd-lib-menu option {
+    background: var(--hd-well);
+    color: var(--hd-chrome-light);
+  }
   @media (min-width: 768px) {
-    #hd-main .hd-show-tabs > button {
+    #hd-main .hd-lib-menu {
       font-size: var(--hd-text-12);
-      padding: 4px 10px;
+      height: 32px;
     }
   }
   /* Shuffle and the browse panel toggle: 32px icon buttons. */
@@ -487,26 +485,13 @@ html[data-look="night"] {
     color: var(--hd-amber);
   }
   @media (max-width: 767px) {
-    /* In the show tabs' row on a phone, after the tabs. */
+    /* Beside the search on a phone. */
     .hd-library-modebar {
       padding: 0;
     }
     .hd-view-switch-option {
       min-width: 0;
       padding: 6px var(--cl-3);
-    }
-    /* The chips scroll edge to edge but start on the page's gutter. */
-    #hd-main .hd-mood-chips {
-      margin-inline: 0;
-      padding-left: var(--cl-3);
-      scroll-padding-left: var(--cl-3);
-    }
-    #hd-main .hd-show-tabs {
-      margin-inline: 0;
-      justify-content: space-between;
-    }
-    #hd-main .hd-show-tabs > button {
-      flex: 1;
     }
   }
   @media (min-width: 768px) {

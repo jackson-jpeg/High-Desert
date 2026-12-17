@@ -1636,9 +1636,15 @@ see) and **Night** (the dark theme). Full account: `docs/looks.md`.
   on a phone in both looks and fails if anything opens; with `E2E_WEBKIT=1` it
   also runs in WebKit (the `iphone` project), whose iOS bounce is modelled in
   `e2e/touch.ts`.
+- **The Library is built around the list** (views plan batch 1, 2026-12-17,
+  `src/lib/library/toolbar-options.ts`): one toolbar row (search, the show,
+  sort and topic menus as native selects, Filters, List / Dial), the list right
+  under it, Tonight's request and Explore under the list, no Size column, the
+  show's full name, and the rail headed with what its entries are
+  (`railHeading`). No "On the air now" window over the list.
 - **The Library on a phone** (`e2e/library-phone.spec.ts`): Continue listening
-  as one row (`dense`), then search and filters (List / Dial beside the show
-  tabs), then the list, whose first shows are on the first screen (3 Win98
+  as one row (`dense`), then the search with List / Dial beside it and the
+  three menus on one line, then the list, whose first shows are on the first screen (3 Win98
   rows, 2 Night cards, with everything showing). The swipe tip and Explore
   (On this date) sit under the list; the install offer is one slim line.
 

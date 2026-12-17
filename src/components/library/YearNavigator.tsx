@@ -10,6 +10,8 @@ interface YearNavigatorProps {
   /** Index into `groups` of the group holding the first visible row, or -1. */
   activeIndex: number;
   onSelect: (group: RailGroup) => void;
+  /** What the entries are ("Year", "Plays"), drawn above them (`railHeading`). */
+  heading?: string | null;
   className?: string;
 }
 
@@ -25,7 +27,7 @@ const YEAR = /^\d{4}$/;
  * the rail scrolls on its own, keeping the active entry in view; it narrows the
  * cards by its width rather than covering them.
  */
-export function YearNavigator({ groups, activeIndex, onSelect, className }: YearNavigatorProps) {
+export function YearNavigator({ groups, activeIndex, onSelect, heading, className }: YearNavigatorProps) {
   const railRef = useRef<HTMLElement>(null);
 
   // Keep the active entry inside the rail's own viewport. Adjusts the rail's
@@ -48,7 +50,7 @@ export function YearNavigator({ groups, activeIndex, onSelect, className }: Year
     <nav
       ref={railRef}
       data-testid="year-rail"
-      aria-label="Jump to"
+      aria-label={heading ? `Jump to, by ${heading.toLowerCase()}` : "Jump to"}
       className={cn(
         // `relative` makes the rail the entries' offsetParent (see the effect).
         // `my-auto` on the inner column centres a short rail and collapses to
@@ -62,6 +64,15 @@ export function YearNavigator({ groups, activeIndex, onSelect, className }: Year
       {/* Type size is set here, not on the entries: `cn()` is tailwind-merge,
           which does not know `text-hd-*` is a font size and drops it as a
           conflicting colour when an entry's `text-<colour>` follows it. */}
+      {heading && (
+        <div
+          data-testid="year-rail-heading"
+          aria-hidden="true"
+          className="sticky top-0 z-10 bg-midnight/95 px-0.5 pb-1 mb-1 border-b border-bevel-dark/20 text-center text-hd-micro leading-tight text-bevel-dark break-words"
+        >
+          {heading}
+        </div>
+      )}
       <div className="my-auto flex flex-col gap-[2px] text-hd-caption">
         {groups.map((g, i) => {
           const active = i === activeIndex;

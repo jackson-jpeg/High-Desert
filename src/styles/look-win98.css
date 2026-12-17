@@ -2231,3 +2231,28 @@ html[data-look="win98"] .hd-w98-notepad-lamp[data-lit] {
   background: var(--hd-needle);
   box-shadow: 0 0 3px var(--hd-needle);
 }
+
+/* ============================================
+   The Library's toolbar menus (views plan batch 1): a Windows 98 combo box,
+   the sunken field with its raised arrow button at the right edge.
+   ============================================ */
+html[data-look="win98"] .hd-lib-menu-caret {
+  top: 2px;
+  bottom: 2px;
+  right: 2px;
+  width: 16px;
+  transform: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--hd-w98-face);
+  color: var(--hd-ink);
+  border: 1px solid;
+  border-color: var(--hd-chrome-lighter) var(--hd-ink) var(--hd-ink) var(--hd-chrome-lighter);
+  box-shadow:
+    inset 1px 1px 0 var(--hd-chrome-light),
+    inset -1px -1px 0 var(--hd-chrome-dark);
+}
+html[data-look="win98"] .hd-lib-menu {
+  padding-right: 22px;
+}

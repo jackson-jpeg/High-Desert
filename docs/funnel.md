@@ -136,6 +136,13 @@ against 12% before. Phones are untouched, so the phone look split
 `station-welcome.test.tsx`, `e2e/station-welcome.spec.ts`; mutations
 `station-welcome-*`.
 
+**Removed 2026-12-17** (views plan batch 1, Jackson's approval of
+2026-11-30: "no big On Air box there (the bottom bar covers it)"). The
+Library's list now starts right under its toolbar; the player bar's idle
+strip offers the station. The component, its rule, tests, spec and
+mutations went with it (git history has them). Read desktop `tune` over
+`visit` before and after 2026-12-17 to see what the window was worth.
+
 ## The Library's first order (2026-11-18)
 
 Newest first opened a new visitor's Library on December 2015's Midnight in

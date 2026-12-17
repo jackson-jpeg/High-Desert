@@ -82,6 +82,29 @@ export function railKind(sortMode: SortMode, seriesFilter: string | null = null)
   }
 }
 
+/**
+ * What a rail's entries are, said above them (views plan batch 1, Jackson
+ * 2026-11-30: "label the plays rail"). Under Most played the rail read "100+,
+ * 50–99, 20–49" with nothing to say those were plays and not years or
+ * episodes. Short enough for the 44 px rail.
+ */
+export const RAIL_HEADINGS: Record<RailKind, string> = {
+  year: "Year",
+  letter: "Title",
+  "guest-letter": "Guest",
+  rating: "Rating",
+  "my-rating": "My rating",
+  recency: "Played",
+  plays: "Plays",
+  "my-plays": "My plays",
+};
+
+/** The rail's heading for this order, or null when it has no rail. */
+export function railHeading(sortMode: SortMode, seriesFilter: string | null = null): string | null {
+  const kind = railKind(sortMode, seriesFilter);
+  return kind ? RAIL_HEADINGS[kind] : null;
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Initial for an A–Z rail. Accents fold to their base letter; digits and punctuation share "#". */

@@ -3,9 +3,9 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 /**
- * The phone Library at 375 px (the lead, 2026-12-07): the sort row is one line
- * that scrolls sideways, never a wrap that put "Most played · everyone" on
- * three lines and cut Top rated off; and the search hint fits.
+ * The phone Library at 375 px (the lead, 2026-12-07): the sorts never wrap onto
+ * three lines or cut Top rated off (they are one menu now, beside the show and
+ * topic menus, views plan batch 1); and the search hint fits.
  */
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -16,7 +16,7 @@ vi.mock("@/hooks/useMediaQuery", async (orig) => ({
   useIsMobile: () => phone.on,
 }));
 
-const { SortPresets } = await import("../LibraryFilterBars");
+const { LibraryToolbar } = await import("../LibraryToolbar");
 const { SearchBar, SEARCH_HINT, SEARCH_HINT_PHONE } = await import("../SearchBar");
 
 let root: Root | null = null;
@@ -34,19 +34,46 @@ afterEach(() => {
 });
 
 describe("the phone Library at 375 px", () => {
-  it("the sort row is one line that scrolls sideways, every sort on one line", () => {
+  it("the show, sort and topic menus share one line, each a 44 px touch target, nothing scrolling sideways", () => {
+    // The sort row used to be buttons that scrolled sideways (2026-12-07);
+    // the views plan made the sorts one menu in the toolbar (2026-12-17).
+    const facets = {
+      showCounts: new Map([["all", 3], ["coast", 2], ["dreamland", 1]]),
+      categoryCounts: new Map(), seriesCounts: new Map(),
+      moodFilters: [{ label: "Notable", kind: "notable" }, { label: "UFOs", kind: "category", category: "UFOs & Aliens" }],
+      topGuests: [], topTopics: [], searchGuests: [], searchCategories: [], searchSeries: [], searchYears: [],
+    };
     const setSortMode = vi.fn();
-    render(createElement(SortPresets, { filters: { sortMode: "played", setSortMode } as never }));
-    const row = host.querySelector<HTMLElement>('[data-testid="sort-presets"]')!;
-    expect(row.className).toMatch(/\bflex-nowrap\b/);
-    expect(row.className).toMatch(/\boverflow-x-auto\b/);
-    const buttons = [...row.querySelectorAll("button")];
-    expect(buttons.map((b) => b.textContent)).toContain("Top rated · everyone");
-    for (const b of buttons) {
-      expect(b.className, b.textContent!).toMatch(/\bwhitespace-nowrap\b/);
-      expect(b.className, b.textContent!).toMatch(/\bshrink-0\b/);
+    render(createElement(LibraryToolbar, {
+      searchBarRef: { current: null }, search: "", setSearch: () => {},
+      allEpisodes: [{} as never], visibleEpisodes: [], facets: facets as never,
+      showFacets: false, toggleFacets: () => {}, showFilter: "all", onShowTab: () => {},
+      sortMode: "played", onSortChange: setSortMode,
+      topic: { search: "", categoryFilter: null, favoritesOnly: false },
+      topicSetters: { setSearch: () => {}, setCategoryFilter: () => {}, setFavoritesOnly: () => {} },
+    }));
+    const row = host.querySelector<HTMLElement>('[data-testid="library-menus"]')!;
+    // Its own line under the search on a phone, and no sideways scroll.
+    expect(row.className).toMatch(/(^|\s)basis-full(\s|$)/);
+    expect(row.className).not.toMatch(/overflow-x-auto/);
+    const selects = [...row.querySelectorAll("select")];
+    expect(selects.map((el) => el.dataset.testid)).toEqual(["library-show-menu", "library-sort-menu", "library-topic-menu"]);
+    for (const el of selects) {
+      const wrap = el.parentElement!;
+      // Each takes a third of the line: flex-1 and allowed to shrink, never a fixed phone width.
+      expect(wrap.className, el.dataset.testid).toMatch(/(^|\s)flex-1(\s|$)/);
+      expect(wrap.className, el.dataset.testid).toMatch(/(^|\s)min-w-0(\s|$)/);
+      expect(wrap.className, el.dataset.testid).not.toMatch(/(^|\s)(w-\[|flex-none)/);
+      expect(el.className, el.dataset.testid).toMatch(/(^|\s)min-h-touch(\s|$)/);
     }
-    expect(buttons.find((b) => b.getAttribute("aria-pressed") === "true")!.textContent).toBe("Most played · everyone");
+    const sort = selects[1];
+    expect(sort.value).toBe("played");
+    expect([...sort.options].map((o) => o.textContent)).toContain("Top rated · everyone");
+    act(() => {
+      sort.value = "rated";
+      sort.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(setSortMode).toHaveBeenCalledWith("rated");
   });
 
   it("a phone gets the short search hint; a desktop keeps the long one", () => {
