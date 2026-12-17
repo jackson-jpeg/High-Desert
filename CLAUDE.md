@@ -1094,7 +1094,7 @@ same offset, computed from a synced clock.
   hero (`live-hero`): the show on the air, "with Guest · year", a one-line hook
   (`showHook()`, `src/lib/live/hook.ts`: the notable "why", else the summary's
   first sentence; **never invented**, nothing when the catalog has neither),
-  time left, up next, "N tuned in now", and **one big button** in one place:
+  time left, up next, "N listening live", and **one big button** in one place:
   **Listen live** (`live-tune-in`, `tuneIn()` inside the gesture), Leave while
   tuned, Rejoin live / Tap to rejoin while held. It is the only tune-in
   control on a phone (the Studio below has no buttons). Then the sticky Call

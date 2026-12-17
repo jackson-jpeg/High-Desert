@@ -355,7 +355,7 @@ test.describe("tuned in", () => {
     await expect(listen).toContainText("Listen live");
     const hero = page.getByTestId("live-hero");
     await expect(hero.getByTestId("live-now-title").or(hero.getByText("Station break"))).toBeVisible();
-    await expect(page.getByTestId("listen-count")).toHaveText(/^\d+ tuned in now$/);
+    await expect(page.getByTestId("listen-count")).toHaveText(/^\d+ listening live$/);
     await listen.tap();
     await expect.poll(async () => (await element(page))?.paused === false && ((await element(page))?.currentTime ?? 0) > 0, { timeout: 60_000 }).toBe(true);
     await expect(listen).toHaveCount(0);

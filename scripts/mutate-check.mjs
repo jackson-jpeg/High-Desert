@@ -5917,8 +5917,8 @@ export const MUTATIONS = [
     id: "chat-call-box-count-is-live",
     test: "src/components/live/__tests__/live-chat.test.tsx",
     file: "src/components/live/LiveChat.tsx",
-    find: `            {presence.live} tuned in now`,
-    replace: `            {presence.online} tuned in now`,
+    find: `            {presence.live} listening live`,
+    replace: `            {presence.online} listening live`,
     why: "beside the call box is who is tuned in to the station, the presence feed's live figure",
   },
   {
@@ -7623,8 +7623,8 @@ export const MUTATIONS = [
     id: "live-presence-surface",
     test: "src/components/__tests__/presence-surfaces.test.tsx",
     file: "src/components/live/LiveStation.tsx",
-    find: "        <span className=\"text-static-green\">{now.loading ? \"…\" : now.live}</span> tuned in live",
-    replace: "        <span className=\"text-static-green\">{now.loading ? \"…\" : now.listening}</span> tuned in live",
+    find: "        <span className=\"text-static-green\">{now.loading ? \"…\" : now.live}</span> listening live",
+    replace: "        <span className=\"text-static-green\">{now.loading ? \"…\" : now.listening}</span> listening live",
     why: "the live count is the feed's live figure, not a surface's own reading",
   },
   {
@@ -8189,12 +8189,20 @@ export const MUTATIONS = [
     why: "the call-in box started below the fold on desktop, the list parked on the oldest call",
   },
   {
+    id: "listener-wording-no-tuned-in",
+    test: "src/components/__tests__/listener-wording.test.ts",
+    file: "src/components/live/LiveStation.tsx",
+    find: `      {presence.loading ? "…" : presence.live} listening live`,
+    replace: `      {presence.loading ? "…" : presence.live} tuned in now`,
+    why: "the Live screen would call the station's count 'tuned in now' again, beside 'listening live' everywhere else",
+  },
+  {
     id: "live-count-one-wording",
     test: "src/components/live/__tests__/live-chat.test.tsx",
     file: "src/components/live/LiveChat.tsx",
-    find: "      {live} tuned in live",
-    replace: "      {live} listening live",
-    why: "the same number was 'tuned in live' in the studio and 'listening live' beside it",
+    find: "      {live} listening live",
+    replace: "      {live} tuned in live",
+    why: "the phone lines would say 'tuned in live' while every other station count says 'listening live' (one name, the lead for Jackson, 2026-12-17)",
   },
   // Signal Traffic peaks (docs/stats-audit.md, finding 12): from raw samples, max lines, the label.
   {

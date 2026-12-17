@@ -296,7 +296,7 @@ function LiveHero({ schedule, look }: { schedule: LiveSchedule; look: Look }) {
   );
 }
 
-/** "12 tuned in now", from the one presence feed. */
+/** "12 listening live", from the one presence feed. */
 export function HeroCount() {
   const presence = useCommunityNow();
   return (
@@ -306,7 +306,7 @@ export function HeroCount() {
       {...presenceAttrs("live", presence)}
     >
       <span className="w-2 h-2 rounded-full bg-static-green animate-on-air" aria-hidden="true" />
-      {presence.loading ? "…" : presence.live} tuned in now
+      {presence.loading ? "…" : presence.live} listening live
     </span>
   );
 }
@@ -708,7 +708,7 @@ function Listeners() {
     >
       <span className="w-2 h-2 rounded-full bg-static-green animate-on-air" aria-hidden="true" />
       <span>
-        <span className="text-static-green">{now.loading ? "…" : now.live}</span> tuned in live
+        <span className="text-static-green">{now.loading ? "…" : now.live}</span> listening live
       </span>
       <span aria-hidden="true">·</span>
       <span>{now.loading ? "…" : now.online} online</span>

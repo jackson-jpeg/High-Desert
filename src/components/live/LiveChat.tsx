@@ -128,7 +128,7 @@ function ListenerCount({ live }: { live?: number }) {
   return (
     <span className="flex items-center gap-1 text-hd-caption text-static-green" data-testid="live-listeners" data-live={live}>
       <span className="inline-block h-[8px] w-[8px] rounded-full bg-static-green animate-on-air" aria-hidden="true" />
-      {live} tuned in live
+      {live} listening live
     </span>
   );
 }
@@ -693,7 +693,7 @@ function Composer({
             {...presenceAttrs("live", presence)}
           >
             <span className="inline-block h-[6px] w-[6px] rounded-full bg-static-green animate-on-air" aria-hidden="true" />
-            {presence.live} tuned in now
+            {presence.live} listening live
           </span>
         )}
       </div>

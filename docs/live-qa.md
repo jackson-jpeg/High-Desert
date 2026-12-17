@@ -215,7 +215,7 @@ it is worth hearing, and the phone lines visible without hunting.
 
 From the top of `PhoneLive` (`src/components/live/LiveStation.tsx`):
 
-1. **The hero** (`live-hero`): the ON AIR lamp and "N tuned in now"
+1. **The hero** (`live-hero`): the ON AIR lamp and "N listening live"
    (`listen-count`, the one presence feed); the show's title
    (`live-now-title`), "with Guest · 1992" (`live-now-meta`), and **the hook**
    (`live-hook`): one line on why it is worth hearing, from

@@ -449,7 +449,7 @@ describe("Live screen", () => {
         expect(q("live-now-meta").textContent).toBe("with Guest 2 · 1992");
         expect(q("live-time-left").textContent).toBe("−1:59:59");
         const count = q("listen-count");
-        expect(count.textContent).toBe("5 tuned in now");
+        expect(count.textContent).toBe("5 listening live");
         expect(count.getAttribute("data-presence")).toBe("live");
         expect(hero.textContent).not.toMatch(/\u2014/);
 

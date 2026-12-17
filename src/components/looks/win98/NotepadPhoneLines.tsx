@@ -225,7 +225,7 @@ function Notepad({ onClose, chat }: { onClose?: () => void; chat: Chat }) {
         )}
         {live !== undefined && (
           <span className="w98-statusbar-panel-dark tabular-nums" data-testid="live-listeners" data-live={live}>
-            {live} tuned in live
+            {live} listening live
           </span>
         )}
       </div>
@@ -538,7 +538,7 @@ function CallBoxListeners() {
   if (presence.loading || typeof presence.live !== "number") return null;
   return (
     <span data-testid="call-box-listeners" {...presenceAttrs("live", presence)}>
-      {presence.live} tuned in now
+      {presence.live} listening live
     </span>
   );
 }
