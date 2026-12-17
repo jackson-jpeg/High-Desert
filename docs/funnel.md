@@ -113,6 +113,25 @@ the deploy's.
   `psql "$DATABASE_URL" -c "select look, step, sum(n) from funnel_daily where device = 'phone' and day >= '2026-11-18' and day < '2026-12-02' and not again group by 1, 2 order by 1, 2"`.
   Unlike "By look" above, this one is randomised.
 
+### The verdict (read 2026-12-17)
+
+Phones, cohorts 2026-11-18 to 2026-12-01, each browser once (the query above):
+
+| Arm | Visits | Saw Live | Tuned in | Called | Came back |
+|---|---|---|---|---|---|
+| Night | 125 | 76 (61%) | 48 (38%) | 4 (3%) | 30 (24%) |
+| Win98 | 145 | 99 (68%) | 47 (32%) | 3 (2%) | 30 (21%) |
+
+**No winner.** Night tuned in and came back a little more, Win98 reached Live
+a little more; none of the gaps is significant on 270 phones (two-proportion
+z: tune-in 1.0, return 0.6, Live 1.3). So **Win98 stays the default on
+phones**, as on desktops (the views plan, item 7), both looks kept, and the
+offer of Night goes on. The split's code (`src/lib/look/split.ts`, the head's
+`LOOK_SPLIT_SCRIPT`, its tests and mutations) was removed with this verdict:
+after 2026-12-02 it assigned nobody. Browsers it assigned keep their look (it
+is their `hd_look` cookie) and their `hd-look-offer` of `split`, which reads
+as offered.
+
 ## The station on a desktop's first Library (2026-11-18)
 
 The 30 days to 2026-11-18 (`/api/stats/funnel?days=30`): desktop, 1,789
