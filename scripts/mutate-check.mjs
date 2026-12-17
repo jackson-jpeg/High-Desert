@@ -11132,9 +11132,9 @@ export const MUTATIONS = [
     id: "show-transport-waits-for-metadata",
     test: "src/components/shows/__tests__/show-transport.test.tsx",
     file: "src/components/shows/ShowTransport.tsx",
-    find: "    if (!audio || audio.readyState < 1) return;",
-    replace: "    if (!audio) return;",
-    why: "a step before the show loads would write a time the browser throws away",
+    find: "      setReady(audio.readyState >= 1);",
+    replace: "      setReady(true);",
+    why: "a step or a drag before the show loads would write a time the browser throws away",
   },
   {
     id: "show-transport-clamp-start",
