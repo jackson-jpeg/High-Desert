@@ -28,6 +28,19 @@ export function offerHeldBack(isMobile: boolean, pathname: string | null, tuned:
 }
 
 /**
+ * Which side of a desktop the balloon sits on. On the Live screen the phone
+ * lines' call box is the bottom right of the window, exactly where the
+ * balloon goes everywhere else, so there it moves to the left, over the
+ * Studio (views plan, item 7: never over the call-in box). A phone's balloon
+ * spans the width and waits on Live until the listener tunes in; the lines'
+ * sheet (z-50) covers it.
+ */
+export function offerSide(isMobile: boolean, pathname: string | null): "left" | "right" | "full" {
+  if (isMobile) return "full";
+  return pathname === "/live" ? "left" : "right";
+}
+
+/**
  * The one-time "Prefer dark? Switch to Night" offer (docs/looks.md). Win98 is
  * the default; a browser that has never chosen a look and never been offered
  * sees this once: a small balloon above the bottom bar, after the boot screen,
@@ -73,6 +86,7 @@ export function NightOffer({ bottomPx }: { bottomPx: number }) {
 
   if (phase !== "shown") return null;
 
+  const side = offerSide(isMobile, pathname);
   const dismiss = () => {
     dismissNightOffer();
     setPhase("gone");
@@ -83,6 +97,7 @@ export function NightOffer({ bottomPx }: { bottomPx: number }) {
       role="region"
       aria-labelledby={textId}
       data-testid="night-offer"
+      data-side={side}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           e.stopPropagation();
@@ -91,7 +106,7 @@ export function NightOffer({ bottomPx }: { bottomPx: number }) {
       }}
       className={cn(
         "hd-w98-offer fixed z-[45] flex items-center gap-2 w98-font",
-        isMobile ? "left-2 right-2 px-2 py-1" : "right-3 max-w-[340px] px-2 py-[3px]",
+        side === "full" ? "left-2 right-2 px-2 py-1" : cn(side === "left" ? "left-3" : "right-3", "max-w-[340px] px-2 py-[3px]"),
       )}
       style={{ bottom: `calc(${bottomPx + (isMobile ? 6 : 34)}px + var(--safe-bottom, 0px))` }}
     >

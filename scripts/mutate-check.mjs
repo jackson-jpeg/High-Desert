@@ -7652,6 +7652,14 @@ export const MUTATIONS = [
     why: "a row taller than the room under the heading lost its first line under it: Tonight's Log's clipped first row (views plan, 8)",
   },
   {
+    id: "night-offer-off-call-box",
+    test: "src/components/looks/win98/__tests__/night-offer.test.tsx",
+    file: "src/components/looks/win98/NightOffer.tsx",
+    find: '  return pathname === "/live" ? "left" : "right";',
+    replace: '  return "right";',
+    why: "the Night offer sat on the Live screen's call box on a desktop (views plan, item 7)",
+  },
+  {
     id: "live-tune-in-button",
     test: "src/components/live/__tests__/live-station.test.tsx",
     file: "src/components/live/LiveStation.tsx",

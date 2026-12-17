@@ -130,10 +130,19 @@ describe("the first-visit Night offer", () => {
     expect(offer()).not.toBeNull();
   });
 
-  it("a desktop's Live screen is no reason to wait", () => {
+  it("a desktop's Live screen is no reason to wait, but the balloon moves left, off the call box (views plan, item 7)", () => {
     env.pathname = "/live";
     mount();
     expect(offer()).not.toBeNull();
+    expect(offer()!.dataset.side).toBe("left");
+    expect(offer()!.className).toMatch(/\bleft-3\b/);
+    expect(offer()!.className).not.toMatch(/\bright-3\b/);
+  });
+
+  it("anywhere else on a desktop it sits bottom right; on a phone it spans the width", () => {
+    mount();
+    expect(offer()!.dataset.side).toBe("right");
+    expect(offer()!.className).toMatch(/\bright-3\b/);
   });
 
   it("a browser that cannot remember it never sees it", () => {
