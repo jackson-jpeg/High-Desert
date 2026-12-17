@@ -10,7 +10,7 @@
  *   - calm title bars: the navy-to-sky sweep becomes a quiet raised strip;
  *   - one button, one input, one focus ring (amber, 2px, offset 2px);
  *   - flat list rows with a hairline, an amber edge on the selected row;
- *   - a phone's tab bar with icons, 56px targets and the safe area.
+ *   - a phone's tab bar with icons, --hd-phone-bar (48px) targets and the safe area.
  *
  * Unlayered, like win98.css, so it wins over Tailwind's layered utilities;
  * the html[data-look] prefix also outranks win98.css on specificity.
@@ -279,10 +279,14 @@ html[data-look="night"] {
       border-top: 1px solid var(--cl-line);
       box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
     }
+    /* --hd-phone-bar tall exactly (48 px since 2026-12-17, views plan
+       batch 3) with the bar's 1 px top edge, so the mini player, which sits
+       on that figure, meets it. */
     nav:has(+ #hd-main) > button {
-      min-height: 56px;
-      gap: 3px;
-      padding-top: 6px;
+      min-height: 0;
+      height: calc(var(--hd-phone-bar) - 1px);
+      gap: 2px;
+      padding-top: 2px;
       font-size: var(--hd-text-11);
       letter-spacing: 0.02em;
       color: var(--hd-muted);
@@ -296,8 +300,8 @@ html[data-look="night"] {
     }
     nav:has(+ #hd-main) > button[data-nav]::before {
       content: "";
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       background: currentColor;
       -webkit-mask: var(--cl-icon) center / contain no-repeat;
       mask: var(--cl-icon) center / contain no-repeat;

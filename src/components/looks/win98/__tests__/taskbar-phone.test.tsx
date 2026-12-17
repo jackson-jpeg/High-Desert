@@ -68,6 +68,18 @@ describe("the Win98 taskbar on a phone", () => {
       expect(b.className, b.dataset.testid).not.toMatch(/\b(truncate|flex-1|whitespace-normal)\b/);
       expect(b.querySelector("span")!.className, b.dataset.testid).not.toMatch(/\btruncate\b/);
     }
+    // Slimmer, with icons (views plan batch 3, 2026-12-17): every place draws
+    // its icon over its word, in a bar of --hd-phone-bar, the one figure the
+    // mini player sits on (phone-bar.test.ts holds the CSS to it).
+    const bar = container.querySelector<HTMLElement>('[data-testid="w98-taskbar"]')!;
+    // Less the slot's 1 px top edge (look-win98.css), so the whole bar is that figure.
+    expect(bar.className).toContain("h-[calc(var(--hd-phone-bar)-1px)]");
+    for (const b of container.querySelectorAll<HTMLButtonElement>('[data-testid^="w98-task-"]')) {
+      const icon = b.querySelector("svg[data-icon]");
+      expect(icon, b.dataset.testid).not.toBeNull();
+      expect(b.firstElementChild, b.dataset.testid).toBe(icon);
+      expect(b.className, b.dataset.testid).toMatch(/\bflex-col\b/);
+    }
     // On /live, Live is the current place; the lines are not a place of their own.
     expect(lines.getAttribute("aria-current")).toBeNull();
     act(() => lines.click());

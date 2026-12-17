@@ -1486,17 +1486,14 @@ html[data-look="win98"] [data-testid="live-chat-sheet"]:has([data-variant="notep
    Phone fixes: the task buttons and the full-screen player
    ============================================ */
 
-/* Three task buttons share a phone's width: the word, not the icon. */
-@media (max-width: 767px) {
-  html[data-look="win98"] .hd-w98-task > svg {
-    display: none;
-  }
-}
+/* A phone's task buttons draw their icon over the word since 2026-12-17
+   (views plan batch 3: "slimmer taskbar with icons"); the bar is
+   --hd-phone-bar tall. */
 
 /* The full-screen player lives inside the player section's stacking context,
    under the taskbar: it stops at the taskbar's top edge instead. */
 html[data-look="win98"] .hd-w98-amp-full {
-  bottom: calc(56px + var(--safe-bottom));
+  bottom: calc(var(--hd-phone-bar) + var(--safe-bottom));
   padding-bottom: 0;
 }
 

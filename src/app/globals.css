@@ -291,6 +291,12 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
 
+  /* A phone's bottom bar, both looks: Win98's taskbar and Night's tabs are
+     this tall (above the safe area), and the mini player sits on it. One
+     figure, so the player never floats over or under the bar (views plan
+     batch 3, 2026-12-17: 56 px, now 48; a 44 px target still fits). */
+  --hd-phone-bar: 48px;
+
   /* Raw px ladder the type scale is built from. Every value carries the
      user's text-size multiplier, so scaling reaches all text — it did not
      before, because the scale above never compiled. Only the steps the

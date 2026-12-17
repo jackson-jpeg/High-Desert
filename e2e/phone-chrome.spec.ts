@@ -146,3 +146,38 @@ for (const look of ["win98", "night"] as const) {
     }
   });
 }
+
+for (const look of ["win98", "night"] as const) {
+  test(`${look}: the player sits on the bar, a slim bar with icons (views plan batch 3)`, async ({ page, baseURL }) => {
+    if (look !== "win98") {
+      await page.context().addCookies([{ name: "hd_look", value: look, domain: new URL(baseURL!).hostname, path: "/", sameSite: "Lax" }]);
+    }
+    await page.goto("/library");
+    const player = page.locator('section[aria-label="Audio player"]');
+    await expect(player).toBeVisible({ timeout: 30_000 });
+    // Polled through the phone's flip after hydration (HD-037).
+    const read = () =>
+      page.evaluate((lk) => {
+        const nav = (lk === "win98" ? document.querySelector(".hd-w98-taskbar-slot") : document.querySelector("nav:has(+ #hd-main)")) as HTMLElement;
+        const sec = document.querySelector('section[aria-label="Audio player"]') as HTMLElement;
+        const n = nav.getBoundingClientRect();
+        const p = sec.getBoundingClientRect();
+        const icons =
+          lk === "win98"
+            ? [...document.querySelectorAll('[role="group"][aria-label="Places"] button')].map((b) => {
+                const svg = b.querySelector("svg");
+                return !!svg && svg.getBoundingClientRect().width > 0 && getComputedStyle(svg).display !== "none";
+              })
+            : [...document.querySelectorAll("nav button[data-nav]")].map((b) => getComputedStyle(b, "::before").width !== "auto");
+        return { gap: Math.round(n.top - p.bottom), barH: Math.round(n.height), bottom: Math.round(window.innerHeight - n.bottom), icons };
+      }, look);
+    await expect.poll(async () => (await read()).gap, { timeout: 15_000 }).toBe(0);
+    const r = await read();
+    // No safe area in Playwright: the bar is --hd-phone-bar (48 px) itself.
+    expect(r.bottom).toBe(0);
+    expect(r.barH).toBeLessThanOrEqual(48);
+    expect(r.barH).toBeGreaterThanOrEqual(44);
+    expect(r.icons.length).toBeGreaterThanOrEqual(4);
+    expect(r.icons.every(Boolean), JSON.stringify(r.icons)).toBe(true);
+  });
+}

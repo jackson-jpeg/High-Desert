@@ -446,6 +446,11 @@ describe("Live screen", () => {
         expect(host.querySelectorAll('[data-testid="live-now-title"]')).toHaveLength(1);
         expect(hero.contains(q("live-now-title"))).toBe(true);
         expect(q("live-now-title").textContent).toBe("Show 2");
+        // Two lines at most on a phone, the whole title on hover and to
+        // assistive tech (views plan batch 3: a long title ran to four).
+        expect(q("live-now-title").className).toMatch(/\bline-clamp-2\b/);
+        expect(q("live-now-title").className).not.toMatch(/\btext-hd-h2\b/);
+        expect(q("live-now-title").getAttribute("title")).toBe("Show 2");
         expect(q("live-now-meta").textContent).toBe("with Guest 2 · 1992");
         expect(q("live-time-left").textContent).toBe("−1:59:59");
         const count = q("listen-count");
