@@ -71,11 +71,11 @@ describe("a new visitor's first order (src/lib/library/first-sort.ts)", () => {
     window.matchMedia = real;
   });
 
-  it("control: a phone keeps newest first (left alone until the look split's verdict)", async () => {
+  it("a phone opens on Most played too (since the look split's verdict, 2026-12-17)", async () => {
     width = 390;
     mount();
     await settle();
-    expect(api!.sortMode).toBe("date");
+    expect(api!.sortMode).toBe("played");
   });
 
   it("no stored sort and no history: opens on Most played, and does not store it", async () => {

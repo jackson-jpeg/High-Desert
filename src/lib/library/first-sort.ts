@@ -10,8 +10,9 @@
  * once this browser has a listening history, a Library with no stored sort
  * opens newest first again.
  *
- * Desktop only: phones are sent to /live on arrival, and are left alone until
- * the phone look split's verdict (2026-12-02, docs/funnel.md).
+ * Phones too since 2026-12-17: they were left alone until the phone look
+ * split's verdict (docs/funnel.md), which found no winner. A phone's first
+ * visit to / still goes to /live; this is the Library it reaches from there.
  */
 
 import type { SortMode } from "./filter-episodes";
@@ -24,13 +25,11 @@ export interface FirstSortInputs {
   stored: SortMode | null;
   /** This browser has any saved position or history entry. */
   hasHistory: boolean;
-  /** At least the app's desktop width (768 px), read when the Library mounts. */
-  isDesktop: boolean;
 }
 
 /** The sort to open on, or null to keep the render's default ("date"). Pure. */
 export function firstSort(i: FirstSortInputs): SortMode | null {
   if (i.stored) return i.stored;
-  if (!i.hasHistory && i.isDesktop) return NEW_VISITOR_SORT;
+  if (!i.hasHistory) return NEW_VISITOR_SORT;
   return null;
 }
