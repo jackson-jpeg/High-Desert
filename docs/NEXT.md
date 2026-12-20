@@ -107,7 +107,7 @@ Not read by the foreman (it has no date gate, so these sat at the top of the Que
 
 Each has an Inbox item; nothing to build until the lead answers. The foreman should skip these.
 
-- [ ] **The returning-visitor rule (the lead said yes, 2026-12-20):** excuse a same-origin request only when the browser cancelled it because the page navigated away; a real 4xx/5xx or failed load still fails. On a branch, with a test that a real failure still fails. Handoff: `docs/sessions/handoff-2026-12-20-views.md`.
+- [ ] **The returning-visitor rule, built 2026-12-20 on branch `returning-cancelled`** (worktree `/root/hd-rv`): one rule (`cutByNavigation`) replaces the path lists: a same-origin cut-off read is excused only while the check navigates, and only if its URL got no 4xx/5xx and no real load failure. Scripts only (no web deploy): merge to main once its checks pass and the lead OKs.
 
 ## Needs Jackson
 

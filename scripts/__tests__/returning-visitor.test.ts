@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { judgeRevisit, parseArgs, summary, NAVIGATION_NOISE, keepEvidence, KEEP_FAILURES } from "../returning-visitor.mjs";
+import { judgeRevisit, parseArgs, summary, NAV_SLACK_MS, keepEvidence, KEEP_FAILURES } from "../returning-visitor.mjs";
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -46,18 +46,57 @@ describe("judgeRevisit", () => {
     expect(v.problems.join("; ")).toMatch(problem);
   });
 
-  it("WebKit's cut-off unload beacon is navigation noise, any other error is not", () => {
-    const beacon = "Fetch API cannot load http://127.0.0.1:3003/api/stats/stop due to access control checks.";
-    expect(NAVIGATION_NOISE.test(beacon)).toBe(true);
-    expect(judgeRevisit({ ...good, pageErrors: [beacon] }).ok).toBe(true);
-    expect(judgeRevisit({ ...good, pageErrors: [beacon, "ChunkLoadError"] }).ok).toBe(false);
+  // The general rule (the lead, 2026-12-20): a same-origin read the check's
+  // own navigation cut off is noise; nothing else is.
+  const origin = "http://127.0.0.1:3003";
+  const nav = { origin, navigations: [{ from: 1_000, to: 2_000 }] };
+  const cut = (pathAndQuery: string) => `Fetch API cannot load ${origin}${pathAndQuery} due to access control checks.`;
+  const during = (errors: string[], at = 1_500) => ({ ...good, ...nav, pageErrors: errors, pageErrorTimes: errors.map(() => at) });
+
+  it("a same-origin read cut off while the check navigates is noise, whatever its path (every one that rolled back a deploy)", () => {
+    for (const p of [
+      "/api/stats/stop",
+      "/api/live/time",
+      "/api/live/schedule",
+      "/api/archive/health",
+      "/live-api/requests",
+      "/request-line?_rsc=abc12",
+      "/sw.js?v=e923c18",
+      "/api/live/day?day=2026-12-01",
+    ]) {
+      expect(judgeRevisit(during([cut(p)])).ok, p).toBe(true);
+    }
+    expect(judgeRevisit(during([cut("/api/stats/now"), cut("/api/stats/community")])).ok).toBe(true);
   });
 
-  it("the clock sync cut off by the navigation is noise; another live route is not", () => {
-    const clock = "Fetch API cannot load http://127.0.0.1:3003/api/live/time due to access control checks.";
-    expect(judgeRevisit({ ...good, pageErrors: [clock] }).ok).toBe(true);
-    const vote = "Fetch API cannot load http://127.0.0.1:3003/api/live/guest-down due to access control checks.";
-    expect(judgeRevisit({ ...good, pageErrors: [vote] }).ok).toBe(false);
+  it("the same error outside a navigation fails: the page lost a read while it sat still", () => {
+    expect(judgeRevisit(during([cut("/api/stats/now")], 5_000)).ok).toBe(false);
+    expect(judgeRevisit(during([cut("/api/stats/now")], 500)).ok).toBe(false);
+    // Just after the load, inside the slack for event delivery; past it, judged.
+    expect(judgeRevisit(during([cut("/api/stats/now")], 2_000 + NAV_SLACK_MS)).ok).toBe(true);
+    expect(judgeRevisit(during([cut("/api/stats/now")], 2_001 + NAV_SLACK_MS)).ok).toBe(false);
+  });
+
+  it("a real failure still fails: a 4xx or 5xx answer, or a load that failed for any reason but a cancellation", () => {
+    const url = `${origin}/api/stats/now`;
+    for (const status of [500, 503, 404, 429]) {
+      expect(judgeRevisit({ ...during([cut("/api/stats/now")]), badResponses: [`${status} ${url}`] }).ok, String(status)).toBe(false);
+    }
+    expect(judgeRevisit({ ...during([cut("/api/stats/now")]), failedRequests: [`${url} Could not connect to the server.`] }).ok).toBe(false);
+    expect(judgeRevisit({ ...during([cut("/api/stats/now")]), failedRequests: [`${url} net::ERR_CONNECTION_REFUSED`] }).ok).toBe(false);
+    // Control: the browser's own cancellation, and another URL's 500, leave it noise.
+    expect(judgeRevisit({ ...during([cut("/api/stats/now")]), failedRequests: [`${url} cancelled`] }).ok).toBe(true);
+    expect(judgeRevisit({ ...during([cut("/api/stats/now")]), failedRequests: [`${url} net::ERR_ABORTED`] }).ok).toBe(true);
+    expect(judgeRevisit({ ...during([cut("/api/stats/now")]), badResponses: [`500 ${origin}/api/stats/community`] }).ok).toBe(true);
+  });
+
+  it("another origin, another message, or no timing at all is judged", () => {
+    expect(judgeRevisit(during(["Fetch API cannot load https://archive.org/metadata/x due to access control checks."])).ok).toBe(false);
+    expect(judgeRevisit(during(["TypeError: x is undefined"])).ok).toBe(false);
+    expect(judgeRevisit(during([cut("/api/stats/now"), "ChunkLoadError"])).ok).toBe(false);
+    // A record without times (or without navigations) excuses nothing.
+    expect(judgeRevisit({ ...good, ...nav, pageErrors: [cut("/api/stats/now")] }).ok).toBe(false);
+    expect(judgeRevisit({ ...good, origin, pageErrors: [cut("/api/stats/now")], pageErrorTimes: [1_500] }).ok).toBe(false);
   });
 
   it("WebKit's closed worker is noise only when everything it cut off is an excused read (e923c18, 2026-12-15)", () => {
@@ -71,38 +110,6 @@ describe("judgeRevisit", () => {
     expect(judgeRevisit({ ...good, pageErrors: [closed], failedRequests: [] }).ok).toBe(false);
     expect(judgeRevisit({ ...good, pageErrors: [closed] }).ok).toBe(false);
     expect(judgeRevisit({ ...good, pageErrors: [closed, "TypeError: x is undefined"], failedRequests: [read] }).ok).toBe(false);
-  });
-
-  it("a Next.js RSC fetch cut off by the navigation is noise; the same page fetched plainly is not", () => {
-    const rsc = "Fetch API cannot load http://127.0.0.1:3003/request-line?_rsc=P_aoUsy0Wh8ikTP7 due to access control checks.";
-    expect(judgeRevisit({ ...good, pageErrors: [rsc] }).ok).toBe(true);
-    const plain = "Fetch API cannot load http://127.0.0.1:3003/request-line due to access control checks.";
-    expect(judgeRevisit({ ...good, pageErrors: [plain] }).ok).toBe(false);
-    expect(judgeRevisit({ ...good, pageErrors: [rsc, "TypeError: x is undefined"] }).ok).toBe(false);
-  });
-
-  it("the Library's Request Line read cut off by the navigation is noise; another chat route is not", () => {
-    const requests = "Fetch API cannot load http://127.0.0.1:3003/live-api/requests due to access control checks.";
-    expect(judgeRevisit({ ...good, pageErrors: [requests] }).ok).toBe(true);
-    const messages = "Fetch API cannot load http://127.0.0.1:3003/live-api/messages due to access control checks.";
-    expect(judgeRevisit({ ...good, pageErrors: [messages] }).ok).toBe(false);
-  });
-
-  it("the station's schedule and the archive.org probe cut off by the navigation are noise; a past day's read is not (8dedee1, 2026-12-06)", () => {
-    const sched = "Fetch API cannot load http://127.0.0.1:3003/api/live/schedule due to access control checks.";
-    const health = "Fetch API cannot load http://127.0.0.1:3003/api/archive/health due to access control checks.";
-    expect(judgeRevisit({ ...good, pageErrors: [health, sched, sched] }).ok).toBe(true);
-    const day = "Fetch API cannot load http://127.0.0.1:3003/api/live/day?day=2026-12-05 due to access control checks.";
-    expect(judgeRevisit({ ...good, pageErrors: [day] }).ok).toBe(false);
-    const search = "Fetch API cannot load http://127.0.0.1:3003/api/archive/search due to access control checks.";
-    expect(judgeRevisit({ ...good, pageErrors: [search] }).ok).toBe(false);
-  });
-
-  it("the browser's service-worker update check cut off by the navigation is noise; the worker's other files are not (5e938d5)", () => {
-    const sw = "Fetch API cannot load http://127.0.0.1:3003/sw.js?v=5e938d5 due to access control checks.";
-    expect(judgeRevisit({ ...good, pageErrors: [sw] }).ok).toBe(true);
-    const shell = "Fetch API cannot load http://127.0.0.1:3003/offline.html due to access control checks.";
-    expect(judgeRevisit({ ...good, pageErrors: [shell] }).ok).toBe(false);
   });
 });
 
