@@ -107,7 +107,7 @@ Not read by the foreman (it has no date gate, so these sat at the top of the Que
 
 Each has an Inbox item; nothing to build until the lead answers. The foreman should skip these.
 
-- [ ] **The returning-visitor rule (the lead said yes, 2026-12-20):** excuse a same-origin request only when the browser cancelled it because the page navigated away; a real 4xx/5xx or failed load still fails. On a branch, with a test that a real failure still fails. Handoff: `docs/sessions/handoff-2026-12-20-views.md`.
+- [x] The returning-visitor rule, merged 2026-12-20 (the lead's yes): `cutByNavigation` excuses a same-origin read only while the check navigates and only without a 4xx/5xx or a real load failure; WebKit 3/3 and the `--hold` control (fails) checked on production.
 
 ## Needs Jackson
 

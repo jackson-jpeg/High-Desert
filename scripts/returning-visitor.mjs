@@ -99,15 +99,58 @@ export const STATS_PATH = "/stats?tab=you";
 export const NAVIGATION_NOISE = /(?:\/api\/(?:stats\/[a-z]+|live\/(?:time|schedule)|archive\/health)|\/live-api\/requests|\/sw\.js\?v=[a-z0-9]+) due to access control checks/;
 
 /**
- * A Next.js RSC fetch (`<path>?_rsc=<id>`, a link's prefetch or a client
- * navigation) that the check's own navigation cuts off. Next's router catches
- * it: a prefetch is dropped, a navigation falls back to a full page load. The
- * Library and Stats checks above still judge whether the page loaded (deploy
- * of 8e912a4, WebKit, 2026-12-06: `/request-line?_rsc=`, the Library's link
- * to the Request Line, rolled back on this alone). A plain fetch of the same
- * path is still judged.
+ * A read the check's own navigation cut off (the lead, 2026-12-20). WebKit
+ * reports a same-origin fetch that the page's unload cancels as a page error,
+ * "... <url> due to access control checks", whether or not the app catches
+ * it; the path lists above were added one rollback at a time (8e912a4,
+ * 8dedee1, 5e938d5 and one more on 2026-12-05/06). One rule instead, and a
+ * narrow one. Such an error is navigation noise only when all of these hold:
+ *
+ * - its URL is this site's own origin (a real CORS failure is cross-origin);
+ * - it was raised while the check was navigating away, between the start of
+ *   a page.goto and its load (NAV_SLACK_MS after, for event delivery);
+ * - that URL got no 4xx or 5xx response in the revisit;
+ * - that URL did not fail to load for any reason but a cancellation.
+ *
+ * Anything else is judged: a page error with no time or no navigation round
+ * it, any other message, one whose URL got a 4xx/5xx or failed to load. The
+ * 4xx/5xx answers are kept (badResponses) as evidence; they fail the check
+ * through the page error they cause, as before.
  */
-export const RSC_NOISE = /\/[a-z0-9/-]*\?_rsc=[A-Za-z0-9_-]+ due to access control checks/;
+export const NAV_SLACK_MS = 1_000;
+// WebKit's message, as Playwright hands it over, drops the scheme:
+// "/highdesert.space/api/live/time due to access control checks." (deploy
+// evidence, 2026-12-15 and the check's own run, 2026-12-20). A full URL is
+// read as one too.
+const CUT_OFF = /(\S+) due to access control checks/;
+function cutUrl(text, origin) {
+  if (/^https?:\/\//.test(text)) return new URL(text);
+  const site = new URL(origin);
+  const bare = text.replace(/^\/{1,2}/, "");
+  if (bare !== site.host && !bare.startsWith(`${site.host}/`)) return null;
+  return new URL(bare.slice(site.host.length) || "/", site.origin);
+}
+/** A load the browser itself stopped: Chromium, WebKit and Firefox's words for it. */
+export const CANCELLED = /net::ERR_ABORTED|cancell?ed|NS_BINDING_ABORTED/i;
+
+export function cutByNavigation(r, i) {
+  const m = CUT_OFF.exec(r.pageErrors[i] ?? "");
+  const at = r.pageErrorTimes?.[i];
+  if (!m || typeof at !== "number" || !r.origin) return false;
+  let url;
+  try {
+    url = cutUrl(m[1], r.origin);
+  } catch {
+    return false;
+  }
+  if (!url || url.origin !== new URL(r.origin).origin) return false;
+  const navigating = (r.navigations ?? []).some((n) => at >= n.from && at <= n.to + NAV_SLACK_MS);
+  if (!navigating) return false;
+  const href = url.href;
+  if ((r.badResponses ?? []).some((b) => b.split(" ").slice(1).join(" ") === href)) return false;
+  const failedForReal = (r.failedRequests ?? []).some((q) => q.startsWith(`${href} `) && !CANCELLED.test(q.slice(href.length)));
+  return !failedForReal;
+}
 
 /**
  * WebKit's "Service Worker context closed": the old build's worker was torn
@@ -151,7 +194,7 @@ export async function keepEvidence(dir, record, screenshot, now = new Date()) {
 
 export function judgeRevisit(r) {
   const problems = [];
-  const pageErrors = r.pageErrors.filter((e) => !NAVIGATION_NOISE.test(e) && !RSC_NOISE.test(e) && !(e === SW_CLOSED && swClosedIsNoise(r)));
+  const pageErrors = r.pageErrors.filter((e, i) => !cutByNavigation(r, i) && !(e === SW_CLOSED && swClosedIsNoise(r)));
   if (!r.primed) problems.push("profile was never primed");
   if (r.libraryRows < 1) problems.push(`Library showed no rows within ${LIBRARY_DEADLINE_MS / 1000}s`);
   if (r.libraryTimedOut) problems.push("Library said it was taking too long");
@@ -280,6 +323,12 @@ async function revisit(opts) {
     statsMs: 0,
     statsTimedOut: false,
     pageErrors: [],
+    // When each page error came, and when the check was navigating (cutByNavigation).
+    pageErrorTimes: [],
+    navigations: [],
+    origin: new URL(opts.base).origin,
+    // Same-origin answers of 400 and over, as "<status> <url>".
+    badResponses: [],
     // Evidence, kept when the revisit fails (keepEvidence).
     loadAvg: loadavg().map((n) => Math.round(n * 100) / 100),
     consoleErrors: [],
@@ -290,7 +339,13 @@ async function revisit(opts) {
   const context = await launch(opts.browser, opts.profile);
   try {
     const page = context.pages()[0] ?? (await context.newPage());
-    page.on("pageerror", (e) => r.pageErrors.push(String(e.message ?? e).slice(0, 160)));
+    page.on("pageerror", (e) => {
+      r.pageErrors.push(String(e.message ?? e).slice(0, 160));
+      r.pageErrorTimes.push(Date.now());
+    });
+    page.on("response", (res) => {
+      if (res.status() >= 400 && new URL(res.url()).origin === r.origin && r.badResponses.length < 30) r.badResponses.push(`${res.status()} ${res.url()}`);
+    });
     page.on("console", (m) => {
       if (m.type() === "error" && r.consoleErrors.length < 30) r.consoleErrors.push(m.text().slice(0, 200));
     });
@@ -306,6 +361,7 @@ async function revisit(opts) {
 
     const t0 = Date.now();
     await page.goto(new URL("/library", opts.base).href, { waitUntil: "load", timeout: LIBRARY_DEADLINE_MS });
+    r.navigations.push({ from: t0, to: Date.now() });
     r.swControlledFirstLoad = await page.evaluate(() => !!navigator.serviceWorker?.controller).catch(() => false);
     const rows = rowsOf(page).first();
     const timeout = page.getByTestId("load-timeout");
@@ -320,6 +376,7 @@ async function revisit(opts) {
 
     const t1 = Date.now();
     await page.goto(new URL(STATS_PATH, opts.base).href, { waitUntil: "load", timeout: STATS_DEADLINE_MS });
+    r.navigations.push({ from: t1, to: Date.now() });
     const stats = page.getByText("Your Listening").first();
     await Promise.race([
       stats.waitFor({ timeout: STATS_DEADLINE_MS }).catch(() => {}),

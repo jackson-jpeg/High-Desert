@@ -1207,7 +1207,10 @@ two IndexedDB reads never answered, and a hanging read never throws.
   on the live site (profiles in `/var/lib/highdesert-returning/status/`) and
   reports the last deploy's revisit. `--hold` is the control: a second tab
   holds the database and the revisit must FAIL; on the build before this
-  release it did. It never counts itself (`hd-not-counted`; a not-counted
+  release it did. **A read the check's own navigation cut off is not a failure**
+  (the lead, 2026-12-20, `cutByNavigation`): a same-origin "due to access control
+  checks" error raised while the check navigates, whose URL got no 4xx/5xx and
+  did not fail to load for real; anything else is judged. It never counts itself (`hd-not-counted`; a not-counted
   browser sends no heartbeat either).
 
 ## Long-lived tabs and the build that wrote each row (read before touching `src/services/build/`)
