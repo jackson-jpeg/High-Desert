@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/win98.css";
+@import "../styles/type.css";
 @import "../styles/crt.css";
 @import "../styles/animations.css";
 @import "../styles/radio.css";
@@ -329,7 +330,9 @@ html {
 }
 
 body {
-  font-family: var(--font-w95);
+  /* One type system (views plan item 5): the clean font for reading; the pixel
+     font only for titles and window bars (src/styles/type.css). */
+  font-family: var(--font-sans);
   font-size: var(--hd-text-14);
   background: #0A0E1A;
   color: #C0C0C0;
@@ -337,8 +340,6 @@ body {
   min-height: 100dvh;
   overflow-x: hidden;
   overscroll-behavior: none;
-  -webkit-font-smoothing: none;
-  -moz-osx-font-smoothing: unset;
 }
 
 @media (min-width: 768px) {

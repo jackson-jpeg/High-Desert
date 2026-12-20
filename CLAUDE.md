@@ -545,6 +545,12 @@ Search Console steps: `docs/show-pages.md`.
 
 ## Type scale and the text ramp — read before styling text
 
+**One type system** (views plan item 5, 2026-12-20, `src/styles/type.css`): the W95FA
+pixel font only for titles and window bars (h1, h2, title bars, menu and status bars, the
+taskbar, `.hd-pixel`); everything else, `.w98-font` and `.w98-button` included, reads in
+`--font-sans`. Small text (`micro`, `caption`, `hd-10`, `hd-11`) is never drawn at the
+`/85` dim tier. Held by `type-system.test.ts`, mutations `type-*`.
+
 **Tailwind v4's font-size namespace is `--text-*`, not `--font-size-*`.** The theme
 block in `src/app/globals.css` originally registered the scale under `--font-size-hd-*`,
 which v4 silently drops — it emitted no CSS at all, so all 694 `text-hd-*` usages across

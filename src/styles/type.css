@@ -1,0 +1,32 @@
+/*
+ * One type system (views plan item 5, Jackson 2026-11-30): the W95FA pixel
+ * font for titles and window bars only, one clean font (--font-sans) for
+ * everything else, and small text at full strength.
+ *
+ * Imported right after win98.css, whose .w98-font and .w98-button now read
+ * --font-sans: these selectors are as specific and come later, so a title
+ * bar's own .w98-font span still draws in pixels. Held by
+ * src/lib/__tests__/type-system.test.ts.
+ */
+
+/* Titles and window bars: page titles, title bars, menu and status bars, the
+   taskbar (Start and the task buttons), and anything marked .hd-pixel. */
+:is(h1, h2, .hd-pixel,
+  .w98-titlebar-gradient, .w98-titlebar-inactive-gradient,
+  .w98-menubar, .w98-menubar-dark, .w98-statusbar, .w98-statusbar-dark,
+  .hd-w98-taskbar),
+:is(h1, h2, .hd-pixel,
+  .w98-titlebar-gradient, .w98-titlebar-inactive-gradient,
+  .w98-menubar, .w98-menubar-dark, .w98-statusbar, .w98-statusbar-dark,
+  .hd-w98-taskbar) * {
+  font-family: var(--font-w95);
+  font-smooth: never;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: unset;
+}
+
+/* Small text is never dimmed (11 and 12 px): the ramp's /85 tier is for
+   larger type. Darker on Win98's gray face, brighter on Night's dark. */
+:is(.text-hd-micro, .text-hd-caption, .text-hd-10, .text-hd-11).text-bevel-dark\/85 {
+  color: var(--color-bevel-dark);
+}
