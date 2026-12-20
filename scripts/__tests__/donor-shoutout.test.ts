@@ -66,9 +66,9 @@ describe("donor shout-out", () => {
     expect(S.shoutoutText([{ name: "Ann B.", gifts: [15] }], 0)).not.toContain("special thank you");
   });
 
-  it("today's shout-out names Joseph K. down in Mel's Hole, then the rest, and points at the Supporters tab", () => {
+  it("today's shout-out thanks Nibiki on the Area 51 line first, then Joseph K. down in Mel's Hole, then the rest, and points at the Supporters tab", () => {
     const text = S.shoutoutText(S.parseSupporters(source), 0)!;
-    expect(text).toMatch(/^A special thank you to Joseph K\., down in Mel's Hole\. /);
+    expect(text).toMatch(/^A special thank you to our Area 51 Caller: Nibiki\. A special thank you to Joseph K\., down in Mel's Hole\. /);
     expect(text).toContain("Austin M., Alexandra M., Rachel B. and Craig A.");
     expect(text).toContain("highdesert.space/stats/supporters");
     expect(text.length).toBeLessThanOrEqual(500);

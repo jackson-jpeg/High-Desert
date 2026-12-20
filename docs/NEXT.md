@@ -88,8 +88,8 @@ Round 1, the five biggest improvements for listeners, chosen from the
 
 Feature work, not bug fixes, so it waits until the lead or Jackson lifts Maintenance Mode for it (2026-12-09, filed for the lead). Move a line back under `## Queue` only on their word.
 
-- [ ] **14 refused edited copies, optional:** 13 2005 shows (`art-bell-2001-to-2010`) and 2002-12-18 map out of order (parts rearranged or repeated); 3 have one weak spot check. Only if the lead wants more: support segments out of order (both `toCopy`/`toRip` and the generator assume order today). `docs/better-copies.md`.
-- [ ] **The views plan, built 2026-12-20, waiting for the lead's OK to deploy** (`docs/sessions/plan-2026-11-30-views.md`). All 8 items on branch `views-one-type` (worktree `/root/hd-views-b5`): items 1, 2, 3, 6, 7, 8 (`views-merge`), 4 (`views-one-site`) and 5 on top. Full suite, lint, typecheck, mutations, build, SEO and CSP green; shots in For Jackson (2026-12-17 and 2026-12-20 folders). Deploy `views-one-type` once, with the chat notice.
+- [x] 14 refused edited copies: skipped (the lead, 2026-12-20).
+- [ ] **The views plan, built 2026-12-20: deploy when the lead relays Jackson's yes** (held by the lead, 2026-12-20). All 8 items on branch `views-one-type` (worktree `/root/hd-views-b5`), every check green. Handoff: `docs/sessions/handoff-2026-12-20-views.md`.
 - [x] (2026-12-17, branch `views-small`) The phone Library opens on Most played for a new visitor, as desktop has since round 2. The show-page bot farm was a two-day burst (852 and 495 desktop show arrivals on 11-26 and 11-27, 1 to 41 a day since): stopped by itself, no filter built (a browser-version filter is fragile).
 - [ ] (half done 2026-12-09: `playsBySurface.show` is 21 in 7 days) (date reached 2026-11-25) `playsBySurface.show` in `/api/stats/usage?days=7` is above 0, and Search Console's Pages report shows `/shows/*` indexed (the Search Console half needs Jackson's screenshot)
 - [x] (2026-12-17) No look won (below), so the phone default stays Win98; nothing to apply.
@@ -107,7 +107,7 @@ Not read by the foreman (it has no date gate, so these sat at the top of the Que
 
 Each has an Inbox item; nothing to build until the lead answers. The foreman should skip these.
 
-- [ ] **The returning-visitor check rolled back four deploys on 2026-12-06** (8e912a4, 8dedee1, 5e938d5, and one on 12-05), each on a same-origin fetch WebKit logs as "due to access control checks" when the check's navigation cuts it off (RSC, schedule, health, sw.js), each caught or not app code. Paths are added one by one (`NAVIGATION_NOISE`). Decide: excuse any same-origin cut-off load (same-origin never fails a real CORS check) and keep judging uncaught errors and Library/Stats loading. Changes what a deploy fails on, so the lead's call.
+- [ ] **The returning-visitor rule (the lead said yes, 2026-12-20):** excuse a same-origin request only when the browser cancelled it because the page navigated away; a real 4xx/5xx or failed load still fails. On a branch, with a test that a real failure still fails. Handoff: `docs/sessions/handoff-2026-12-20-views.md`.
 
 ## Needs Jackson
 

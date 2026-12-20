@@ -15,6 +15,7 @@ export interface Supporter {
 }
 
 export const SUPPORTERS: readonly Supporter[] = [
+  { name: "Nibiki", gifts: [100] },
   { name: "Cheryl O.", gifts: [5] },
   { name: "Joseph K.", gifts: [50, 5] },
   { name: "Austin M.", gifts: [5] },
@@ -22,6 +23,13 @@ export const SUPPORTERS: readonly Supporter[] = [
   { name: "Rachel B.", gifts: [10] },
   { name: "Craig A.", gifts: [5] },
 ];
+
+/**
+ * Supporters thanked by their listener username instead of a first name and
+ * initial, because that is the name they gave (Nibiki, 2026-12-17, the lead:
+ * "show the username only, never a real name"). Exact names only.
+ */
+export const USERNAMES: ReadonlySet<string> = new Set(["Nibiki"]);
 
 export type TierId = "area51" | "mels-hole" | "wild-card" | "first-time";
 
