@@ -90,6 +90,14 @@ describe("judgeRevisit", () => {
     expect(judgeRevisit({ ...during([cut("/api/stats/now")]), badResponses: [`500 ${origin}/api/stats/community`] }).ok).toBe(true);
   });
 
+  it("WebKit's own wording, the scheme dropped, is read the same (the check's run on production, 2026-12-20)", () => {
+    const webkit = (p: string) => `/127.0.0.1:3003${p} due to access control checks.`;
+    expect(judgeRevisit(during([webkit("/api/live/time"), webkit("/api/stats/stop")])).ok).toBe(true);
+    expect(judgeRevisit({ ...during([webkit("/api/stats/now")]), badResponses: [`503 ${origin}/api/stats/now`] }).ok).toBe(false);
+    expect(judgeRevisit(during(["/archive.org/metadata/x due to access control checks."])).ok).toBe(false);
+    expect(judgeRevisit(during(["/127.0.0.1:3003.evil.example/x due to access control checks."])).ok).toBe(false);
+  });
+
   it("another origin, another message, or no timing at all is judged", () => {
     expect(judgeRevisit(during(["Fetch API cannot load https://archive.org/metadata/x due to access control checks."])).ok).toBe(false);
     expect(judgeRevisit(during(["TypeError: x is undefined"])).ok).toBe(false);

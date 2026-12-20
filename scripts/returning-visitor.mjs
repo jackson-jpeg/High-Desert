@@ -118,7 +118,18 @@ export const NAVIGATION_NOISE = /(?:\/api\/(?:stats\/[a-z]+|live\/(?:time|schedu
  * through the page error they cause, as before.
  */
 export const NAV_SLACK_MS = 1_000;
-const CUT_OFF = /(https?:\/\/\S+?) due to access control checks/;
+// WebKit's message, as Playwright hands it over, drops the scheme:
+// "/highdesert.space/api/live/time due to access control checks." (deploy
+// evidence, 2026-12-15 and the check's own run, 2026-12-20). A full URL is
+// read as one too.
+const CUT_OFF = /(\S+) due to access control checks/;
+function cutUrl(text, origin) {
+  if (/^https?:\/\//.test(text)) return new URL(text);
+  const site = new URL(origin);
+  const bare = text.replace(/^\/{1,2}/, "");
+  if (bare !== site.host && !bare.startsWith(`${site.host}/`)) return null;
+  return new URL(bare.slice(site.host.length) || "/", site.origin);
+}
 /** A load the browser itself stopped: Chromium, WebKit and Firefox's words for it. */
 export const CANCELLED = /net::ERR_ABORTED|cancell?ed|NS_BINDING_ABORTED/i;
 
@@ -128,11 +139,11 @@ export function cutByNavigation(r, i) {
   if (!m || typeof at !== "number" || !r.origin) return false;
   let url;
   try {
-    url = new URL(m[1]);
+    url = cutUrl(m[1], r.origin);
   } catch {
     return false;
   }
-  if (url.origin !== new URL(r.origin).origin) return false;
+  if (!url || url.origin !== new URL(r.origin).origin) return false;
   const navigating = (r.navigations ?? []).some((n) => at >= n.from && at <= n.to + NAV_SLACK_MS);
   if (!navigating) return false;
   const href = url.href;

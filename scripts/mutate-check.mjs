@@ -9501,6 +9501,14 @@ export const MUTATIONS = [
     why: "a returning visitor's empty Library would pass the post-deploy check",
   },
   {
+    id: "returning-cut-webkit-wording",
+    test: "scripts/__tests__/returning-visitor.test.ts",
+    file: "scripts/returning-visitor.mjs",
+    find: "  if (/^https?:\\/\\//.test(text)) return new URL(text);\n",
+    replace: "  return new URL(text);\n",
+    why: "WebKit's real message has no scheme: every cut-off read would fail the check again, as on production 2026-12-20",
+  },
+  {
     id: "returning-cut-same-origin",
     test: "scripts/__tests__/returning-visitor.test.ts",
     file: "scripts/returning-visitor.mjs",
