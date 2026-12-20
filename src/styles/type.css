@@ -25,6 +25,20 @@
   -moz-osx-font-smoothing: unset;
 }
 
+/* Win98's windows whose title bar is drawn by CSS (a ::before with the
+   window's name, look-win98.css and show-pages.css): the show, guest, topic,
+   archive and Tonight windows, the welcome window, the error page and the
+   look page. */
+html[data-look="win98"] :is(.hd-show-article,
+  div[data-hydrated] > main,
+  .min-h-screen.bg-midnight > .glass-heavy.p-8,
+  .hd-look-page > *)::before {
+  font-family: var(--font-w95);
+  font-smooth: never;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: unset;
+}
+
 /* Small text is never dimmed (11 and 12 px): the ramp's /85 tier is for
    larger type. Darker on Win98's gray face, brighter on Night's dark. */
 :is(.text-hd-micro, .text-hd-caption, .text-hd-10, .text-hd-11).text-bevel-dark\/85 {

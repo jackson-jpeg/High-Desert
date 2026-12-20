@@ -516,6 +516,14 @@ export const MUTATIONS = [
     why: "11 and 12 px text was dimmed again, under the contrast the plan asked for",
   },
   {
+    id: "type-css-title-bars-pixel",
+    test: "src/lib/__tests__/type-system.test.ts",
+    file: "src/styles/type.css",
+    find: "html[data-look=\"win98\"] :is(.hd-show-article,\n",
+    replace: "html[data-look=\"win98\"] :is(\n",
+    why: "the show, guest, topic, archive and Tonight windows' title bars fell to the reading font",
+  },
+  {
     id: "phone-rail-floats",
     test: "src/components/library/__tests__/timeline-rail.test.tsx",
     file: "src/components/library/TimelineView.tsx",

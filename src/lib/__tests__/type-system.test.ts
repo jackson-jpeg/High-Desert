@@ -79,6 +79,27 @@ describe("one type system", () => {
     }
   });
 
+  it("every window title bar drawn by CSS (a ::before with the window's name) is in the pixel font too", () => {
+    const at = type.indexOf(")::before {");
+    expect(at).toBeGreaterThan(0);
+    const head = type.slice(type.lastIndexOf("*/", at), at);
+    expect(type.slice(at, type.indexOf("}", at))).toMatch(/font-family: var\(--font-w95\);/);
+    // Every title bar the looks draw with a name: its element is in the list.
+    const named = ["src/styles/look-win98.css", "src/styles/show-pages.css"].flatMap((f) => {
+      const css = read(f);
+      return [...css.matchAll(/([^{}]+)\{[^}]*content: "High Desert[^"]*"|([^{}]+)\{[^}]*content: "(?:Welcome to High Desert|Display Properties)"/g)].map((m) =>
+        (m[1] ?? m[2]).trim(),
+      );
+    });
+    expect(named.length).toBeGreaterThanOrEqual(8);
+    for (const sel of named) {
+      const covered = [".hd-show-article", "div[data-hydrated] > main", ".min-h-screen.bg-midnight > .glass-heavy.p-8", ".hd-look-page > *"].some(
+        (k) => sel.includes(k) && head.includes(k),
+      );
+      expect(covered, sel).toBe(true);
+    }
+  });
+
   it("type.css comes right after win98.css, so a title bar's .w98-font span is still drawn in pixels", () => {
     const imports = [
       ...globals.matchAll(/@import "\.\.\/styles\/([a-z0-9-]+)\.css";/g),
