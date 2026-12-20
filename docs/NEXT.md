@@ -88,12 +88,12 @@ Round 1, the five biggest improvements for listeners, chosen from the
 
 Feature work, not bug fixes, so it waits until the lead or Jackson lifts Maintenance Mode for it (2026-12-09, filed for the lead). Move a line back under `## Queue` only on their word.
 
-- [ ] **14 refused edited copies, optional:** 13 2005 shows (`art-bell-2001-to-2010`) and 2002-12-18 map out of order (parts rearranged or repeated); 3 have one weak spot check. Only if the lead wants more: support segments out of order (both `toCopy`/`toRip` and the generator assume order today). `docs/better-copies.md`.
-- [ ] **Next (2026-11-30):** the approved views plan in batches from Thursday 2026-12-03 (the lead: the weekly Claude limit is tight; `docs/sessions/plan-2026-11-30-views.md`, worktree `/root/hd-views`); part B is live as `5aa127d`. Skipping report: `docs/sessions/2026-11-30-skipping.md` (test Level on a low-end Android).
-- [ ] After 2026-12-02 (with the look split's verdict): the phone Library's first order (Most played, as desktop has had since round 2); and the desktop show-page "arrivals", a bot farm (six old Chrome user agents), kept out of the counts
+- [x] 14 refused edited copies: skipped (the lead, 2026-12-20).
+- [ ] **The views plan, built 2026-12-20: deploy when the lead relays Jackson's yes** (held by the lead, 2026-12-20). All 8 items on branch `views-one-type` (worktree `/root/hd-views-b5`), every check green. Handoff: `docs/sessions/handoff-2026-12-20-views.md`.
+- [x] (2026-12-17, branch `views-small`) The phone Library opens on Most played for a new visitor, as desktop has since round 2. The show-page bot farm was a two-day burst (852 and 495 desktop show arrivals on 11-26 and 11-27, 1 to 41 a day since): stopped by itself, no filter built (a browser-version filter is fragile).
 - [ ] (half done 2026-12-09: `playsBySurface.show` is 21 in 7 days) (date reached 2026-11-25) `playsBySurface.show` in `/api/stats/usage?days=7` is above 0, and Search Console's Pages report shows `/shows/*` indexed (the Search Console half needs Jackson's screenshot)
-- [ ] Not before 2026-12-02, after the verdict below: apply it as the phone default if one look wins, both looks kept (round 2, item 5)
-- [ ] Not before 2026-12-02: read the phone look split (`docs/funnel.md`, "The phone look split", the psql query there): Live, tune-in and return per look, phones, cohorts 2026-11-18 to 2026-12-01. Write the verdict there and remove `LOOK_SPLIT_SCRIPT` from the head (it does nothing after the window, but it is dead code)
+- [x] (2026-12-17) No look won (below), so the phone default stays Win98; nothing to apply.
+- [x] (2026-12-17, branch `views-small`) The phone look split read: no winner on 270 phones (tune-in 38% Night vs 32% Win98, z 1.0; return 24% vs 21%). Verdict in `docs/funnel.md`; the split's code removed.
 
 ## Waiting for a date
 
@@ -107,7 +107,7 @@ Not read by the foreman (it has no date gate, so these sat at the top of the Que
 
 Each has an Inbox item; nothing to build until the lead answers. The foreman should skip these.
 
-- [ ] **The returning-visitor check rolled back four deploys on 2026-12-06** (8e912a4, 8dedee1, 5e938d5, and one on 12-05), each on a same-origin fetch WebKit logs as "due to access control checks" when the check's navigation cuts it off (RSC, schedule, health, sw.js), each caught or not app code. Paths are added one by one (`NAVIGATION_NOISE`). Decide: excuse any same-origin cut-off load (same-origin never fails a real CORS check) and keep judging uncaught errors and Library/Stats loading. Changes what a deploy fails on, so the lead's call.
+- [ ] **The returning-visitor rule (the lead said yes, 2026-12-20):** excuse a same-origin request only when the browser cancelled it because the page navigated away; a real 4xx/5xx or failed load still fails. On a branch, with a test that a real failure still fails. Handoff: `docs/sessions/handoff-2026-12-20-views.md`.
 
 ## Needs Jackson
 
