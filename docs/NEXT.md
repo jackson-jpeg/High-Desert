@@ -107,7 +107,7 @@ Not read by the foreman (it has no date gate, so these sat at the top of the Que
 
 Each has an Inbox item; nothing to build until the lead answers. The foreman should skip these.
 
-- [ ] **The returning-visitor rule, built 2026-12-20 on branch `returning-cancelled`** (worktree `/root/hd-rv`): one rule (`cutByNavigation`) replaces the path lists: a same-origin cut-off read is excused only while the check navigates, and only if its URL got no 4xx/5xx and no real load failure. Scripts only (no web deploy): merge to main once its checks pass and the lead OKs.
+- [x] The returning-visitor rule, merged 2026-12-20 (the lead's yes): `cutByNavigation` excuses a same-origin read only while the check navigates and only without a 4xx/5xx or a real load failure; WebKit 3/3 and the `--hold` control (fails) checked on production.
 
 ## Needs Jackson
 
