@@ -76,13 +76,13 @@ export function ShowShell({ children }: { children: ReactNode }) {
           <div className="hd-show-ways flex flex-wrap gap-2">
             <Link
               href="/live"
-              className="hd-show-way hd-show-way-live w98-raised-dark bg-raised-surface w98-font text-hd-body text-desert-amber px-3 min-h-touch inline-flex items-center"
+              className="hd-show-way hd-show-way-live w98-raised-dark bg-raised-surface w98-font text-hd-body text-desert-amber px-3 min-h-touch inline-flex items-center whitespace-nowrap"
             >
               Listen to the station now
             </Link>
             <Link
               href="/library"
-              className="hd-show-way hd-show-way-library w98-raised-dark bg-raised-surface w98-font text-hd-body text-desktop-gray px-3 min-h-touch inline-flex items-center"
+              className="hd-show-way hd-show-way-library w98-raised-dark bg-raised-surface w98-font text-hd-body text-desktop-gray px-3 min-h-touch inline-flex items-center whitespace-nowrap"
             >
               Browse the Library
             </Link>

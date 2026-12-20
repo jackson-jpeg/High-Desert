@@ -495,8 +495,8 @@ export const MUTATIONS = [
     id: "type-title-bars-pixel",
     test: "src/lib/__tests__/type-system.test.ts",
     file: "src/styles/type.css",
-    find: "  .w98-titlebar-gradient, .w98-titlebar-inactive-gradient,\n  .w98-menubar, .w98-menubar-dark, .w98-statusbar, .w98-statusbar-dark,\n  .hd-w98-taskbar),\n:is(",
-    replace: "  .w98-menubar, .w98-menubar-dark, .w98-statusbar, .w98-statusbar-dark,\n  .hd-w98-taskbar),\n:is(",
+    find: "  .w98-titlebar-gradient, .w98-titlebar-inactive-gradient,\n  .w98-menubar, .w98-menubar-dark, .w98-statusbar, .w98-statusbar-dark,\n  .hd-w98-taskbar, .hd-show-brand),\n:is(",
+    replace: "  .w98-menubar, .w98-menubar-dark, .w98-statusbar, .w98-statusbar-dark,\n  .hd-w98-taskbar, .hd-show-brand),\n:is(",
     why: "title bars lost the pixel font: the windows read like a web page",
   },
   {

@@ -10,15 +10,16 @@
  */
 
 /* Titles and window bars: page titles, title bars, menu and status bars, the
-   taskbar (Start and the task buttons), and anything marked .hd-pixel. */
+   taskbar (Start and the task buttons), the server pages' HIGH DESERT
+   wordmark, and anything marked .hd-pixel. */
 :is(h1, h2, .hd-pixel,
   .w98-titlebar-gradient, .w98-titlebar-inactive-gradient,
   .w98-menubar, .w98-menubar-dark, .w98-statusbar, .w98-statusbar-dark,
-  .hd-w98-taskbar),
+  .hd-w98-taskbar, .hd-show-brand),
 :is(h1, h2, .hd-pixel,
   .w98-titlebar-gradient, .w98-titlebar-inactive-gradient,
   .w98-menubar, .w98-menubar-dark, .w98-statusbar, .w98-statusbar-dark,
-  .hd-w98-taskbar) * {
+  .hd-w98-taskbar, .hd-show-brand) * {
   font-family: var(--font-w95);
   font-smooth: never;
   -webkit-font-smoothing: none;

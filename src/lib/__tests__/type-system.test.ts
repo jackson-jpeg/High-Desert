@@ -70,6 +70,7 @@ describe("one type system", () => {
         ".w98-statusbar-dark",
         ".hd-w98-taskbar",
         ".hd-pixel",
+        ".hd-show-brand",
       ]) {
         expect(sel.has(s), s).toBe(true);
       }
