@@ -9512,8 +9512,8 @@ export const MUTATIONS = [
     id: "returning-cut-same-origin",
     test: "scripts/__tests__/returning-visitor.test.ts",
     file: "scripts/returning-visitor.mjs",
-    find: "  if (url.origin !== new URL(r.origin).origin) return false;\n",
-    replace: "",
+    find: "  if (!url || url.origin !== new URL(r.origin).origin) return false;\n",
+    replace: "  if (!url) return false;\n",
     why: "a cross-origin read, a real CORS failure, would be excused as the check's own navigation",
   },
   {
