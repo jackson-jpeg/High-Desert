@@ -471,7 +471,9 @@ Search Console steps: `docs/show-pages.md`.
   controls are hidden and the page's own Play and bar drive it, `ShowTransport`, "One
   player everywhere" in `docs/show-pages.md`), facts, AI summary,
   related lists (same guest, same day in other years, same category; bounded, every link
-  a real page). The root layout's boot screen is hidden by a `<style precedence>` hoisted
+  a real page). In Win98 the page sits over the app's own taskbar (`ShowTaskbar`, Start a
+  no-script `<details>`; the menu bar header hidden; views plan item 4, `docs/show-pages.md`,
+  "One site"). The root layout's boot screen is hidden by a `<style precedence>` hoisted
   into `<head>` (`NO_BOOT_CSS`); without it the page sat under `#app-loading` for 6 s, and
   forever without JavaScript. Class hooks are `hd-show-*` for the looks.
 - **Head and structured data** (`src/lib/shows/metadata.ts`, `jsonld.ts`): title

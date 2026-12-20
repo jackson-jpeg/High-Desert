@@ -124,6 +124,18 @@ moves the element, and with JavaScript off the native controls are the
 player). Mutations `show-transport-*`, `show-audio-hidden`,
 `show-noscript-native-audio`, `show-page-transport`, `seo-show-*`.
 
+## One site (2026-12-20)
+
+Views plan item 4 (Jackson, 2026-11-30): in Win98 the server pages (show,
+guest, topic, year, Tonight, the Request Line, privacy) open inside the app's
+own desktop and taskbar. `ShowShell` renders `ShowTaskbar`: the app's task
+buttons (`tasksFor()`, `src/components/looks/win98/tasks.ts`, shared with the
+app's `Taskbar`) as links, and Start as a `<details>` menu (`SHOW_START_LINKS`),
+which opens with no script. Win98 hides the old menu bar header
+(`show-pages.css`); every header link is in Start or a task button, which
+`one-site.test.tsx` holds. Night, and a page with no look, keep the header and
+draw no bar. Still server HTML: no script in the shell. Mutations `one-site-*`.
+
 ## Head
 
 `src/lib/shows/metadata.ts`:
