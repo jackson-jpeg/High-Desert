@@ -99,10 +99,12 @@ describe("no em dashes in user-facing copy", () => {
     expect(dashesInCode("sample.tsx", sample).map((h) => h.split(":")[1].split(" ")[0])).toEqual(["2", "3", "4", "5", "6", "7"]);
   });
 
+  // It parses every source file: 6.6 s on a loaded box (2026-12-17, 12-20) against
+  // vitest's 5 s default, a timeout with nothing found.
   it("no string, template or JSX text in the source contains one", () => {
     const hits = SOURCES.flatMap((f) => dashesInCode(f, readFileSync(f, "utf8")));
     expect(hits).toEqual([]);
-  });
+  }, 30_000);
 
   it("the web manifest has none", () => {
     const manifest = JSON.parse(readFileSync(path.join(ROOT, "public/manifest.json"), "utf8"));
