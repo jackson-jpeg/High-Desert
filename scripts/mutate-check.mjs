@@ -500,6 +500,14 @@ export const MUTATIONS = [
     why: "the show page's intro band filled a phone's first screen",
   },
   {
+    id: "more-icons-one-style",
+    test: "src/components/mobile/__tests__/menu-icons.test.ts",
+    file: "src/components/mobile/MobileMenuSheet.tsx",
+    find: "[\"recent\", \"Recently played\", \"\\u25F7\"]",
+    replace: "[\"recent\", \"Recently played\", \"\\u{1F553}\"]",
+    why: "More mixed colour emoji calendars and clocks with text glyphs",
+  },
+  {
     id: "views-b1-list-under-toolbar",
     test: "src/components/library/__tests__/library-list-first.test.tsx",
     file: "src/app/[look]/(desktop)/library/page.tsx",
@@ -10618,8 +10626,8 @@ export const MUTATIONS = [
     id: "lines-night-message-own-line",
     test: "src/components/live/__tests__/live-chat.test.tsx",
     file: "src/components/live/LiveChat.tsx",
-    find: `      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0 min-w-0" data-testid="call-head">`,
-    replace: `      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0 min-w-0">`,
+    find: "      <div className=\"flex items-baseline gap-x-2 gap-y-0 min-w-0\" data-testid=\"call-head\">",
+    replace: "      <div className=\"flex items-baseline gap-x-2 gap-y-0 min-w-0\">",
     why: "the call's head line is what puts name, place, line and time apart from the message",
   },
   {
