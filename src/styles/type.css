@@ -46,14 +46,24 @@ html[data-look="win98"] :is(.hd-show-article,
   color: var(--color-bevel-dark);
 }
 
-/* A show's name on a phone reads in the one font, never in pixels (the lead
-   for Jackson, 2026-12-21: the Live hero's title was "in the odd pixel font",
-   matching nothing around it). Window bars and page titles keep W95FA. */
-@media (max-width: 767px) {
-  :is(h1, h2).hd-show-name,
-  :is(h1, h2).hd-show-name * {
+/* A phone reads in one font (the lead for Jackson, 2026-12-21: the Live
+   hero's show title, the show page's "with ...", the Stats card headers and
+   Display's heading were "in the odd pixel font", matching nothing around
+   them). The pixel face is a desktop's, for its window bars and titles. */
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
+  :is(h1, h2, .hd-pixel,
+    .w98-titlebar-gradient, .w98-titlebar-inactive-gradient,
+    .w98-menubar, .w98-menubar-dark, .w98-statusbar, .w98-statusbar-dark,
+    .hd-w98-taskbar, .hd-show-brand),
+  :is(h1, h2, .hd-pixel,
+    .w98-titlebar-gradient, .w98-titlebar-inactive-gradient,
+    .w98-menubar, .w98-menubar-dark, .w98-statusbar, .w98-statusbar-dark,
+    .hd-w98-taskbar, .hd-show-brand) *,
+  html[data-look="win98"] :is(.hd-show-article,
+    div[data-hydrated] > main,
+    .min-h-screen.bg-midnight > .glass-heavy.p-8,
+    .hd-look-page > *)::before {
     font-family: var(--font-sans);
-    font-weight: 700;
     -webkit-font-smoothing: auto;
     -moz-osx-font-smoothing: auto;
   }

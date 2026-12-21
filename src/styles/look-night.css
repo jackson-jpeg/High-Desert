@@ -165,7 +165,7 @@ html[data-look="night"] {
     background: var(--cl-hover);
     color: var(--hd-chrome-light);
   }
-  @media (min-width: 768px) {
+  @media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
     .w98-titlebar-gradient .w98-button,
     .w98-titlebar-inactive-gradient .w98-button {
       width: 24px;
@@ -249,7 +249,7 @@ html[data-look="night"] {
   /* ==========================================================
      The shell's navigation: desktop tabs, phone tab bar.
      ========================================================== */
-  @media (min-width: 768px) {
+  @media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
     nav:has(+ #hd-main) {
       background: transparent;
       backdrop-filter: none;
@@ -271,7 +271,7 @@ html[data-look="night"] {
       border-bottom-color: var(--hd-amber);
     }
   }
-  @media (max-width: 767px) {
+  @media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
     nav:has(+ #hd-main) {
       background: color-mix(in srgb, var(--hd-midnight) 90%, transparent);
       backdrop-filter: blur(18px) saturate(1.2);
@@ -347,7 +347,7 @@ html[data-look="night"] {
     background: var(--cl-accent-soft);
     border-radius: var(--cl-r-s);
   }
-  @media (max-width: 767px) {
+  @media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
     /* Off the search box: above the mini player and the tab bar. */
     .hd-look-switcher {
       top: auto;
@@ -378,14 +378,14 @@ html[data-look="night"] {
     outline: none;
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 3px var(--cl-accent-soft);
   }
-  @media (min-width: 768px) {
+  @media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
     input.w98-inset-dark {
       min-height: 34px;
       padding: 6px 10px;
       font-size: var(--hd-text-13);
     }
   }
-  @media (max-width: 767px) {
+  @media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
     input.w98-inset-dark {
       padding: 10px 12px;
       border-radius: var(--cl-r);
@@ -432,7 +432,7 @@ html[data-look="night"] {
     background: var(--hd-well);
     color: var(--hd-chrome-light);
   }
-  @media (min-width: 768px) {
+  @media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
     #hd-main .hd-lib-menu {
       font-size: var(--hd-text-12);
       height: 32px;
@@ -493,7 +493,7 @@ html[data-look="night"] {
     background: var(--cl-accent-soft);
     color: var(--hd-amber);
   }
-  @media (max-width: 767px) {
+  @media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
     /* Beside the search on a phone. */
     .hd-library-modebar {
       padding: 0;
@@ -503,7 +503,7 @@ html[data-look="night"] {
       padding: 6px var(--cl-3);
     }
   }
-  @media (min-width: 768px) {
+  @media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
     .hd-view-switch-option {
       font-size: var(--hd-text-12);
       padding: 4px var(--cl-3);
@@ -527,7 +527,7 @@ html[data-look="night"] {
     background: var(--cl-accent-soft);
     color: var(--hd-amber);
   }
-  @media (min-width: 768px) {
+  @media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
     #hd-main button[class*="hover:bg-title-bar-blue/10"][class*="whitespace-nowrap"][class*="text-hd-12"] {
       padding: 3px 10px;
     }
@@ -542,7 +542,7 @@ html[data-look="night"] {
   #hd-main div[class*="md:max-h-[100px]"] > div > button:nth-of-type(n + 3) {
     display: none;
   }
-  @media (min-width: 768px) {
+  @media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
     #hd-main div[class*="md:w-[220px]"] {
       width: 260px;
     }
@@ -562,7 +562,7 @@ html[data-look="night"] {
     border-bottom: 1px solid var(--cl-line);
     padding: 6px var(--cl-4);
   }
-  @media (max-width: 767px) {
+  @media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
     #hd-main [data-testid="rail-header"] {
       padding: 2px var(--cl-4);
     }
@@ -587,7 +587,7 @@ html[data-look="night"] {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
-  @media (min-width: 768px) {
+  @media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
     #hd-main [data-episode-listbox] [role="option"] {
       border: 0;
       border-bottom: 1px solid var(--cl-line);
@@ -600,7 +600,7 @@ html[data-look="night"] {
       background: var(--cl-hover);
     }
   }
-  @media (max-width: 767px) {
+  @media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
     #hd-main [data-episode-listbox] [role="option"] {
       height: calc(100% - 6px);
       border: 1px solid var(--cl-line);
@@ -626,7 +626,7 @@ html[data-look="night"] {
   /* ==========================================================
      The detail panel (desktop sidebar, phone sheet).
      ========================================================== */
-  @media (min-width: 768px) {
+  @media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
     #hd-main div[class*="md:w-[280px]"] {
       width: 320px;
       border-left: 1px solid var(--cl-line);
@@ -640,7 +640,7 @@ html[data-look="night"] {
       -webkit-backdrop-filter: none;
     }
   }
-  @media (max-width: 767px) {
+  @media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
     #hd-main div[class*="md:w-[280px]"] > .w98-raised-dark {
       border-radius: 16px 16px 0 0;
       border-color: var(--cl-line-strong);
@@ -704,7 +704,7 @@ html[data-look="night"] {
   .hd-dial-onair:empty {
     display: none;
   }
-  @media (max-width: 767px) {
+  @media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
     .hd-dial {
       padding: var(--cl-2) var(--cl-3) var(--cl-4);
       gap: var(--cl-2);
@@ -994,7 +994,7 @@ html[data-look="night"] {
     padding-bottom: calc(var(--cl-5) + var(--safe-bottom));
     line-height: 1.6;
   }
-  @media (max-width: 767px) {
+  @media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
     .hd-show-article {
       padding: var(--cl-4);
       border-radius: var(--cl-r);
@@ -1030,7 +1030,7 @@ html[data-look="night"] {
     text-align: center;
   }
   /* A centred dialog on a phone keeps a gutter and its corners. */
-  @media (max-width: 767px) {
+  @media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
     .fixed.inset-0.z-50.flex.items-center.justify-center > .relative.animate-dialog {
       max-width: calc(100vw - 2 * var(--cl-4));
     }
@@ -1059,7 +1059,7 @@ html[data-look="night"] {
     border-color: var(--cl-accent-line);
     background-image: linear-gradient(var(--cl-accent-soft), var(--cl-accent-soft));
   }
-  @media (max-width: 767px) {
+  @media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
     div[role="status"].fixed.top-0.inset-x-0.z-50 {
       white-space: normal;
       text-align: center;
@@ -1080,7 +1080,7 @@ html[data-look="night"] {
 
   /* The error screens (error.tsx): a window like any other; on a phone
      its buttons are full tap targets. */
-  @media (max-width: 767px) {
+  @media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
     .w98-raised-dark:has(> .w98-titlebar-gradient) .justify-end > button {
       min-height: 44px;
       flex: 1;
@@ -1187,7 +1187,7 @@ html[data-look="night"] .hd-dsp-night .hd-dsp-explainer {
   font-size: var(--hd-text-12);
 }
 
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   html[data-look="night"] .hd-dsp-night .hd-dsp-switch {
     min-height: 44px;
     min-width: 116px;
@@ -1199,4 +1199,12 @@ html[data-look="night"] .hd-dsp-night .hd-dsp-explainer {
 html[data-look="night"] .hd-dsp-night.hd-dsp-compact .hd-dsp-title,
 html[data-look="night"] .hd-dsp-night.hd-dsp-compact .hd-dsp-line {
   display: none;
+}
+
+/* The phone lines' sheet is opaque (2026-12-21: in WebKit the Live screen
+   and the tab labels read through its glass). */
+html[data-look="night"] .hd-lines-sheet {
+  background: var(--hd-raised);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }

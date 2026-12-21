@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cn } from "@/lib/utils/cn";
 import { FlipClock } from "@/components/request-line/FlipClock";
 import { breadcrumbJsonLd, jsonLdScript, requestLineCrumbs, requestLineJsonLd } from "@/lib/shows/jsonld";
 import { formatStationTime } from "@/lib/live/format";
@@ -75,12 +76,13 @@ export function RequestLineView({ page, available, now }: { page: ReturnType<typ
             ) : (
               <p className="text-hd-body text-desktop-gray mt-1">Nobody put in a request today, so a fan favorite plays at {requestHourLabel(today)} Pacific.</p>
             )}
-            <p className="text-hd-caption mt-1">
-              <Link href={tonightPath(today)} className={link}>
+            {/* Two links side by side, each its own target; on a phone they
+                stack rather than wrap one into the other (2026-12-21). */}
+            <p className="text-hd-caption mt-1 flex flex-wrap items-center gap-x-4">
+              <Link href={tonightPath(today)} className={cn(link, "min-h-touch md:min-h-0 inline-flex items-center")}>
                 The whole program for {tonightDate(today)}
-              </Link>{" "}
-              ·{" "}
-              <Link href="/live" className={link}>
+              </Link>
+              <Link href="/live" className={cn(link, "min-h-touch md:min-h-0 inline-flex items-center")}>
                 Listen live
               </Link>
             </p>

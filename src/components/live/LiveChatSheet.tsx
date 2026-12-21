@@ -92,7 +92,7 @@ export function LiveChatSheet({
         data-testid="live-chat-sheet"
         className={cn(
           "hd-focus-host fixed inset-x-0 z-50 flex flex-col outline-none",
-          "glass-light rounded-t-xl animate-glass-sheet",
+          "hd-lines-sheet glass-light rounded-t-xl animate-glass-sheet",
           "pb-[var(--safe-bottom)] max-h-[85dvh]",
         )}
         style={{

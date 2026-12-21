@@ -1,4 +1,12 @@
 @import "tailwindcss";
+
+/* A phone is narrower than 768 px, or a phone on its side: a short screen
+   with a touch pointer (2026-12-21: 844x390 got the desktop's menu bar,
+   status bar and taskbar, and Night's Library showed no rows). md: and
+   max-md: follow it, and so does every hand-written @media in src/styles
+   and useIsMobile() (DESKTOP_QUERY, src/hooks/useMediaQuery.ts). */
+@custom-variant md (@media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))));
+@custom-variant max-md (@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))));
 @import "../styles/win98.css";
 @import "../styles/type.css";
 @import "../styles/crt.css";
@@ -342,7 +350,7 @@ body {
   overscroll-behavior: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
   body {
     font-size: var(--hd-text-13); /* Desktop stays at 13px; mobile inherits 14px */
   }
@@ -378,7 +386,7 @@ input:not([type="range"]) {
   outline-offset: 2px;
 }
 
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   :focus-visible {
     outline: none;
     box-shadow: 0 0 0 2px rgba(212, 168, 67, 0.4), 0 0 8px rgba(212, 168, 67, 0.15);
@@ -407,7 +415,7 @@ html .hd-focus-host:focus-visible {
    than a flat 16px !important, which pinned form fields at 16px and silently
    exempted them from the text-size setting — the one control low-vision users
    most need to reach. */
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   input, select, textarea {
     font-size: max(16px, var(--hd-text-16));
   }
@@ -448,7 +456,7 @@ html .hd-focus-host:focus-visible {
 
 /* No scrollbar takes room on a phone, in either look (2026-12-21: a desktop
    scrollbar ran down Live and Stats). Touch scrolling needs none. */
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   html[data-look] * {
     scrollbar-width: none;
   }
@@ -461,7 +469,7 @@ html .hd-focus-host:focus-visible {
 
 /* Rows that scroll sideways on a phone (the show tabs, the chips): a swipe
    moves them, and a scrollbar under them only costs the list its height. */
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   html[data-look] .hd-chip-scroll {
     scrollbar-width: none;
   }

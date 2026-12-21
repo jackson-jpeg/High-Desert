@@ -28,7 +28,15 @@ export function useMediaQuery(query: string, serverValue = false): boolean {
 }
 
 /**
- * Returns true when viewport is below Tailwind `md:` (768px).
+ * What a desktop is: 768 px wide or more, unless it is a phone on its side
+ * (a screen under 500 px tall with a touch pointer). Tailwind's `md:` is the
+ * same query (globals.css, `@custom-variant md`), and so is every
+ * hand-written `@media` in src/styles (2026-12-21: 844x390 got the desktop).
+ */
+export const DESKTOP_QUERY = "(min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))";
+
+/**
+ * Returns true when viewport is below Tailwind `md:` (see DESKTOP_QUERY).
  *
  * Desktop is the server answer (HD-037). The query is `min-width: 768px`, and
  * with the old fixed `false` server snapshot `useIsMobile()` was **true** on
@@ -38,5 +46,5 @@ export function useMediaQuery(query: string, serverValue = false): boolean {
  * not when a key or tap dismissed the splash before hydration finished.
  */
 export function useIsMobile(): boolean {
-  return !useMediaQuery("(min-width: 768px)", true);
+  return !useMediaQuery(DESKTOP_QUERY, true);
 }

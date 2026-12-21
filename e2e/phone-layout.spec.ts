@@ -1,4 +1,5 @@
 import { mkdirSync } from "node:fs";
+import { DESKTOP_QUERY } from "../src/hooks/useMediaQuery";
 import { test, expect, type Page } from "./fixtures";
 import { auditLayout, type LayoutProblem } from "./phone-layout";
 
@@ -12,8 +13,8 @@ import { auditLayout, type LayoutProblem } from "./phone-layout";
  *
  * On a phone both looks have one structure (the lead's direction): a bottom
  * tab bar, cards, no window frames, no taskbar; Win98 keeps its colours and
- * bevels. Sideways (844 x 390) is the desktop layout, held to everything but
- * the 44 px rule and the scrollbar rule, which are a phone's.
+ * bevels. Sideways (844 x 390) is a phone too: a short screen with a touch
+ * pointer gets the phone's layout (DESKTOP_QUERY).
  *
  * PHONE_SHOTS=<dir> also writes a screenshot of every state there, named
  * <look>-<browser>-<w>x<h>-<state>.png, for a person to look at.
@@ -81,7 +82,10 @@ async function check(page: Page, info: { project: { name: string } }, look: Look
   if (SHOTS) {
     await page.screenshot({ path: `${SHOTS}/${look}-${info.project.name === "iphone" ? "webkit" : "chromium"}-${vp.width}x${vp.height}-${state}.png` });
   }
-  const problems = await page.evaluate(auditLayout, { phone: vp.width < 768, scope });
+  // A phone on its side is a phone (DESKTOP_QUERY): the touch emulation
+  // gives it a coarse pointer, so the page answers for itself.
+  const phone = await page.evaluate((q) => !matchMedia(q).matches, DESKTOP_QUERY);
+  const problems = await page.evaluate(auditLayout, { phone, scope });
   return problems.length ? [`${state} at ${vp.width}x${vp.height} (${look}):\n${format(problems)}`] : [];
 }
 
@@ -107,7 +111,6 @@ for (const look of LOOKS) {
 
       test("every menu and sheet", async ({ page }, info) => {
         test.setTimeout(240_000);
-        test.skip(size.width >= 768, "the phone's menus; a desktop's are the menu bar's");
         const failures: string[] = [];
         await page.goto("/library");
         await settle(page);

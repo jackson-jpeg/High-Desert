@@ -34,7 +34,7 @@ export function siteIntro(showCount: number): string {
 
 const navLink =
   "hd-show-nav-link min-h-touch md:min-h-0 inline-flex items-center whitespace-nowrap px-2 text-hd-body text-desktop-gray hover:text-desert-amber transition-colors-fast";
-const footLink = "text-signal-blue hover:text-desktop-gray min-h-touch md:min-h-0 inline-flex items-center";
+const footLink = "text-signal-blue hover:text-desktop-gray min-h-touch min-w-touch md:min-h-0 md:min-w-0 inline-flex items-center";
 
 export function ShowShell({ children }: { children: ReactNode }) {
   const count = Number(process.env.NEXT_PUBLIC_CATALOG_COUNT || 0);

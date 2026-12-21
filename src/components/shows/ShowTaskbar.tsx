@@ -41,7 +41,7 @@ export const SHOW_START_LINKS: readonly StartLink[] = [
 
 export function ShowTaskbar() {
   return (
-    <nav aria-label="Taskbar" className="hd-show-taskbar" data-testid="show-taskbar">
+    <nav aria-label="Taskbar" className="hd-show-taskbar" data-testid="show-taskbar" data-phone-tabbar="">
       <div className="hd-w98-taskbar relative flex items-center gap-[3px] w98-font h-[calc(var(--hd-phone-bar)-1px)] md:h-[30px] px-[2px]">
         <details className="hd-show-start flex-shrink-0">
           <summary

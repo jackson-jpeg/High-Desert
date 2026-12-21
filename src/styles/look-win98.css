@@ -298,7 +298,7 @@ html[data-look="win98"] ::-webkit-scrollbar-corner {
    The phone's glass becomes gray chrome
    ============================================ */
 
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   html[data-look="win98"] .glass-heavy,
   html[data-look="win98"] .glass-medium,
   html[data-look="win98"] .glass-light {
@@ -345,7 +345,7 @@ html[data-look="win98"] #hd-main {
    content, so the content needs none of the phone's bottom padding (an
    inline style, hence !important), and the player is not lifted by the
    phone's tab-bar offset. */
-@media (min-width: 768px) {
+@media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
   html[data-look="win98"] #hd-main {
     padding-bottom: 0 !important;
   }
@@ -376,7 +376,7 @@ html[data-look="win98"] .hd-w98-taskbar-slot {
   box-shadow: inset 0 1px 0 var(--hd-chrome-lighter);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
   html[data-look="win98"] .hd-w98-taskbar-slot {
     position: relative;
     order: 99;
@@ -616,7 +616,7 @@ html[data-look="win98"] .hd-w98-hole {
   background: var(--hd-w98-earth);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
   html[data-look="win98"] .hd-w98-hole {
     width: 180px;
     height: auto;
@@ -997,7 +997,7 @@ html[data-look="win98"] .hd-w98-amp-transport-big {
   gap: 4px;
 }
 
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   html[data-look="win98"] .hd-w98-amp-small {
     min-height: 44px;
     min-width: 44px;
@@ -1131,7 +1131,7 @@ html[data-look="win98"] .hd-w98-amp-range::-moz-range-thumb {
   border: 1px solid var(--hd-ink);
 }
 
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   html[data-look="win98"] .hd-w98-amp-range {
     height: 32px;
   }
@@ -1525,7 +1525,7 @@ html[data-look="win98"]:has([aria-modal="true"]) .hd-look-switcher {
    The library on a desktop: a white ListView, as in Explorer's Details view
    ============================================ */
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
   html[data-look="win98"] div:has(> [data-episode-listbox]) {
     background: var(--hd-chrome-lighter);
     border: 1px solid;
@@ -1594,7 +1594,7 @@ html[data-look="win98"] [data-episode-listbox] [data-testid="group-header"] {
    between rows, navy when selected (the rule above), never a card.
    ============================================ */
 
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   html[data-look="win98"] div:has(> [data-episode-listbox]) {
     background: var(--hd-chrome-lighter);
   }
@@ -2074,7 +2074,7 @@ html[data-look="win98"] .hd-view-switch-option {
   min-width: 56px;
 }
 
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   /* Beside the show tabs on a phone: a touch target, no wider. */
   html[data-look="win98"] .hd-view-switch-option {
     min-width: 44px;
@@ -2195,7 +2195,7 @@ html[data-look="win98"] .hd-dsp-win98 .hd-dsp-explainer {
 }
 
 /* A phone: real touch targets. */
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   html[data-look="win98"] .hd-dsp-win98 .hd-dsp-switch {
     min-height: 44px;
     min-width: 112px;
@@ -2268,19 +2268,31 @@ html[data-look="win98"] .hd-lib-menu {
    sheet and the Library's cards, drawn here in gray face, ink and bevels.
    Everything in this block is a phone's; a desktop is untouched. */
 
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   /* The taskbar is a desktop's. */
   html[data-look="win98"] .hd-w98-taskbar-slot {
     display: none;
   }
 
-  /* The page: Win98's face, edge to edge, no frame. */
-  html[data-look="win98"],
-  html[data-look="win98"] body {
+  /* The page: Win98's face, edge to edge, no frame, on every route (Live
+     and Stats too, whose windows sit on the desktop on a desktop). Doubled
+     attribute: over desert.css's transparent pages and the routes' teal. */
+  html[data-look="win98"][data-look],
+  html[data-look="win98"][data-look] body,
+  html[data-look="win98"][data-look] #hd-main {
     background: var(--hd-w98-face);
   }
-  html[data-look="win98"] #hd-main {
-    background: var(--hd-w98-face);
+
+  /* The station clock: black on the strip, no amber glow or scan lines,
+     which on Win98's white well smeared "7:17 PM" into the "PT" beside it. */
+  html[data-look="win98"] [data-testid="live-clock"].hd-phosphor {
+    color: var(--hd-ink);
+    text-shadow: none;
+    font-family: var(--font-sans);
+    font-weight: 700;
+  }
+  html[data-look="win98"] [data-testid="live-clock"].hd-phosphor::after {
+    content: none;
   }
 
   /* The tab bar: a raised gray bar, each place an icon over its word, the
@@ -2320,6 +2332,23 @@ html[data-look="win98"] .hd-lib-menu {
   }
   html[data-look="win98"] .hd-w98-tabbar .hd-tab-badge {
     color: var(--hd-w98-green-text);
+  }
+
+  /* A page's windows are cards on a phone, as Night's are: the blue title
+     bar becomes the card's own header, in the one font (2026-12-21: Stats
+     read as desktop windows squeezed onto the desert). Dialogs keep theirs. */
+  html[data-look="win98"] #hd-main :is(.w98-titlebar-gradient, .w98-titlebar-inactive-gradient) {
+    background: var(--hd-w98-face);
+    border-bottom: 1px solid var(--hd-chrome-dark);
+    box-shadow: 0 1px 0 var(--hd-chrome-lighter);
+    padding: 8px 10px;
+  }
+  html[data-look="win98"] #hd-main :is(.w98-titlebar-gradient, .w98-titlebar-inactive-gradient) :is(h1, h2, h3, h4, h5, h6, span).w98-font {
+    color: var(--hd-ink);
+    font-family: var(--font-sans);
+    font-size: var(--hd-text-12);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
   /* No desktop scrollbars on a phone: Win98's gray 16 px ones took the width

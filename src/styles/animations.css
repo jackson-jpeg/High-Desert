@@ -298,7 +298,7 @@
    Glass Animations (Mobile Only)
    ============================================ */
 
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   /* Sheet float-up: slide + blur materializes */
   @keyframes glass-sheet {
     from {

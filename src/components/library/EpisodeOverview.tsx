@@ -41,7 +41,7 @@ export function EpisodeOverview({ episode, communityPlays }: { episode: Episode;
       {/* Guest */}
       {shownGuest(episode) && (
         <div
-          className="text-hd-title md:text-hd-body text-static-green/85 hover:text-static-green hover:underline cursor-pointer w-fit"
+          className="text-hd-title md:text-hd-body text-static-green/85 hover:text-static-green hover:underline cursor-pointer w-fit min-h-touch md:min-h-0 flex items-center"
           onClick={() => {
             const g = shownGuest(episode);
     if (g) emit("show-guest", g);
@@ -101,7 +101,7 @@ export function EpisodeOverview({ episode, communityPlays }: { episode: Episode;
               onClick={() => {
                 emit("filter-tag", tag);
               }}
-              className="text-hd-body md:text-hd-caption text-desert-amber/85 bg-desert-amber/10 border border-desert-amber/15 px-2.5 py-1.5 md:px-1.5 md:py-px rounded-sm cursor-pointer hover:bg-desert-amber/20 hover:text-desert-amber active:bg-desert-amber/20 active:text-desert-amber transition-colors-fast"
+              className="text-hd-body md:text-hd-caption text-desert-amber/85 bg-desert-amber/10 border border-desert-amber/15 px-2.5 py-1.5 min-h-touch md:min-h-0 md:px-1.5 md:py-px rounded-sm cursor-pointer hover:bg-desert-amber/20 hover:text-desert-amber active:bg-desert-amber/20 active:text-desert-amber transition-colors-fast"
               title={`Filter by "${tag}"`}
             >
               {tag}

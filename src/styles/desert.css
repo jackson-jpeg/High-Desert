@@ -100,7 +100,7 @@ html[data-season="halloween"] .hd-desert-moon {
    frame, the page on Win98's gray face, cards, the strip and the tab bar at
    the bottom (look-win98.css, "The phone"). The night stays on a desktop. */
 
-@media (max-width: 767.98px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   html[data-look="win98"] .hd-desert {
     display: none;
   }

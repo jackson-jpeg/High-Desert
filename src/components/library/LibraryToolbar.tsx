@@ -93,7 +93,7 @@ function ToolbarMenu<V extends string>({
           </option>
         ))}
       </select>
-      <span aria-hidden="true" className="hd-lib-menu-caret pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-hd-10 text-bevel-dark">
+      <span aria-hidden="true" className="hd-lib-menu-caret pointer-events-none absolute right-2 inset-y-0 flex items-center text-hd-10 text-bevel-dark">
         {"▾"}
       </span>
     </label>

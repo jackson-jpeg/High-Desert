@@ -50,7 +50,7 @@ html[data-look="win98"] .hd-show-page {
   padding-bottom: calc(var(--hd-phone-bar) + var(--safe-bottom));
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
   html[data-look="win98"] .hd-show-page {
     padding-bottom: 31px;
   }
@@ -299,11 +299,44 @@ html[data-look="night"] .hd-tonight-slot {
   padding-inline: var(--cl-4);
 }
 
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   html[data-look="night"] .hd-show-way,
   html[data-look="night"] .hd-show-play,
   html[data-look="night"] .hd-tonight-tune {
     flex: 1;
     justify-content: center;
+  }
+}
+
+/* ---------- A phone, either look (2026-12-21) ----------
+   One phone structure for every page (the lead for Jackson): no window
+   frames on the desert, the taskbar a tab bar, every link a 44 px target. */
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
+  .hd-show-crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* Win98: the page on the gray face, the show a plain raised card (no
+     title bar), and the bar a row of tabs. Start's places are the footer's
+     links on a phone; a <details> flyout over a tab bar is a desktop's. */
+  html[data-look="win98"][data-look] .hd-show-page {
+    background: var(--hd-w98-face);
+  }
+  html[data-look="win98"] .hd-show-article {
+    padding-top: 12px;
+  }
+  html[data-look="win98"] .hd-show-article::before {
+    content: none;
+    display: none;
+  }
+  html[data-look="win98"] .hd-show-taskbar .hd-show-start,
+  html[data-look="win98"] .hd-show-taskbar .hd-w98-taskbar-divider {
+    display: none;
+  }
+  html[data-look="win98"] .hd-show-taskbar .hd-w98-task {
+    font-family: var(--font-sans);
+    font-size: var(--hd-text-11);
   }
 }

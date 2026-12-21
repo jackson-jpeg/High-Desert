@@ -371,7 +371,7 @@ input[type="range"].w98-range-dark::-moz-range-thumb {
    Mobile Touch Overrides (< 768px)
    ============================================ */
 
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   .w98-button,
   .w98-menubar,
   .w98-menubar-dark,
