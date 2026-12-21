@@ -1,3 +1,4 @@
+import { DESKTOP_QUERY } from "@/hooks/useMediaQuery";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { BOOT_SCRIPT } from "../boot-script";
 
@@ -59,7 +60,7 @@ describe("boot screen dismissal", () => {
   });
 
   it("a desktop's first visit gets the boot sequence, held after the app is up", async () => {
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(min-width: 768px)" }));
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === DESKTOP_QUERY }));
     try {
       const el = mountBootScreen();
       runBootScript();
@@ -103,7 +104,7 @@ describe("boot screen dismissal", () => {
   });
 
   it("later in the same session: no boot sequence and no splash (2026-11-30)", () => {
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(min-width: 768px)" }));
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === DESKTOP_QUERY }));
     try {
       mountBootScreen();
       runBootScript();
@@ -125,7 +126,7 @@ describe("boot screen dismissal", () => {
     Object.defineProperty(navigator, "sendBeacon", { value: undefined, configurable: true });
     window.dispatchEvent(new Event("pagehide"));
     const beacon = vi.fn(() => true);
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(min-width: 768px)" }));
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === DESKTOP_QUERY }));
     Object.defineProperty(navigator, "sendBeacon", { value: beacon, configurable: true });
     try {
       mountBootScreen();

@@ -380,6 +380,22 @@ export const MUTATIONS = [
     why: "About's year range typed by hand again, off the catalog",
   },
   {
+    id: "w98-phone-no-taskbar",
+    test: "src/components/desktop/__tests__/phone-bar.test.ts",
+    file: "src/styles/look-win98.css",
+    find: "  /* The taskbar is a desktop's. */\n  html[data-look=\"win98\"] .hd-w98-taskbar-slot {\n    display: none;",
+    replace: "  /* The taskbar is a desktop's. */\n  html[data-look=\"win98\"] .hd-w98-taskbar-slot {\n    display: block;",
+    why: "Win98's desktop taskbar came back on a phone over the tab bar",
+  },
+  {
+    id: "lines-count-once-phone",
+    test: "src/components/live/__tests__/live-chat.test.tsx",
+    file: "src/components/live/LiveChat.tsx",
+    find: "hidden md:flex",
+    replace: "flex",
+    why: "a phone's lines said N listening live twice again",
+  },
+  {
     id: "views-b1-list-under-toolbar",
     test: "src/components/library/__tests__/library-list-first.test.tsx",
     file: "src/app/[look]/(desktop)/library/page.tsx",

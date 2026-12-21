@@ -1,3 +1,4 @@
+import { DESKTOP_QUERY } from "@/hooks/useMediaQuery";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -81,7 +82,7 @@ describe("the welcome page", () => {
 
   it("a phone's first visit goes straight to the station; a desktop's stays; a return visit goes to the library", () => {
     const media = (desktop: boolean) =>
-      vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(min-width: 768px)" ? desktop : false, media: q, addEventListener() {}, removeEventListener() {} }));
+      vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === DESKTOP_QUERY ? desktop : false, media: q, addEventListener() {}, removeEventListener() {} }));
     try {
       media(false);
       replace.mockClear();

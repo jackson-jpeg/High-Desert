@@ -127,22 +127,15 @@ test.describe("the Request Line", () => {
     });
 
     test(`the Request Line is in the menu (${look})`, async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name !== "mobile", "Night's More sheet and Win98's Start menu on a phone");
+      test.skip(testInfo.project.name !== "mobile", "the More sheet on a phone, both looks since 2026-12-21");
       await setLook(page, look);
       await page.goto("/live");
       await expect(page.locator("#app-loading")).toBeHidden({ timeout: 30_000 });
-      if (look === "night") {
+      {
         await page.locator('[data-nav="more"]').click();
         const item = page.getByTestId("more-request-line");
         await expect(item).toBeVisible();
         // At the top of the sheet: on screen without scrolling it.
-        await expect(item).toBeInViewport({ ratio: 1 });
-        await page.screenshot({ path: `${SHOTS}/phone-menu-${look}.png` });
-        await item.click();
-      } else {
-        await page.getByTestId("w98-start").click();
-        const item = page.getByTestId("w98-start-menu").getByRole("menuitem", { name: /Request Line/ });
-        await expect(item).toBeVisible();
         await expect(item).toBeInViewport({ ratio: 1 });
         await page.screenshot({ path: `${SHOTS}/phone-menu-${look}.png` });
         await item.click();

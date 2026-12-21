@@ -103,11 +103,9 @@ for (const look of LOOKS) {
     test("/library with its modal open (palette on desktop, the phone's menu) has no moderate, serious or critical axe violations", async ({ page, isMobile }) => {
       await openLibrary(page);
       await settled(page);
-      if (isMobile && look === "win98") {
-        // Win98's phone has no More sheet: its menu is Start.
-        await page.getByTestId("w98-start").click();
-        await expect(page.getByTestId("w98-start-menu")).toBeVisible();
-      } else if (isMobile) {
+      if (isMobile) {
+        // Both looks: a phone's menu is the More sheet (Win98's Start moved
+        // into it on 2026-12-21, one phone structure).
         await page.getByRole("button", { name: "More options" }).click();
         await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
       } else {

@@ -1,3 +1,4 @@
+import { DESKTOP_QUERY } from "@/hooks/useMediaQuery";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { act } from "react";
 import { renderToString } from "react-dom/server";
@@ -23,7 +24,7 @@ function Probe() {
 
 function viewport(wide: boolean) {
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query === "(min-width: 768px)" ? wide : false,
+    matches: query === DESKTOP_QUERY ? wide : false,
     media: query,
     addEventListener: () => {},
     removeEventListener: () => {},

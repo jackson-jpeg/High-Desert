@@ -158,13 +158,15 @@ for (const look of ["win98", "night"] as const) {
     // Polled through the phone's flip after hydration (HD-037).
     const read = () =>
       page.evaluate((lk) => {
-        const nav = (lk === "win98" ? document.querySelector(".hd-w98-taskbar-slot") : document.querySelector("nav:has(+ #hd-main)")) as HTMLElement;
+        // One tab bar in both looks since 2026-12-21 (Win98's taskbar is a
+        // desktop's only).
+        const nav = document.querySelector("[data-phone-tabbar]") as HTMLElement;
         const sec = document.querySelector('section[aria-label="Audio player"]') as HTMLElement;
         const n = nav.getBoundingClientRect();
         const p = sec.getBoundingClientRect();
         const icons =
           lk === "win98"
-            ? [...document.querySelectorAll('[role="group"][aria-label="Places"] button')].map((b) => {
+            ? [...document.querySelectorAll("[data-phone-tabbar] button[data-nav]")].map((b) => {
                 const svg = b.querySelector("svg");
                 return !!svg && svg.getBoundingClientRect().width > 0 && getComputedStyle(svg).display !== "none";
               })

@@ -665,6 +665,10 @@ describe("the room, where people decide to speak", () => {
     expect(count.textContent).toBe("6 listening live");
     expect(count.dataset.presence).toBe("live");
     expect(count.dataset.live).toBe("6");
+    // Said once on a phone: the sheet's header already says it (2026-12-21,
+    // "5 listening live" twice in the footer).
+    expect(count.className).toMatch(/(^|\s)hidden(\s|$)/);
+    expect(count.className).toMatch(/(^|\s)md:flex(\s|$)/);
     done();
   });
 
@@ -886,7 +890,9 @@ describe("readable lines (2026-10-13), on a desktop and on a phone", () => {
         expect(notices).toHaveLength(1);
         expect(notices[0].textContent).toBe("3 new listeners tuned in");
         expect(notices[0].className).toContain("text-hd-micro");
-        expect(notices[0].className).toContain("truncate");
+        // It wraps, never cut ("one from Mas..." on a phone, 2026-12-21).
+        expect(notices[0].className).toContain("break-words");
+        expect(notices[0].className).not.toContain("truncate");
         done();
       });
 

@@ -60,12 +60,22 @@ describe("the phone Library at 375 px", () => {
     expect(selects.map((el) => el.dataset.testid)).toEqual(["library-show-menu", "library-sort-menu", "library-topic-menu"]);
     for (const el of selects) {
       const wrap = el.parentElement!;
-      // Each takes a third of the line: flex-1 and allowed to shrink, never a fixed phone width.
-      expect(wrap.className, el.dataset.testid).toMatch(/(^|\s)flex-1(\s|$)/);
+      // Each takes its share of the line by its face (flex-auto, 2026-12-21:
+      // even thirds cut "Most played" to "Most pl..."), allowed to shrink,
+      // never a fixed phone width.
+      expect(wrap.className, el.dataset.testid).toMatch(/(^|\s)flex-auto(\s|$)/);
       expect(wrap.className, el.dataset.testid).toMatch(/(^|\s)min-w-0(\s|$)/);
       expect(wrap.className, el.dataset.testid).not.toMatch(/(^|\s)(w-\[|flex-none)/);
-      expect(el.className, el.dataset.testid).toMatch(/(^|\s)min-h-touch(\s|$)/);
+      // A phone reads a short face, a 44 px target; the native select covers
+      // it, see-through, so the tap still opens the system picker.
+      const face = wrap.querySelector<HTMLElement>(`[data-testid="${el.dataset.testid}-face"]`)!;
+      expect(face.className, el.dataset.testid).toMatch(/(^|\s)min-h-touch(\s|$)/);
+      expect(el.className, el.dataset.testid).toMatch(/max-md:absolute max-md:inset-0 max-md:h-full/);
+      expect(face.className).toMatch(/(^|\s)md:hidden(\s|$)/);
+      expect(face.textContent!.length, face.textContent!).toBeLessThanOrEqual(14);
+      expect(el.className).toMatch(/max-md:opacity-0/);
     }
+    expect(row.querySelector('[data-testid="library-sort-menu-face"]')!.textContent).toBe("Most played");
     const sort = selects[1];
     expect(sort.value).toBe("played");
     expect([...sort.options].map((o) => o.textContent)).toContain("Top rated · everyone");
