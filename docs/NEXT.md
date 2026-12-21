@@ -19,6 +19,12 @@ High Desert is finished. No new features and no new background jobs.
 - [ ] **2026-12-23: Check Christmas Eve:** `/tonight/2026-12-24` lists Ramona Bell's Christmas Eve (1997) once the day freezes, a day ahead.
   - **Dated, not blocked: nothing to do before 2026-12-23.** The station freezes a day only a day ahead (`frozenDay()`), so before 23 December `/tonight/2026-12-24` shows the date's broadcasts, not the frozen program; checked 2026-12-08: the item cannot be done early. Foreman: skip it until 2026-12-23 UTC.
 
+## Ready for Jackson's tap
+
+(The lead, 2026-12-21 01:57 UTC: no new Approve items until 13:00 UTC; then ONE Approve item for High Desert covering what is here. The new look and desktop Listen live went live 2026-12-21 as 67ee23b on Jackson's own taps (62576dcb, 790a04de). A week after, 2026-12-28: read desktop live to tune against `docs/funnel.md`.)
+
+- **Remind me:** branch `request-reminder`, on top of that (the top of the stack: deploy this one). Remind me on the Request Line card saves a calendar file for tonight's 8 PM request, alarm 10 minutes before, link to /live (`src/lib/live/reminder.ts`), counted as `remind-request`; the schema replaces `ui_daily`'s CHECK (applied twice on the test database). Checks green, mutations `remind-*` red. A week after, read it against the `return` step (`docs/request-line.md`).
+
 ## Queue
 
 - [x] Edited better copies (the lead, Inbox 3386fb4d): 14 more shows play an edited copy through a time map checked against the audio, 16 in all; the station keeps the rip for them. Live f127a49, read back 2026-12-07 (show page `#t=` converted; the app played the copy from the shared moment, 50:10 of the rip's 2:07:59).
@@ -89,7 +95,6 @@ Round 1, the five biggest improvements for listeners, chosen from the
 Feature work, not bug fixes, so it waits until the lead or Jackson lifts Maintenance Mode for it (2026-12-09, filed for the lead). Move a line back under `## Queue` only on their word.
 
 - [x] 14 refused edited copies: skipped (the lead, 2026-12-20).
-- [ ] **The views plan, built 2026-12-20: deploy when the lead relays Jackson's yes** (held by the lead, 2026-12-20). All 8 items on branch `views-one-type` (worktree `/root/hd-views-b5`), every check green. Handoff: `docs/sessions/handoff-2026-12-20-views.md`.
 - [x] (2026-12-17, branch `views-small`) The phone Library opens on Most played for a new visitor, as desktop has since round 2. The show-page bot farm was a two-day burst (852 and 495 desktop show arrivals on 11-26 and 11-27, 1 to 41 a day since): stopped by itself, no filter built (a browser-version filter is fragile).
 - [ ] (half done 2026-12-09: `playsBySurface.show` is 21 in 7 days) (date reached 2026-11-25) `playsBySurface.show` in `/api/stats/usage?days=7` is above 0, and Search Console's Pages report shows `/shows/*` indexed (the Search Console half needs Jackson's screenshot)
 - [x] (2026-12-17) No look won (below), so the phone default stays Win98; nothing to apply.
