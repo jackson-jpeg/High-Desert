@@ -456,7 +456,7 @@ function PhoneStudio({ schedule, look }: { schedule: LiveSchedule; look: Look })
         </span>
         <span className="self-stretch w-px bg-bevel-dark/30" aria-hidden="true" />
         {next ? (
-          <span data-testid="live-up-next" className="flex-1 min-w-0 flex items-baseline gap-2">
+          <span data-testid="live-up-next" className="hd-wrap-titles flex-1 min-w-0 flex items-baseline gap-2">
             <span className="shrink-0 text-hd-micro uppercase tracking-[0.18em] text-bevel-dark">
               Up next {formatStationTime(next.start)}
             </span>

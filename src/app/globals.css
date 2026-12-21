@@ -496,10 +496,20 @@ html .hd-focus-host:focus-visible {
    list keeps more than one show above the strip and the tab bar. */
 @media (max-height: 500px) and (pointer: coarse) and (min-width: 600px) {
   .hd-library-menus {
-    flex: 1 1 auto !important;
+    flex: 0 1 auto !important;
     flex-basis: auto !important;
   }
   [data-testid="explore-band"] {
     display: none;
+  }
+}
+
+/* A phone wraps a show's name in Tonight's log and the strip's Up next
+   instead of cutting it ("Travis Walto...", "Remote Viewing and Mel's H...",
+   2026-12-21); a desktop keeps one line. */
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
+  .hd-wrap-titles [data-show-episode] {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
