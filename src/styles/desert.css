@@ -130,6 +130,17 @@ html[data-look="night"] .hd-has-horizon > .hd-desert-horizon {
 html[data-look="night"] .hd-has-horizon {
   padding-bottom: 72px;
 }
+/* A phone's hero keeps a sliver of the horizon, not 72 px of card under its
+   last line (2026-12-21: dead space that ran under "Less of ..."). */
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
+  html[data-look="night"] .hd-has-horizon {
+    padding-bottom: 20px;
+  }
+  html[data-look="night"] .hd-has-horizon > .hd-desert-horizon {
+    height: 56px;
+    opacity: 0.6;
+  }
+}
 html[data-look="night"] .hd-desert-horizon .hd-desert-stop-glow {
   stop-color: var(--hd-amber);
   stop-opacity: 0.5;

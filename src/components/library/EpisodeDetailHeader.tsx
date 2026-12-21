@@ -20,7 +20,7 @@ export function EpisodeDetailHeader({ episode, onClose }: { episode: Episode; on
             onClick={() => {
               if (episode.aiCategory) emit("filter-category", episode.aiCategory);
             }}
-            className="text-hd-body md:text-hd-caption text-desert-amber/85 bg-desert-amber/8 px-2 py-1 md:px-1 md:py-px cursor-pointer hover:text-desert-amber hover:bg-desert-amber/15 active:text-desert-amber active:bg-desert-amber/15 transition-colors-fast"
+            className="text-hd-body md:text-hd-caption text-desert-amber/85 bg-desert-amber/8 px-2 py-1 min-h-touch md:min-h-0 md:px-1 md:py-px cursor-pointer hover:text-desert-amber hover:bg-desert-amber/15 active:text-desert-amber active:bg-desert-amber/15 transition-colors-fast"
             title={`Filter by ${episode.aiCategory}`}
           >
             {episode.aiCategory}

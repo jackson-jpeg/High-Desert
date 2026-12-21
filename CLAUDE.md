@@ -1627,15 +1627,26 @@ see) and **Night** (the dark theme). Full account: `docs/looks.md`.
   reload. Win98: Start > Settings > Display (Display Properties). Night: More >
   Display on a phone. Both: View > Display... on a desktop.
 - **A first visit in Win98 is offered Night once** (`NightOffer`): written as
-  offered before it shows, after the boot screen, never over a phone's Listen
-  tap on /live, never on show pages or a crawler's first paint.
+  offered before it shows, after the boot screen, on a desktop only (never on
+  a phone, whose visit does not use it up: More > Display has Night), never on
+  show pages or a crawler's first paint.
 - **Arrivals, funnel steps and plays record the look** (`arrival_daily.look`,
   `funnel_daily.look`/`again` and the `return` step, `play_events.look`), so an
   audit can compare looks on tune-ins and returns (`docs/funnel.md`, "By look").
 - Look CSS only under `html[data-look="…"]`; colours are `--hd-*`/`--hd-w98-*`.
-  Win98 swaps: `Taskbar`/Start menu for the tabs, `WinampPlayer` for the player,
-  `NotepadPhoneLines` for the chat, dense Details rows for the phone library,
-  and the hidden Mel's Hole (type `hole`, or Start, Run…, `melshole`). Both
+  Win98 swaps on a desktop: `Taskbar`/Start menu for the tabs, `WinampPlayer`
+  for the player, `NotepadPhoneLines` for the chat, and the hidden Mel's Hole
+  (type `hole`, or Start, Run…, `melshole`).
+- **A phone has one structure in both looks** (the lead for Jackson,
+  2026-12-21, `e2e/phone-layout.spec.ts`): the bottom tab bar, the phone
+  player, the lines' sheet, the Library's cards, no window frames, no taskbar,
+  no scrollbars, one font; Win98 keeps its colours and bevels (look-win98.css,
+  "The phone"). Start's programs (Tonight's Shows, Recent, Guests, By Year)
+  are full-width panels in More, with Run..., Help and Shut Down...
+  (`PhoneStart.tsx`). **A phone is `DESKTOP_QUERY` failing**
+  (`src/hooks/useMediaQuery.ts`): under 768 px, or a phone on its side (under
+  500 px tall with a coarse pointer); `md:`/`max-md:` and every `@media` in
+  src/styles use the same query. Both
   looks: an empty player shows the station with one tap to tune in.
 - **Radio is a Library mode** (`/library?view=dial`, `/radio` redirects there).
 - **No gesture is ever a command** (2026-10-12, `e2e/scroll-gestures.spec.ts`).
@@ -1657,8 +1668,8 @@ see) and **Night** (the dark theme). Full account: `docs/looks.md`.
   (`railHeading`). No "On the air now" window over the list.
 - **The Library on a phone** (`e2e/library-phone.spec.ts`): Continue listening
   as one row (`dense`), then the search with List / Dial beside it and the
-  three menus on one line, then the list, whose first shows are on the first screen (3 Win98
-  rows, 2 Night cards, with everything showing). The swipe tip and Explore
+  three menus on one line, then the list, whose first shows are on the first screen (2 cards
+  in either look, with everything showing). The swipe tip and Explore
   (On this date) sit under the list; the install offer is one slim line.
 
 ## Design System

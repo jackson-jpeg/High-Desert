@@ -21,12 +21,12 @@ export function EpisodeOverview({ episode, communityPlays }: { episode: Episode;
         </div>
         <div className="flex items-center gap-2 mt-1.5">
           {episode.airDate && (
-            <span className="text-hd-body md:text-hd-caption text-desert-amber tabular-nums font-mono tracking-tight">
+            <span className="text-hd-body md:text-hd-caption text-desktop-gray md:text-desert-amber tabular-nums md:font-mono md:tracking-tight">
               {formatAirDate(episode.airDate)}
             </span>
           )}
           {episode.duration != null && (
-            <span className="text-hd-body md:text-hd-caption text-bevel-dark/85 tabular-nums font-mono">
+            <span className="text-hd-body md:text-hd-caption text-bevel-dark/85 tabular-nums md:font-mono">
               {formatDuration(episode.duration)}
             </span>
           )}

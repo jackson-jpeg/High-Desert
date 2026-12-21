@@ -123,19 +123,8 @@ export function DialControls({
           </button>
         </div>
 
-        {/* Keyboard hints */}
-        <div className="flex items-center justify-center gap-5">
-          <div className="flex items-center gap-1">
-            <KbdArrow direction="left" />
-            <KbdArrow direction="right" />
-            <span className="text-hd-8 text-bevel-dark/85 ml-0.5">Tune</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <KbdArrow direction="up" />
-            <KbdArrow direction="down" />
-            <span className="text-hd-8 text-bevel-dark/85 ml-0.5">Sub-station</span>
-          </div>
-        </div>
+        {/* No keyboard hints on a phone (2026-12-21: four key caps that
+            looked like 22 px buttons and did nothing when tapped). */}
       </div>
     );
   }
@@ -186,23 +175,6 @@ export function DialControls({
       >
         {scanning === "forward" ? "Stop \u25B6" : "\u25B6\u25B6"}
       </Button>
-    </div>
-  );
-}
-
-/** Tiny keyboard arrow hint */
-function KbdArrow({ direction }: { direction: "left" | "right" | "up" | "down" }) {
-  const paths: Record<string, string> = {
-    left: "M5 1L2 4l3 3",
-    right: "M3 1l3 3-3 3",
-    up: "M1 5l3-3 3 3",
-    down: "M1 3l3 3 3-3",
-  };
-  return (
-    <div className="flex items-center justify-center w-[18px] h-[18px] rounded border border-bevel-dark/10 bg-bevel-dark/[0.04]">
-      <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-        <path d={paths[direction]} stroke="rgba(128,128,128,0.3)" strokeWidth="1" strokeLinecap="round" />
-      </svg>
     </div>
   );
 }

@@ -15,7 +15,7 @@ import { DesertHorizon } from "@/components/desktop/DesertNight";
 const src = path.resolve(import.meta.dirname, "../../..");
 const read = (p: string) => readFileSync(path.join(src, p), "utf8");
 const desert = read("styles/desert.css");
-const phone = desert.slice(desert.indexOf("@media (max-width: 767.98px)"));
+const phone = desert.slice(desert.indexOf("A phone in Win98 (2026-12-21)"));
 
 const chip = (left: number, width: number) => ({ getBoundingClientRect: () => ({ left, right: left + width, width }) }) as unknown as Element;
 
@@ -40,20 +40,14 @@ describe("a cut chip is an edge peek", () => {
 });
 
 describe("the night on a phone", () => {
-  it("moves the sky so the tower and its light stand above the strip", () => {
-    expect(phone).toMatch(/html\[data-look="win98"\] \.hd-desert \{[^}]*left: calc\(72vw - 100vh \* 1048 \/ 900\);/);
-    expect(phone).toMatch(/top: calc\(20\.4vh - 118px - var\(--safe-bottom, 0px\)\);/);
-  });
-
-  it("insets the window and ends it a band of sky above the player", () => {
-    expect(phone).toMatch(/#hd-main \{[^}]*background: transparent;[^}]*padding-bottom: calc\(var\(--main-pad-bottom, 0px\) \+ var\(--phone-sky-band\)\) !important;/);
-    expect(phone).toMatch(/--phone-sky-band: 64px;/);
-    expect(phone).toMatch(/#hd-main::before \{[^}]*left: 8px;[^}]*right: 8px;[^}]*background: var\(--hd-w98-face\);/);
-    expect(read("components/desktop/DesktopShell.tsx")).toContain('"--main-pad-bottom": `calc(${bottomPadding}px + var(--safe-bottom))`');
-  });
-
-  it("lets the ridge run behind the strip: its frame is clear on a phone", () => {
-    expect(phone).toMatch(/\.hd-w98-idle \{\s*background: transparent;/);
+  // 2026-12-21 (the lead for Jackson): one phone structure for both looks.
+  // Win98's phone drops the inset window on the sky and the sky band above
+  // the strip; the page is the gray face, edge to edge.
+  it("Win98 on a phone has no window frame and no sky behind the page", () => {
+    expect(phone).toMatch(/html\[data-look="win98"\] \.hd-desert \{\s*display: none;/);
+    expect(desert).not.toContain("--phone-sky-band");
+    expect(desert).not.toMatch(/#hd-main::before/);
+    expect(read("styles/look-win98.css")).toMatch(/html\[data-look="win98"\]\[data-look\] #hd-main \{\s*background: var\(--hd-w98-face\);/);
   });
 
   it("Night's Live card carries the horizon, with the tower's light", () => {
@@ -65,8 +59,10 @@ describe("the night on a phone", () => {
 });
 
 describe("the ON THE AIR strip, pushed further", () => {
-  it("sets the line big on a phone, caption-sized on a desktop", () => {
-    expect(read("components/player/PlayerEmptyState.tsx")).toContain('const size = "hd-ticker-big text-hd-title md:text-hd-caption";');
+  it("sets the line at body size on a phone, caption-sized on a desktop", () => {
+    // Body on a phone since 2026-12-21: the title size cut ON THE AIR NOW's
+    // line to a few words beside Play Live and Random Show.
+    expect(read("components/player/PlayerEmptyState.tsx")).toContain('const size = "hd-ticker-big text-hd-body md:text-hd-caption";');
   });
 
   it("draws the lamp at 12 px with a wide halo, and a deep breath", () => {

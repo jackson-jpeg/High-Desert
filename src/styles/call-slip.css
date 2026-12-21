@@ -189,7 +189,9 @@ html[data-look="win98"] .hd-topic-card {
   text-align: center;
   font: 700 1.6rem/1 var(--font-mono, ui-monospace, monospace);
   color: var(--hd-amber-phosphor);
-  background: linear-gradient(to bottom, var(--hd-raised) 0 50%, var(--hd-void) 50% 100%);
+  /* One dark tile, the hinge drawn by ::after: a two-tone tile hid the
+     digits' top halves where the upper tone came out light (2026-12-21). */
+  background: var(--hd-void);
   border-radius: 4px;
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--hd-desert-star) 12%, transparent), 0 2px 0 var(--hd-void);
 }
@@ -200,7 +202,7 @@ html[data-look="win98"] .hd-topic-card {
   right: 0;
   top: 50%;
   height: 1px;
-  background: color-mix(in srgb, var(--hd-void) 90%, transparent);
+  background: color-mix(in srgb, var(--hd-desert-star) 18%, transparent);
 }
 .hd-flip-colon {
   font: 700 1.4rem/1 var(--font-mono, ui-monospace, monospace);

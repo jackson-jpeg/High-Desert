@@ -200,6 +200,9 @@ export function auditLayout(opts: AuditOptions): LayoutProblem[] {
   // 5. 44 x 44 on a phone.
   if (opts.phone) {
     for (const [el] of rects) {
+      // A scrub track (the Library's year rail) is one drag surface: a finger
+      // slides along it, and its stops are as tall as the screen allows.
+      if (el.closest("[data-scrub-track]")) continue;
       if (el.tagName === "A") {
         const cs = getComputedStyle(el);
         const parent = el.parentElement;
