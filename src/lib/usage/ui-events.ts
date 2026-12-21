@@ -10,6 +10,7 @@
  *   lines-open                    the phone lines were opened (sheet, Notepad or call box)
  *   random-show / play-live       the idle player's two buttons
  *   shows-page                    /shows or /shows/<year> was viewed
+ *   remind-request                "Remind me" saved tonight's Request Line to a calendar
  *
  * Counters only: no session, no address, no id. Each event at most once per
  * page load (src/services/stats/ui-client.ts).
@@ -23,6 +24,7 @@ export const UI_EVENTS = [
   "random-show",
   "play-live",
   "shows-page",
+  "remind-request",
 ] as const;
 export type UiEvent = (typeof UI_EVENTS)[number];
 

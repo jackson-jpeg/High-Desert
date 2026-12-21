@@ -3,9 +3,25 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils/cn";
 import type { LiveSchedule } from "@/lib/live/schedule";
-import { PICK_A_SHOW, REQUEST_LINE_LABEL, REQUEST_LINE_PATH, tonightsRequest, tonightsRequestText } from "@/lib/live/request-line";
+import { PICK_A_SHOW, REMIND_ME, REQUEST_LINE_LABEL, REQUEST_LINE_PATH, tonightsRequest, tonightsRequestText } from "@/lib/live/request-line";
 import { useRequestPicks } from "@/hooks/useRequestPicks";
 import type { Look } from "@/lib/look/look";
+import { requestReminderIcs, requestReminderName } from "@/lib/live/reminder";
+import { countUi } from "@/services/stats/ui-client";
+
+/** Save tonight's request hour to the listener's calendar: a file made here, nothing sent. */
+export function saveRequestReminder(day: string, now: number): void {
+  const blob = new Blob([requestReminderIcs(day, now, window.location.origin)], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = requestReminderName(day);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  countUi("remind-request");
+}
 
 /**
  * "Tonight's request at 10 PM" on the Live screen (docs/request-line.md).
@@ -83,6 +99,20 @@ export function TonightsRequestNote({
       >
         {PICK_A_SHOW}
       </Link>
+      {/* Coming back at 8 PM is the point of the card (docs/request-line.md, "Remind me"). */}
+      <button
+        type="button"
+        onClick={() => saveRequestReminder(schedule.day, now)}
+        data-testid="live-request-remind"
+        className={cn(
+          "shrink-0 min-h-touch px-3 flex items-center text-hd-caption whitespace-nowrap cursor-pointer",
+          look === "win98"
+            ? "w98-raised-dark bg-raised-surface w98-font text-desktop-gray"
+            : "rounded-full border border-bevel-dark/60 text-desktop-gray active:bg-desktop-gray/10",
+        )}
+      >
+        {REMIND_ME}
+      </button>
     </section>
   );
 }
