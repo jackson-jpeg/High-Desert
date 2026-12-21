@@ -597,8 +597,12 @@ describe("Live screen", () => {
   // show, before anything else; still no hero and no preview.
   for (const look of ["night", "win98"] as const) {
     it(`desktop: one big Listen live, right under the show, no hero (${look})`, async () => {
+      // The show's library row, so the rating is drawn and the order is observed.
+      await db.episodes.clear();
+      await db.episodes.add({ fileHash: B.fileHash, fileName: "show-2.mp3", title: "Show 2", archiveIdentifier: "coll" } as never);
       stationAt(B.start + H + 500);
       await mount(look);
+      await vi.waitFor(() => q("live-rate"));
       expect(host.querySelectorAll('[data-testid="live-tune-in"]')).toHaveLength(1);
       const tune = q("live-tune-in");
       expect(tune.textContent).toBe("▶Listen live");
@@ -608,10 +612,10 @@ describe("Live screen", () => {
       // Under the show, before the rating and Up next: the next thing the eye meets.
       const order = (a: Element, b: Element) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING;
       expect(order(q("live-now"), tune)).toBeTruthy();
-      const rate = host.querySelector('[data-testid="live-rate"]');
-      if (rate) expect(order(tune, rate)).toBeTruthy();
+      expect(order(tune, q("live-rate"))).toBeTruthy();
       expect(host.querySelector('[data-testid="live-hero"]')).toBeNull();
       expect(host.querySelector('[data-testid="phone-lines-preview"]')).toBeNull();
+      await db.episodes.clear();
     });
   }
 
