@@ -23,7 +23,8 @@ High Desert is finished. No new features and no new background jobs.
 
 (The lead, 2026-12-21 01:57 UTC: no new Approve items until 13:00 UTC; then ONE Approve item for High Desert covering what is here. The new look and desktop Listen live went live 2026-12-21 as 67ee23b on Jackson's own taps (62576dcb, 790a04de). A week after, 2026-12-28: read desktop live to tune against `docs/funnel.md`.)
 
-- **Remind me:** branch `request-reminder`, on top of that (the top of the stack: deploy this one). Remind me on the Request Line card saves a calendar file for tonight's 8 PM request, alarm 10 minutes before, link to /live (`src/lib/live/reminder.ts`), counted as `remind-request`; the schema replaces `ui_daily`'s CHECK (applied twice on the test database). Checks green, mutations `remind-*` red. A week after, read it against the `return` step (`docs/request-line.md`).
+- **Deploy branch `tap-targets`** (2026-12-21: Remind me merged with the tap targets below; the one branch for the 13:00 tap). **Tap targets** (the lead, 09:15 UTC): no control under 44 px on a phone, links in a sentence included (`hd-hit-inline`); 390x844 sweep 0 small targets (was 52), phone-layout e2e 32/32 under the stricter rule, mutations `targets-*` red.
+- **Remind me:** from branch `request-reminder`, merged into `tap-targets`. Remind me on the Request Line card saves a calendar file for tonight's 8 PM request, alarm 10 minutes before, link to /live (`src/lib/live/reminder.ts`), counted as `remind-request`; the schema replaces `ui_daily`'s CHECK (applied twice on the test database). Checks green, mutations `remind-*` red. A week after, read it against the `return` step (`docs/request-line.md`).
 
 ## Queue
 
