@@ -5,8 +5,9 @@ import type { Look } from "@/lib/look/look";
 
 /**
  * The one-time "Prefer dark? Switch to Night" offer: Win98 only, a browser that
- * has never chosen and never been offered, after the boot screen, never over
- * a phone's Live screen until it has tuned in. Seen, dismissed or accepted, it
+ * has never chosen and never been offered, after the boot screen, and never
+ * on a phone (2026-12-21: it sat over the open Start menu; a phone has Night
+ * in More > Display). Seen, dismissed or accepted, it
  * never shows again. Storage is real (jsdom's localStorage); the switch
  * itself is chooseLook's (choice.test.ts), replaced here by a spy.
  */
@@ -120,14 +121,31 @@ describe("the first-visit Night offer", () => {
     expect(offer()).not.toBeNull();
   });
 
-  it("on a phone's Live screen it waits until the listener has tuned in", () => {
+  it("never on a phone, anywhere, tuned in or not, and a phone visit does not use it up (2026-12-21)", () => {
     env.mobile = true;
-    env.pathname = "/live";
+    for (const path of ["/library", "/live", "/stats"]) {
+      env.pathname = path;
+      mount();
+      act(() => useLiveStore.setState({ tuned: true }));
+      expect(offer()).toBeNull();
+      expect(localStorage.getItem(LOOK_OFFER_KEY)).toBeNull();
+      act(() => root.unmount());
+      host.remove();
+      useLiveStore.setState({ tuned: false });
+    }
+    // The same browser at desktop width is still offered it once.
+    env.mobile = false;
+    env.pathname = "/library";
     mount();
-    expect(offer()).toBeNull();
-    expect(localStorage.getItem(LOOK_OFFER_KEY)).toBeNull();
-    act(() => useLiveStore.setState({ tuned: true }));
     expect(offer()).not.toBeNull();
+  });
+
+  it("a desktop window narrowed to a phone's width hides it", () => {
+    mount();
+    expect(offer()).not.toBeNull();
+    env.mobile = true;
+    act(() => root.render(createElement(LookProvider, { look: "win98" }, createElement(NightOffer, { bottomPx: 100 }))));
+    expect(offer()).toBeNull();
   });
 
   it("a desktop's Live screen is no reason to wait, but the balloon moves left, off the call box (views plan, item 7)", () => {
@@ -139,7 +157,7 @@ describe("the first-visit Night offer", () => {
     expect(offer()!.className).not.toMatch(/\bright-3\b/);
   });
 
-  it("anywhere else on a desktop it sits bottom right; on a phone it spans the width", () => {
+  it("anywhere else on a desktop it sits bottom right", () => {
     mount();
     expect(offer()!.dataset.side).toBe("right");
     expect(offer()!.className).toMatch(/\bright-3\b/);
@@ -153,10 +171,8 @@ describe("the first-visit Night offer", () => {
     expect(offer()).toBeNull();
   });
 
-  it("uses no em dash, and its buttons are touch-sized on a phone", () => {
-    env.mobile = true;
+  it("uses no em dash", () => {
     mount();
     expect(offer()!.textContent).not.toContain("—");
-    for (const b of offer()!.querySelectorAll("button")) expect(b.className).toContain("min-h-touch");
-  });
+});
 });

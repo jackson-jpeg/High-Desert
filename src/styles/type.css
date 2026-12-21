@@ -45,3 +45,26 @@ html[data-look="win98"] :is(.hd-show-article,
 :is(.text-hd-micro, .text-hd-caption, .text-hd-10, .text-hd-11).text-bevel-dark\/85 {
   color: var(--color-bevel-dark);
 }
+
+/* A phone reads in one font (the lead for Jackson, 2026-12-21: the Live
+   hero's show title, the show page's "with ...", the Stats card headers and
+   Display's heading were "in the odd pixel font", matching nothing around
+   them). The pixel face is a desktop's, for its window bars and titles. */
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
+  :is(h1, h2, .hd-pixel,
+    .w98-titlebar-gradient, .w98-titlebar-inactive-gradient,
+    .w98-menubar, .w98-menubar-dark, .w98-statusbar, .w98-statusbar-dark,
+    .hd-w98-taskbar, .hd-show-brand),
+  :is(h1, h2, .hd-pixel,
+    .w98-titlebar-gradient, .w98-titlebar-inactive-gradient,
+    .w98-menubar, .w98-menubar-dark, .w98-statusbar, .w98-statusbar-dark,
+    .hd-w98-taskbar, .hd-show-brand) *,
+  html[data-look="win98"] :is(.hd-show-article,
+    div[data-hydrated] > main,
+    .min-h-screen.bg-midnight > .glass-heavy.p-8,
+    .hd-look-page > *)::before {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: auto;
+    -moz-osx-font-smoothing: auto;
+  }
+}

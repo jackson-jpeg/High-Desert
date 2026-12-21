@@ -34,6 +34,9 @@ function x(fraction: number): number {
 
 const LABELS = [1992, 1995, 2000, 2005, 2010, 2015];
 
+/** The needle's top: below the labels' baseline (y 14), so it never crosses one. */
+export const NEEDLE_TOP = 17;
+
 export function YearDial({ airDate, className }: { airDate: string | null | undefined; className?: string }) {
   const at = dialPosition(airDate);
   const span = DIAL_LAST_YEAR + 1 - DIAL_FIRST_YEAR;
@@ -72,7 +75,9 @@ export function YearDial({ airDate, className }: { airDate: string | null | unde
       <line className="hd-year-dial-rule" x1={PAD} x2={W - PAD} y1="32" y2="32" />
       {at !== null && (
         <g className="hd-year-dial-needle" data-dial-part="needle">
-          <line x1={x(at)} x2={x(at)} y1="3" y2="37" />
+          {/* Under the year labels, never across one (the lead, 2026-12-21:
+              a 1995 show's needle covered '95). */}
+          <line x1={x(at)} x2={x(at)} y1={NEEDLE_TOP} y2="37" />
         </g>
       )}
     </svg>

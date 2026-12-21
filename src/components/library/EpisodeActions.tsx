@@ -13,7 +13,7 @@ import { mirrorUrl } from "@/audio/sources";
 import { episodeTitle } from "@/lib/library/display-title";
 import { communityKey } from "@/lib/utils/community-key";
 
-const manageClass = "text-hd-body md:text-hd-caption cursor-pointer transition-colors-fast min-h-touch md:min-h-0 flex items-center";
+const manageClass = "text-hd-body md:text-hd-caption whitespace-nowrap cursor-pointer transition-colors-fast min-h-touch min-w-touch md:min-h-0 md:min-w-0 flex items-center justify-center md:justify-start";
 
 /** Play, Play Next, Queue and the favourite star. */
 export function EpisodePlayControls({
@@ -85,7 +85,7 @@ export function EpisodeManageBar({
 }) {
   const archiveUrl = archiveDetailsUrl(episode);
   return (
-    <div className="flex items-center gap-2 border-t border-bevel-dark/15 glass-divider pt-2 mt-0.5">
+    <div className="flex flex-wrap md:flex-nowrap items-center gap-x-1 md:gap-2 border-t border-bevel-dark/15 glass-divider pt-2 mt-0.5">
       {archiveUrl && (
         <a
           href={archiveUrl}

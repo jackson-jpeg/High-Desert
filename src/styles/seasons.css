@@ -53,7 +53,7 @@ html[data-look="win98"] .hd-season-sky {
   left: 3vw;
   width: 80px; /* 20 × 4 */
 }
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   .hd-halloween-moon {
     top: calc(var(--safe-top, 0px) + 12px);
     right: 12px;

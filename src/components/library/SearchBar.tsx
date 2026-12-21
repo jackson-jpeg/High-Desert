@@ -41,7 +41,7 @@ interface SearchBarProps {
 }
 
 export const SEARCH_HINT = "Search episodes... (try guest: year: tag:)";
-export const SEARCH_HINT_PHONE = "Search shows, guests, years";
+export const SEARCH_HINT_PHONE = "Search shows and guests";
 
 export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
   function SearchBar({ value, onChange, resultCount, guests, categories, years, series, className }, ref) {
@@ -231,15 +231,18 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
               </div>
             )}
           </div>
+          {/* A desktop's count and syntax help. A phone has neither beside
+              the field (2026-12-21: "1412 ?" floated there and squeezed the
+              hint): the show menu says the count. */}
           {resultCount !== undefined && (
-            <span className="text-hd-12 md:text-hd-11 text-bevel-dark whitespace-nowrap tabular-nums">
+            <span className="hidden md:inline text-hd-12 md:text-hd-11 text-bevel-dark whitespace-nowrap tabular-nums">
               {resultCount}
             </span>
           )}
           <button
             onClick={() => setShowHelp(!showHelp)}
             className={cn(
-              "text-hd-13 md:text-hd-11 cursor-pointer transition-colors-fast flex-shrink-0 min-w-[32px] min-h-[32px] md:min-w-0 md:min-h-0 flex items-center justify-center",
+              "hidden md:flex text-hd-13 md:text-hd-11 cursor-pointer transition-colors-fast flex-shrink-0 md:min-w-0 md:min-h-0 items-center justify-center",
               showHelp ? "text-desert-amber" : "text-bevel-dark/85 hover:text-bevel-dark active:text-bevel-dark",
             )}
             title="Search syntax help"

@@ -88,7 +88,9 @@ for (const look of ["win98", "night"] as const) {
       await expect(page.locator(`[data-testid="live-chat-sheet"] ${field}`)).toBeVisible({ timeout: 20_000 });
       // The player is still there (and on Chromium still playing), under the sheet.
       if (!webkit) await expect(page.getByRole("button", { name: /pause/i }).first()).toBeAttached();
-      if (look === "win98") await expect(page.getByTestId("w98-amp")).toBeVisible();
+      // Both looks draw the phone player bar since 2026-12-21 (Winamp is a
+      // desktop's): it must still be on screen under the sheet.
+      await expect(page.locator('[data-player="mobile-mini"]').first()).toBeVisible();
 
       // Polled: the sheet slides up as it opens. Covered for good (the bug) still fails.
       for (const sel of [field, '[data-testid="send"]']) {

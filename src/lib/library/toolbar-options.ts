@@ -133,3 +133,41 @@ export function applyTopic(value: string, state: TopicState, set: TopicSetters):
     set.setFavoritesOnly(false);
   }
 }
+
+/** Which toolbar menu a phone face is for. */
+export type MenuKind = "show" | "sort" | "topic";
+
+const SHORT_SHOW: Record<ShowFilter, string> = {
+  all: "All shows",
+  coast: "Coast to Coast",
+  dreamland: "Dreamland",
+  special: "Specials",
+  unknown: "Other",
+};
+
+const SHORT_SORT: Record<SortMode, string> = {
+  date: "Newest",
+  "date-asc": "Oldest",
+  name: "Title A to Z",
+  guest: "Guest A to Z",
+  recent: "Recent",
+  progress: "In progress",
+  played: "Most played",
+  rated: "Top rated",
+  "my-plays": "My plays",
+  "my-rating": "My rating",
+};
+
+/**
+ * What a phone's menu face says for the chosen entry (2026-12-21: at 375 px
+ * the full names were cut to "All sho..." and "Most pl..."). Short, so all
+ * three fit on one line, and never cut: the face wraps to a second row of
+ * menus before it would clip. The native picker still lists the full names.
+ */
+export function shortMenuLabel(kind: MenuKind, option: MenuOption | undefined): string {
+  if (!option) return "";
+  if (kind === "show") return SHORT_SHOW[option.value as ShowFilter] ?? option.label;
+  if (kind === "sort") return SHORT_SORT[option.value as SortMode] ?? option.label;
+  // A topic: the first half of a "This & That" category.
+  return option.label.split(" & ")[0];
+}

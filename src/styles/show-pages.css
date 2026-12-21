@@ -50,7 +50,7 @@ html[data-look="win98"] .hd-show-page {
   padding-bottom: calc(var(--hd-phone-bar) + var(--safe-bottom));
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
   html[data-look="win98"] .hd-show-page {
     padding-bottom: 31px;
   }
@@ -299,11 +299,91 @@ html[data-look="night"] .hd-tonight-slot {
   padding-inline: var(--cl-4);
 }
 
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   html[data-look="night"] .hd-show-way,
   html[data-look="night"] .hd-show-play,
   html[data-look="night"] .hd-tonight-tune {
     flex: 1;
     justify-content: center;
+  }
+}
+
+/* ---------- A phone, either look (2026-12-21) ----------
+   One phone structure for every page (the lead for Jackson): no window
+   frames on the desert, the taskbar a tab bar, every link a 44 px target. */
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
+  .hd-show-crumbs a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Win98: the page on the gray face, the show a plain raised card (no
+     title bar), and the bar a row of tabs. Start's places are the footer's
+     links on a phone; a <details> flyout over a tab bar is a desktop's. */
+  html[data-look="win98"][data-look] .hd-show-page {
+    background: var(--hd-w98-face);
+  }
+  html[data-look="win98"] .hd-show-article {
+    padding-top: 12px;
+  }
+  html[data-look="win98"] .hd-show-article::before {
+    content: none;
+    display: none;
+  }
+  html[data-look="win98"] .hd-show-taskbar .hd-show-start,
+  html[data-look="win98"] .hd-show-taskbar .hd-w98-taskbar-divider {
+    display: none;
+  }
+  html[data-look="win98"] .hd-show-taskbar .hd-w98-task {
+    font-family: var(--font-sans);
+    font-size: var(--hd-text-11);
+  }
+}
+
+/* The first screen of a server page on a phone: the line that says what
+   High Desert is stays (docs/show-pages.md, "First screens"), small, with its
+   two ways in side by side, so the show itself starts on the first screen
+   (2026-12-21: the band and its stacked buttons filled it). */
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
+  .hd-show-intro-text {
+    font-size: var(--hd-text-12);
+    line-height: 1.4;
+  }
+  .hd-show-ways {
+    flex-wrap: nowrap;
+  }
+  .hd-show-ways > a {
+    flex: 1 1 0;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    font-size: var(--hd-text-13, 13px);
+    line-height: 1.2;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  /* The seek bar: a 44 px tall touch track around the thin line. */
+  .hd-show-seek {
+    min-height: 44px;
+  }
+  /* Win98's Address bar is a desktop's chrome: on a phone the trail is a
+     plain line of links. */
+  html[data-look="win98"] .hd-show-crumbs {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+  html[data-look="win98"] .hd-show-crumbs::before {
+    content: none;
+    display: none;
+  }
+  html[data-look="win98"] .hd-show-crumbs > ol {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
   }
 }

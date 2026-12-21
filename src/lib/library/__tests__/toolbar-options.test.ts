@@ -5,6 +5,7 @@ import {
   SORT_OPTIONS,
   applyTopic,
   currentTopic,
+  shortMenuLabel,
   showOptions,
   sortMenuLabel,
   topicOptions,
@@ -120,5 +121,26 @@ describe("the rail's heading", () => {
       expect(h, mode).toBeTruthy();
       for (const word of h.split(" ")) expect(word.length, h).toBeLessThanOrEqual(6);
     }
+  });
+});
+
+describe("a phone's menu faces (2026-12-21: \"All sho...\" and \"Most pl...\" were cut at 375)", () => {
+  it("say every show and sort in at most 14 characters, and never the count", () => {
+    for (const o of showOptions(new Map([["coast", 900], ["dreamland", 300], ["special", 100], ["unknown", 12]]), "all")) {
+      const face = shortMenuLabel("show", o);
+      expect(face.length, face).toBeLessThanOrEqual(14);
+      expect(face).not.toMatch(/\d/);
+    }
+    for (const o of SORT_OPTIONS) {
+      const face = shortMenuLabel("sort", o);
+      expect(face.length, face).toBeLessThanOrEqual(14);
+      expect(face).not.toContain("everyone");
+    }
+    expect(shortMenuLabel("sort", SORT_OPTIONS.find((o) => o.value === "played"))).toBe("Most played");
+  });
+
+  it("a topic is the first half of its category's name", () => {
+    expect(shortMenuLabel("topic", { value: "category:Paranormal & Ghosts", label: "Paranormal & Ghosts" })).toBe("Paranormal");
+    expect(shortMenuLabel("topic", { value: "", label: "All topics" })).toBe("All topics");
   });
 });

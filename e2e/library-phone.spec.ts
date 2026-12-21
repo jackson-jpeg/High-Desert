@@ -25,7 +25,9 @@ mkdirSync(OUT, { recursive: true });
  * Details rows are about 52 px, Night's cards about 118 px (two whole, and
  * the top of a third, on a 390x844 phone with everything showing).
  */
-const FIRST_ROWS: Record<Look, number> = { win98: 3, night: 2 };
+// Both looks draw a phone's Library as cards since 2026-12-21 (one phone
+// structure); Win98's dense Details rows cut every title and guest.
+const FIRST_ROWS: Record<Look, number> = { win98: 2, night: 2 };
 
 async function enterLook(page: Page, baseURL: string, look: Look): Promise<void> {
   const host = new URL(baseURL).hostname;
@@ -91,7 +93,8 @@ function order(page: Page): Promise<Record<string, number | null>> {
     return {
       continue: top('[data-testid="continue-listening"]'),
       install: top('[data-testid="install-prompt"]'),
-      search: top('input[placeholder^="Search episodes"]'),
+      // A phone's hint is "Search shows and guests" since 2026-12-21.
+      search: top('input[placeholder^="Search episodes"], input[placeholder^="Search shows"]'),
       list: top('[role="listbox"][aria-label="Episodes"]'),
       explore: top('[data-testid="explore-band"]'),
       tip: top('[data-testid="swipe-tip"]'),

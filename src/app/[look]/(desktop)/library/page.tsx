@@ -168,7 +168,7 @@ export default function LibraryPage() {
   });
 
   // What the rest of the app asks of the library arrives in the URL (HD-013).
-  const { applyIntent, scrollToCurrent } = useLibraryIntents({
+  const { applyIntent } = useLibraryIntents({
     allEpisodes,
     visibleEpisodes,
     seedSettled,
@@ -471,7 +471,7 @@ export default function LibraryPage() {
       {/* Swipe gesture tip: shown once on a phone, under the list, so the
           first screen keeps its shows (e2e/library-phone.spec.ts). */}
       {panels.swipeTip && !dialMode && (
-        <div data-testid="swipe-tip" className="mx-3 my-1 pl-3 bg-desert-amber/10 border border-desert-amber/20 rounded flex items-center justify-between gap-2 flex-shrink-0 md:hidden animate-fade-in">
+        <div data-testid="swipe-tip" className="hd-swipe-tip mx-3 my-1 pl-3 bg-desert-amber/10 border border-desert-amber/20 rounded flex items-center justify-between gap-2 flex-shrink-0 md:hidden animate-fade-in">
           {/* Full strength: at /85 on its own tint both lines missed AA in
               Win98 (4.34 and 3.98:1, e2e/a11y.spec.ts). */}
           <span className="text-hd-12 text-desert-amber">
@@ -479,7 +479,7 @@ export default function LibraryPage() {
           </span>
           <button
             onClick={panels.dismissSwipeTip}
-            className="text-hd-12 text-bevel-dark active:text-desktop-gray cursor-pointer min-w-[28px] min-h-[28px] flex items-center justify-center"
+            className="text-hd-12 text-bevel-dark active:text-desktop-gray cursor-pointer min-w-touch min-h-touch flex items-center justify-center"
           >
             OK
           </button>
@@ -503,17 +503,9 @@ export default function LibraryPage() {
         />
       )}
 
-      {/* Floating "Now Playing" button — mobile only */}
-      {isMobile && currentEpisodeId && !selectedEpisode && !dialMode && (
-        <button
-          onClick={scrollToCurrent}
-          className="fixed bottom-[120px] right-3 z-25 w-[40px] h-[40px] rounded-full bg-midnight/90 border border-desert-amber/30 flex items-center justify-center shadow-lg active:scale-95 transition-transform"
-          aria-label="Scroll to now playing"
-          title="Scroll to now playing"
-        >
-          <span className="w-[5px] h-[5px] rounded-full bg-red-500 animate-on-air" />
-        </button>
-      )}
+      {/* No floating "Now Playing" button over the list on a phone
+          (2026-12-21: nothing fixed over the list but the tab bar and the
+          mini player). The expanded player's "Find in Library" does it. */}
 
       {/* Delete confirmation — every delete, one episode or many (HD-011) */}
       <Dialog

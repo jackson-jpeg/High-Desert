@@ -116,17 +116,18 @@ for (const look of LOOKS) {
     test("the Display setting", async ({ page, isMobile }, info) => {
       await openLibrary(page);
       await settle(page);
-      if (look === "win98") {
+      if (look === "win98" && !isMobile) {
         // Start > Settings > Display...
         await page.getByTestId("w98-start").click();
         await page.getByTestId("w98-start-settings").click();
         await page.getByTestId("w98-start-display").click();
         await expect(page.getByTestId("w98-display")).toBeVisible();
       } else if (isMobile) {
-        // More > Display
+        // More > Display, in both looks since 2026-12-21; Win98 opens its own
+        // Display Properties.
         await page.getByRole("button", { name: "More options" }).click();
         await page.getByTestId("more-display").click();
-        await expect(page.getByTestId("night-display")).toBeVisible();
+        await expect(page.getByTestId(look === "win98" ? "w98-display" : "night-display")).toBeVisible();
       } else {
         // View > Display...
         await page.getByRole("menuitem", { name: "View" }).click();
@@ -164,10 +165,12 @@ for (const look of LOOKS) {
         await openLibrary(page);
         await episodeList(page).locator('[role="option"]').first().dblclick();
       }
-      const player = look === "win98" ? page.getByTestId("w98-amp").first() : page.locator("[data-player]").first();
+      // A phone draws the phone player in both looks since 2026-12-21
+      // (Winamp is a desktop's).
+      const player = look === "win98" && !isMobile ? page.getByTestId("w98-amp").first() : page.locator("[data-player]").first();
       await expect(player).toBeVisible({ timeout: 20_000 });
       await checkScreen(page, look, "player", project, errors);
-      const expand = look === "win98"
+      const expand = look === "win98" && !isMobile
         ? page.getByTestId("w98-amp-expand").first()
         : page.getByRole("button", { name: "Expand player" }).first();
       if (await expand.isVisible().catch(() => false)) {
@@ -204,7 +207,10 @@ for (const look of LOOKS) {
         }, priorVisit);
 
       test("win98: the first-visit Night offer", async ({ page }, info) => {
-        await clearOffer(page, info.project.name === "mobile");
+        // A desktop offer only since 2026-12-21: on a phone it sat over the
+        // Start menu and the Library (More > Display has Night there).
+        test.skip(info.project.name === "mobile", "never offered on a phone");
+        await clearOffer(page, false);
         await openLibrary(page);
         await expect(page.getByTestId("night-offer")).toBeVisible({ timeout: 20_000 });
         await checkScreen(page, look, "night-offer", info.project.name, errors);
@@ -212,6 +218,9 @@ for (const look of LOOKS) {
 
       test("win98: the Start menu, Run and the hole", async ({ page }, info) => {
         const project = info.project.name;
+        // A phone has no taskbar since 2026-12-21: Start's programs, Run...,
+        // Help and Shut Down... are in More (e2e/phone-layout.spec.ts).
+        test.skip(project === "mobile", "a phone's Start is the More sheet");
         await openLibrary(page);
         await settle(page);
         await page.getByTestId("w98-start").click();

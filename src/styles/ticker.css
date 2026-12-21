@@ -45,7 +45,7 @@
   background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--hd-chrome-lighter) 55%, var(--hd-needle)) 0 25%, var(--hd-needle) 60%);
   box-shadow: 0 0 10px 2px var(--hd-needle), 0 0 22px 4px color-mix(in srgb, var(--hd-needle) 45%, transparent);
 }
-@media (min-width: 768px) {
+@media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
   .hd-ticker-lamp {
     width: 9px;
     height: 9px;
@@ -56,7 +56,7 @@
 }
 
 /* The phone's big type: a heavier weight and a stronger glow. */
-@media (max-width: 767.98px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   .hd-ticker .hd-ticker-big {
     font-weight: 700;
     letter-spacing: 0.01em;

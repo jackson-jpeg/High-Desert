@@ -440,7 +440,8 @@ function MessageList({ chat, variant, hideTuneins }: { chat: Chat; variant: Vari
               data-testid="tunein-notice"
               data-merged={r.merged}
               title={tuneinText(r.n)}
-              className="px-2 text-hd-micro text-bevel-dark truncate"
+              // Wraps, never cut (2026-12-21: "one from Mas..." hid the place).
+              className="px-2 text-hd-micro text-bevel-dark break-words"
             >
               {tuneinText(r.n)}
             </li>
@@ -687,8 +688,10 @@ function Composer({
         {!presence.loading && typeof presence.live === "number" && (
           // Where someone decides whether to speak: who would hear it. The one
           // presence feed, tagged like every other surface that shows it.
+          // A desktop's: a phone's sheet says it once, in its header
+          // (2026-12-21: "listening live" twice on one small screen).
           <span
-            className="flex items-center gap-1 text-static-green"
+            className="hidden md:flex items-center gap-1 text-static-green"
             data-testid="call-box-listeners"
             {...presenceAttrs("live", presence)}
           >

@@ -68,7 +68,7 @@ export function SignalTraffic() {
               onClick={() => setRange(key)}
               aria-pressed={range === key}
               className={cn(
-                "px-2 py-1 md:py-0.5 text-hd-caption cursor-pointer transition-colors-fast min-h-[32px] md:min-h-0",
+                "px-2 py-1 md:py-0.5 text-hd-caption cursor-pointer transition-colors-fast min-h-touch min-w-touch md:min-h-0 md:min-w-0",
                 range === key
                   ? "bg-desert-amber/15 text-desert-amber w98-inset-dark"
                   : "text-bevel-dark/85 hover:text-desktop-gray",

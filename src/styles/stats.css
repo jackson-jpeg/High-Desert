@@ -20,7 +20,7 @@
   cursor: pointer;
   white-space: nowrap;
 }
-@media (min-width: 768px) {
+@media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
   .hd-stats-tab {
     flex: 0 0 auto;
     min-width: 96px;
@@ -60,7 +60,7 @@ html[data-look="win98"] .hd-stats-tab:focus-visible {
   outline: 1px dotted var(--hd-ink);
   outline-offset: -4px;
 }
-@media (min-width: 768px) {
+@media (min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))) {
   html[data-look="win98"] .hd-stats-tab-on {
     padding-top: 6px;
   }

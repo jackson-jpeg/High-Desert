@@ -298,7 +298,7 @@
    Glass Animations (Mobile Only)
    ============================================ */
 
-@media (max-width: 767px) {
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
   /* Sheet float-up: slide + blur materializes */
   @keyframes glass-sheet {
     from {
@@ -389,5 +389,17 @@
 
   .animate-glass-toast {
     animation: glass-toast 250ms var(--spring-smooth) forwards;
+  }
+}
+
+/* The More sheet's Programs panels slide in from the right, full width
+   (MobileMenuSheet; 2026-12-21, in place of Start's flyouts on a phone). */
+@keyframes hd-more-panel-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hd-more-panel {
+    animation: hd-more-panel-in 180ms ease-out;
   }
 }

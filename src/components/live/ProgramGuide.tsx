@@ -98,7 +98,7 @@ export function ProgramGuide({
   }, [onAirKey]);
 
   return (
-    <ol ref={listRef} data-testid={testId} className="flex flex-col" aria-label={label}>
+    <ol ref={listRef} data-testid={testId} className="hd-wrap-titles flex flex-col" aria-label={label}>
       {slots.map((slot) => {
         const state = guideState(slot, now);
         const slim = marker && state === "now";
@@ -137,7 +137,7 @@ export function ProgramGuide({
                       state === "now" && "text-desert-amber",
                     )}
                   />
-                  <span className={cn("text-hd-micro truncate", state === "past" ? "text-bevel-dark/85" : "text-bevel-dark")}>
+                  <span className={cn("text-hd-micro break-words md:truncate", state === "past" ? "text-bevel-dark/85" : "text-bevel-dark")}>
                     {[shownGuest(slot), slot.airDate ? formatAirDate(slot.airDate) : null, requestedBy(slot) ?? KIND_LABEL[slot.kind]]
                       .filter(Boolean)
                       .join(" · ")}

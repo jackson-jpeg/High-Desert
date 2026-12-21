@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { DESKTOP_QUERY } from "@/hooks/useMediaQuery";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils/cn";
@@ -38,7 +39,7 @@ export default function WelcomePage() {
     // people online were on phones and 3 in 4 never pressed play; a splash
     // that asks them to choose between the archive and the station is one
     // screen too many. The same breakpoint as useIsMobile.
-    if (typeof window.matchMedia === "function" && !window.matchMedia("(min-width: 768px)").matches) {
+    if (typeof window.matchMedia === "function" && !window.matchMedia(DESKTOP_QUERY).matches) {
       safeSetItem("local", "hd-visited", "1");
       setIsReturning(true);
       router.replace("/live");

@@ -29,7 +29,7 @@ export const BOOT_SCRIPT = `
     // it hid the card, and the first tap only dismissed the overlay. The
     // same breakpoint as useIsMobile.
     var narrow = window.matchMedia
-      && !window.matchMedia('(min-width: 768px)').matches;
+      && !window.matchMedia('(min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))').matches;
 
     // Once a session has loaded one page, the next ones draw no boot screen
     // and no splash at all (2026-11-30, Jackson): sessionStorage, so a new

@@ -34,4 +34,14 @@ describe("About dialog", () => {
     expect(privacy?.querySelector('a[data-testid="about-privacy-link"]')?.getAttribute("href")).toBe("/privacy");
     expect(document.body.textContent).not.toContain("—");
   });
+
+  it("gives the catalog's own years, not a range typed by hand (it said 1993 to 2018; the catalog runs 1992 to 2015)", async () => {
+    const catalog = (await import("../../../../public/seed/library.json")).default as { airDate?: string }[];
+    const years = catalog.map((e) => Number(e.airDate?.slice(0, 4))).filter((y) => y > 1900);
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    act(() => root.render(<AboutDialog open onClose={() => {}} isAdmin={false} episodeCount={1412} />));
+    expect(document.querySelector('[data-testid="about-years"]')?.textContent?.trim()).toBe(`${Math.min(...years)} to ${Math.max(...years)}`);
+  });
 });

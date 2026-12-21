@@ -121,10 +121,9 @@ for (const look of ["win98", "night"] as const) {
       await page.context().addCookies([{ name: "hd_look", value: look, domain: new URL(baseURL!).hostname, path: "/", sameSite: "Lax" }]);
     }
     await page.goto("/library");
-    const places =
-      look === "win98"
-        ? page.locator('[role="group"][aria-label="Places"] button')
-        : page.locator("nav button[data-nav]");
+    // One tab bar in both looks since 2026-12-21 (Win98's taskbar Places are
+    // a desktop's).
+    const places = page.locator("[data-phone-tabbar] button[data-nav]");
     await expect(places.first()).toBeVisible({ timeout: 30_000 });
     // Polled: the layout answers desktop through hydration and a phone flips
     // right after (HD-037), so the server's HTML has the desktop's three. A
@@ -158,13 +157,15 @@ for (const look of ["win98", "night"] as const) {
     // Polled through the phone's flip after hydration (HD-037).
     const read = () =>
       page.evaluate((lk) => {
-        const nav = (lk === "win98" ? document.querySelector(".hd-w98-taskbar-slot") : document.querySelector("nav:has(+ #hd-main)")) as HTMLElement;
+        // One tab bar in both looks since 2026-12-21 (Win98's taskbar is a
+        // desktop's only).
+        const nav = document.querySelector("[data-phone-tabbar]") as HTMLElement;
         const sec = document.querySelector('section[aria-label="Audio player"]') as HTMLElement;
         const n = nav.getBoundingClientRect();
         const p = sec.getBoundingClientRect();
         const icons =
           lk === "win98"
-            ? [...document.querySelectorAll('[role="group"][aria-label="Places"] button')].map((b) => {
+            ? [...document.querySelectorAll("[data-phone-tabbar] button[data-nav]")].map((b) => {
                 const svg = b.querySelector("svg");
                 return !!svg && svg.getBoundingClientRect().width > 0 && getComputedStyle(svg).display !== "none";
               })

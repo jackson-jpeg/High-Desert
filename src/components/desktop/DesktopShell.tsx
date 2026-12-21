@@ -68,7 +68,7 @@ import { HOLE_WORD } from "@/components/looks/win98/start-menu";
 import { usePaletteShortcut } from "@/hooks/usePaletteShortcut";
 import { useRouter } from "next/navigation";
 import { useAppPathname } from "@/hooks/useAppPathname";
-import { ReactNode, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { usePlayerStore } from "@/stores/player-store";
 import { useAdminStore } from "@/stores/admin-store";
 import { toast } from "@/stores/toast-store";
@@ -89,6 +89,8 @@ import { captureInstallPrompt, noteVisit, promptInstall, useDeferredInstall } fr
 import { Taskbar as Win98Taskbar } from "@/components/looks/win98/Taskbar";
 import { showsNavPath } from "@/lib/look/nav";
 import { NightOffer } from "@/components/looks/win98/NightOffer";
+import { Win98Icon, type Win98IconName } from "@/components/looks/win98/Win98Icon";
+import { PhoneStartOverlays, usePhoneStart } from "@/components/looks/win98/PhoneStart";
 import { LOOK_LABELS } from "@/lib/look/look";
 import { PHONE_LINES_HREF } from "@/lib/live/phone-lines";
 
@@ -108,13 +110,13 @@ interface DesktopShellProps {
  * phone's tab bar only; a desktop has the lines beside the console. It goes
  * to /live?lines=1, which opens them (src/lib/live/phone-lines.ts).
  */
-const NAV_ITEMS: readonly { label: string; path: string; nav: string; phoneOnly?: boolean }[] = [
-  { label: "Library", path: "/library", nav: "library" },
-  { label: "Live", path: "/live", nav: "live" },
-  { label: "Phone Lines", path: PHONE_LINES_HREF, nav: "phone-lines", phoneOnly: true },
-  { label: "Scanner", path: "/scanner", nav: "scanner" },
-  { label: "Search", path: "/search", nav: "search" },
-  { label: "Stats", path: "/stats", nav: "stats" },
+const NAV_ITEMS: readonly { label: string; path: string; nav: string; icon: Win98IconName; phoneOnly?: boolean }[] = [
+  { label: "Library", path: "/library", nav: "library", icon: "library" },
+  { label: "Live", path: "/live", nav: "live", icon: "live" },
+  { label: "Phone Lines", path: PHONE_LINES_HREF, nav: "phone-lines", icon: "phone", phoneOnly: true },
+  { label: "Scanner", path: "/scanner", nav: "scanner", icon: "scanner" },
+  { label: "Search", path: "/search", nav: "search", icon: "search" },
+  { label: "Stats", path: "/stats", nav: "stats", icon: "stats" },
 ];
 
 export function DesktopShell({ children, player, episodeCount = 0, countTimedOut = false, onRetryCount, className }: DesktopShellProps) {
@@ -135,6 +137,8 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
   const installPrompt = useDeferredInstall();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [displayOpen, setDisplayOpen] = useState(false);
+  // Win98's Run..., Help and Shut Down... from a phone's More sheet.
+  const phoneStart = usePhoneStart();
   const handleDisplay = useCallback(() => setDisplayOpen(true), []);
   // No timer-driven state in the shell. The clock and the caller rotation live in <StatusBar>.
 
@@ -168,6 +172,7 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
     }
   }, []);
   const navRef = useRef<HTMLElement>(null);
+  const taskbarRef = useRef<HTMLElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
   const [bottomPadding, setBottomPadding] = useState(112); // fallback
 
@@ -200,13 +205,17 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
   // Measure actual nav + player height
   useEffect(() => {
     const measure = () => {
-      const navH = navRef.current?.offsetHeight ?? 56;
+      // Whichever bar is on screen: the phone's tab bar, or Win98's taskbar
+      // on a desktop (where the shell needs no bottom padding anyway).
+      const bar = navRef.current?.offsetHeight ? navRef.current : taskbarRef.current;
+      const navH = bar?.offsetHeight ?? 56;
       const playerH = playerRef.current?.offsetHeight ?? 56;
       setBottomPadding(navH + playerH);
     };
     measure();
     const ro = new ResizeObserver(measure);
     if (navRef.current) ro.observe(navRef.current);
+    if (taskbarRef.current) ro.observe(taskbarRef.current);
     if (playerRef.current) ro.observe(playerRef.current);
     return () => ro.disconnect();
     // `look`: the Win98 look swaps the nav for its taskbar after hydration.
@@ -296,9 +305,14 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
         />
       </header>
 
-      {/* Navigation tabs — desktop: top horizontal, mobile: bottom tab bar */}
-      {look === "win98" ? (
-        <nav ref={navRef} aria-label="Taskbar" className="hd-w98-taskbar-slot">
+      {/* Navigation tabs — desktop: top horizontal, mobile: bottom tab bar.
+          Win98 keeps its taskbar on a desktop only: on a phone both looks
+          have the one bottom tab bar (the lead for Jackson, 2026-12-21),
+          Win98's drawn in its own gray and bevels (look-win98.css). Both
+          are rendered and CSS picks, so a phone never paints the taskbar
+          first and swaps after hydration. */}
+      {look === "win98" && (
+        <nav ref={taskbarRef} aria-label="Taskbar" className="hd-w98-taskbar-slot">
           <Win98Taskbar
             isAdmin={isAdmin}
             presence={presence}
@@ -308,19 +322,23 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
             onDisplay={handleDisplay}
           />
         </nav>
-      ) : (
+      )}
       <nav
         ref={navRef}
+        aria-label={look === "win98" ? "Places" : undefined}
+        data-phone-tabbar=""
         className={cn(
           // Mobile: fixed bottom tab bar with glass
           "fixed bottom-0 inset-x-0 z-30 glass-light glass-promote",
           "flex items-stretch justify-around",
           "pb-[var(--safe-bottom)] pl-[var(--safe-left)] pr-[var(--safe-right)]",
-          // Desktop: static top nav
-          "md:static md:justify-start md:gap-0 md:border-t-0 md:border-b md:border-bevel-dark/15 md:px-2 md:bg-midnight/80 md:backdrop-blur-xs md:pb-0",
+          look === "win98"
+            ? "hd-w98-tabbar md:hidden"
+            : // Desktop: static top nav
+              "md:static md:justify-start md:gap-0 md:border-t-0 md:border-b md:border-bevel-dark/15 md:px-2 md:bg-midnight/80 md:backdrop-blur-xs md:pb-0",
         )}
       >
-        {NAV_ITEMS.filter(({ path }) => showsNavPath(path, isAdmin)).map(({ label, path, nav, phoneOnly }) => {
+        {NAV_ITEMS.filter(({ path }) => showsNavPath(path, isAdmin)).map(({ label, path, nav, phoneOnly, icon }) => {
           const isActive = pathname === path;
           const showNowPlaying = path === "/library" && isPlaying && !isActive;
           // A live count on the tab is the whole discovery mechanism for the
@@ -340,7 +358,7 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
               data-nav={nav}
               className={cn(
                 "w98-font cursor-pointer select-none transition-colors-fast relative",
-                "flex flex-col items-center justify-center h-[var(--hd-phone-bar)] flex-1 text-hd-13 gap-1",
+                "flex flex-col items-center justify-center h-[var(--hd-phone-bar)] flex-1 min-w-0 text-hd-13 gap-1",
                 "md:flex-row md:flex-none md:h-auto md:min-h-0 md:px-3 md:py-1.5 md:text-hd-11 md:gap-0",
                 phoneOnly && "md:hidden",
                 isActive
@@ -348,9 +366,10 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
                   : "text-bevel-dark active:text-desktop-gray md:hover:text-desktop-gray md:border-b-2 md:border-b-transparent",
               )}
             >
-              {label}
+              {look === "win98" && <Win98Icon name={icon} size={16} className="flex-shrink-0" />}
+              <span className="whitespace-nowrap">{label}</span>
               {/* Mobile: amber dot indicator for active tab */}
-              {isActive && (
+              {isActive && look !== "win98" && (
                 <span className="w-[4px] h-[4px] rounded-full bg-desert-amber md:hidden" />
               )}
               {showNowPlaying && (
@@ -358,7 +377,9 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
               )}
               {showPresence && (
                 <span
-                  className="absolute top-1.5 right-[calc(50%-26px)] md:top-0.5 md:right-1 flex items-center gap-[3px] text-hd-micro text-static-green tabular-nums pointer-events-none"
+                  // Beside the icon's top right, never on it (the lead,
+                  // 2026-12-21: the "23" sat on the Stats icon).
+                  className="hd-tab-badge absolute top-0.5 left-[calc(50%+12px)] md:top-0.5 md:left-auto md:right-1 flex items-center gap-[3px] text-hd-micro text-static-green tabular-nums pointer-events-none"
                   title={`${presence.online} people online right now`}
                   {...presenceAttrs("badge", presence)}
                 >
@@ -374,17 +395,18 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
           onClick={() => setMobileMenuOpen(true)}
           className={cn(
             "w98-font cursor-pointer select-none transition-colors-fast",
-            "flex flex-col items-center justify-center h-[var(--hd-phone-bar)] flex-1 text-hd-13 gap-1",
+            "flex flex-col items-center justify-center h-[var(--hd-phone-bar)] flex-1 min-w-0 text-hd-13 gap-1",
             "text-bevel-dark active:text-desktop-gray",
             "md:hidden",
           )}
           aria-label="More options"
+          aria-haspopup="dialog"
           data-nav="more"
         >
-          More
+          {look === "win98" && <Win98Icon name="start" size={16} className="flex-shrink-0" />}
+          <span className="whitespace-nowrap">More</span>
         </button>
       </nav>
-      )}
 
       {/* Main content area — padded on mobile to clear fixed player + tab bar */}
       {/* `relative` without a z-index on purpose. `z-10` here made <main> a
@@ -405,14 +427,7 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
         // the radio padded it, so on /live "Call in", once Listen live left the
         // top of the column, sat under the status bar.
         className="flex-1 overflow-hidden relative pt-[var(--safe-top)] md:pt-0 md:pb-0"
-        // --main-pad-bottom: the same figure, for the Win98 phone frame
-        // (desert.css), which ends the window a sky band above the player.
-        style={
-          {
-            paddingBottom: `calc(${bottomPadding}px + var(--safe-bottom))`,
-            "--main-pad-bottom": `calc(${bottomPadding}px + var(--safe-bottom))`,
-          } as CSSProperties
-        }
+        style={{ paddingBottom: `calc(${bottomPadding}px + var(--safe-bottom))` }}
       >
         <PageTransition>{children}</PageTransition>
       </main>
@@ -502,7 +517,19 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
         onImportData={userData.importData}
         onDisplay={handleDisplay}
         lookLabel={LOOK_LABELS[look]}
+        extras={
+          look === "win98"
+            ? [
+                { id: "run", label: "Run...", icon: "\u25B6", onSelect: () => phoneStart.open("run") },
+                { id: "help", label: "Help", icon: "?", onSelect: () => phoneStart.open("help") },
+                { id: "shutdown", label: "Shut Down...", icon: "\u23FB", onSelect: () => phoneStart.open("shutdown") },
+              ]
+            : undefined
+        }
       />
+      {look === "win98" && (
+        <PhoneStartOverlays overlay={phoneStart.overlay} onOverlay={phoneStart.open} onAbout={handleAbout} onDisplay={handleDisplay} />
+      )}
     </div>
   );
 }

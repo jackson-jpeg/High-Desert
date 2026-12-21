@@ -74,13 +74,19 @@ for (const look of LOOKS) {
       await expect(page.getByTestId("live-now-title")).toHaveCount(1);
       await expect(page.getByTestId("live-guide").locator('li[aria-current="true"]')).toHaveText(/On the air now/i);
 
-      // The strip: the clock (PT) and what is next, one row.
+      // The strip: the clock (PT) and what is next, one row; since 2026-12-21
+      // the show's name wraps to a second line rather than being cut
+      // ("Travis Walto..."), so the strip is at most two lines tall.
       const strip = page.getByTestId("live-strip");
       await expect(strip.getByTestId("live-clock")).toHaveText(/\d{1,2}:\d{2}/);
       await expect(strip).toContainText("PT");
       await expect(strip).toContainText(/Up next \d{1,2}:\d{2}|The last show of the day/);
       const h = await strip.evaluate((el) => el.getBoundingClientRect().height);
-      expect(h, "the strip is one row").toBeLessThanOrEqual(64);
+      expect(h, "the strip is at most two lines").toBeLessThanOrEqual(104);
+      const cut = await strip.evaluate((el) =>
+        [...el.querySelectorAll<HTMLElement>("[data-show-episode]")].some((t) => t.scrollWidth > t.clientWidth + 1),
+      );
+      expect(cut, "the show's name is not cut").toBe(false);
       const over = await strip.evaluate((el) => el.getBoundingClientRect().right - document.documentElement.clientWidth);
       expect(over, "the strip fits the screen").toBeLessThanOrEqual(1);
 

@@ -94,6 +94,7 @@ export function YearScrubber({ groups, activeIndex, awake, onSelect, onRelease, 
       <nav
         ref={trackRef}
         aria-label="Jump to"
+        data-scrub-track=""
         className="relative h-full w-full flex flex-col touch-none select-none text-hd-micro"
         onPointerDown={(e) => {
           e.preventDefault();

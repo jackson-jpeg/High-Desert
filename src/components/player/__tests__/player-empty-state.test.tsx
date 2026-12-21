@@ -125,7 +125,8 @@ describe("the empty player", () => {
       pick.next = ep;
       render(look);
       await act(async () => {});
-      expect(q("player-empty-random")?.textContent).toBe("Random Show");
+      // Its name; a phone shows the shuffle mark in its place (2026-12-21).
+      expect(q("player-empty-random")?.getAttribute("aria-label")).toBe("Random Show");
       expect(q("player-empty-tune")?.textContent).toBe("Play Live");
       const started: unknown[] = [];
       const off = onHdEvent("play-episode", (e) => started.push(e));

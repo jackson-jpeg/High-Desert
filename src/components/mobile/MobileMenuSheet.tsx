@@ -14,6 +14,17 @@ import { DIAL_LABEL } from "@/lib/look/nav";
 import { REQUEST_LINE_LABEL, REQUEST_LINE_PATH } from "@/lib/live/request-line";
 import { useUiSounds } from "@/hooks/useUiSounds";
 import { SavedAudioSetting } from "@/components/settings/SavedAudioSetting";
+import { programItems, type StartItem } from "@/components/looks/win98/start-menu";
+import { useRecentEntries, useTonightEntries } from "@/components/looks/win98/start-programs-data";
+import { tuneIn } from "@/audio/live-controller";
+
+/** A row the shell adds to the sheet (Win98's Run..., Help, Shut Down...). */
+export interface SheetExtra {
+  id: string;
+  label: string;
+  icon: string;
+  onSelect: () => void;
+}
 
 interface MobileMenuSheetProps {
   open: boolean;
@@ -32,12 +43,22 @@ interface MobileMenuSheetProps {
   /** The Display setting (docs/looks.md); `lookLabel` is the look on screen. */
   onDisplay?: () => void;
   lookLabel?: string;
+  /** Rows under Programs that only one look has (Win98's Start menu's own). */
+  extras?: readonly SheetExtra[];
 }
 
 const TEXT_SCALE_LABELS: Record<string, string> = { "1": "Normal", "1.15": "Large", "1.3": "Extra Large" };
 
-export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundOn, onToggleStartupSound, textScale, onCycleTextScale, presence, onExportData, onImportData, onDisplay, lookLabel }: MobileMenuSheetProps) {
+export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundOn, onToggleStartupSound, textScale, onCycleTextScale, presence, onExportData, onImportData, onDisplay, lookLabel, extras }: MobileMenuSheetProps) {
   const uiSounds = useUiSounds();
+  // Programs (2026-12-21): what Win98's Start menu reached and a phone no
+  // longer has a Start menu for (one phone structure for both looks).
+  // Tonight's Shows, Recent Shows, Guests and By Year each open a full-width
+  // panel over the sheet, never a flyout off its edge.
+  const tonight = useTonightEntries();
+  const recent = useRecentEntries(open);
+  const programs = programItems({ tonight, recent });
+  const [panel, setPanel] = useState<string | null>(null);
   const router = useRouter();
   // Shuffle and sort are URL intents: this sheet opens on every route (HD-013).
   const openLibrary = useOpenLibraryIntent();
@@ -59,8 +80,17 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
     if (open) {
       closingRef.current = false;
       setClosing(false); // eslint-disable-line react-hooks/set-state-in-effect -- reset derived state on prop change
+      setPanel(null);
     }
   }, [open]);
+
+  const pickProgram = (item: StartItem) => {
+    const a = item.action;
+    if (a.kind === "route") router.push(a.href);
+    else if (a.kind === "tune") tuneIn();
+    hide();
+  };
+  const openPanel = programs.find((p) => p.id === panel);
 
   // Lock body scroll while sheet is open
   useEffect(() => {
@@ -72,7 +102,10 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
   // Focus in on open, Tab wraps, Escape closes, focus back on close — the
   // shared modal trap (HD-022). Escape used to be a window listener that did
   // not stop the event, so the page behind handled the same keystroke.
-  const { ref: sheetRef, onKeyDown: handleKeyDown } = useFocusTrap({ active: open, onEscape: hide });
+  const { ref: sheetRef, onKeyDown: handleKeyDown } = useFocusTrap({
+    active: open,
+    onEscape: () => (panel ? setPanel(null) : hide()),
+  });
 
   if (!open) return null;
 
@@ -218,6 +251,41 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
             <span className="w-[24px] text-center text-hd-14 text-bevel-dark/85">{"\u{1F4CA}"}</span>
             <span>Statistics</span>
           </button>
+
+          {/* Programs: Start's folders, each a panel that slides in. */}
+          <div className="h-[1px] bg-white/[0.06] mx-3 my-2" />
+          <div className="px-3 pb-1">
+            <span className="text-hd-11 text-bevel-dark/85 uppercase tracking-wider font-sans">Programs</span>
+          </div>
+          {programs.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              data-more-fold={p.id}
+              aria-haspopup="true"
+              aria-expanded={panel === p.id}
+              onClick={() => setPanel(p.id)}
+              className="w-full text-left px-4 py-3 text-hd-14 min-h-[48px] text-desktop-gray cursor-pointer active:bg-white/[0.06] transition-colors-fast flex items-center justify-between gap-3 rounded-lg"
+            >
+              <span>{p.label}</span>
+              <span className="text-hd-14 text-bevel-dark" aria-hidden="true">{"\u203A"}</span>
+            </button>
+          ))}
+          {extras?.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              data-testid={`more-${x.id}`}
+              onClick={() => {
+                x.onSelect();
+                hide();
+              }}
+              className="w-full text-left px-4 py-3 text-hd-14 min-h-[48px] text-desktop-gray cursor-pointer active:bg-white/[0.06] transition-colors-fast flex items-center gap-3 rounded-lg"
+            >
+              <span className="w-[24px] text-center text-hd-14 text-bevel-dark/85" aria-hidden="true">{x.icon}</span>
+              <span>{x.label}</span>
+            </button>
+          ))}
 
           {/* Admin-only pages */}
           {isAdmin && (
@@ -405,6 +473,38 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
             Cancel
           </button>
         </div>
+        {openPanel && openPanel.action.kind === "submenu" && (
+          <div
+            role="group"
+            aria-label={openPanel.label}
+            data-more-panel={openPanel.id}
+            className="hd-more-panel absolute inset-0 z-10 flex flex-col glass-heavy pb-[var(--safe-bottom)] pl-[var(--safe-left)] pr-[var(--safe-right)]"
+          >
+            <div className="flex items-center gap-2 px-2 pt-2 pb-1 flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => setPanel(null)}
+                className="min-h-touch min-w-touch px-2 flex items-center gap-1 text-hd-14 text-desert-amber cursor-pointer"
+              >
+                <span aria-hidden="true">{"\u2039"}</span>
+                Back
+              </button>
+              <span className="text-hd-14 font-bold text-desktop-gray min-w-0 break-words">{openPanel.label}</span>
+            </div>
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-1 pb-2">
+              {openPanel.action.items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => pickProgram(item)}
+                  className="w-full text-left px-4 py-3 text-hd-14 min-h-[48px] text-desktop-gray cursor-pointer active:bg-white/[0.06] transition-colors-fast flex items-center gap-3 rounded-lg break-words"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </>
   );

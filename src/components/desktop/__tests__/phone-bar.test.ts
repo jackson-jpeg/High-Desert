@@ -47,9 +47,9 @@ describe("the phone's bottom bar", () => {
   });
 
   it("Night's tabs are that tall on a phone, never a min-height of their own", () => {
-    // The phone's rule: the one after `@media (max-width: 767px)` (the
+    // The phone's rule: the one under the phone query (useMediaQuery's DESKTOP_QUERY failing; the
     // desktop's comes first).
-    const phone = night.slice(night.indexOf("@media (max-width: 767px) {\n    nav:has(+ #hd-main) {"));
+    const phone = night.slice(night.indexOf("@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {\n    nav:has(+ #hd-main) {"));
     const rule = phone.match(/nav:has\(\+ #hd-main\) > button \{[^}]*\}/)![0];
     // Less the bar's own 1 px top edge, so the whole bar is the figure.
     expect(rule).toContain("height: calc(var(--hd-phone-bar) - 1px);");
@@ -61,5 +61,18 @@ describe("the phone's bottom bar", () => {
 
   it("no phone rule hides the task buttons' icons", () => {
     expect(win98).not.toMatch(/\.hd-w98-task\s*>\s*svg\s*\{[^}]*display:\s*none/);
+  });
+
+  it("Win98 on a phone has Night's tab bar, not the taskbar (2026-12-21), in the same height", () => {
+    const phone = win98.slice(win98.indexOf("The phone: Night's structure in Win98's colours"));
+    expect(phone.length).toBeLessThan(win98.length);
+    expect(phone).toMatch(/\.hd-w98-taskbar-slot \{[^}]*display: none/);
+    const button = phone.match(/\.hd-w98-tabbar > button \{[^}]*\}/)![0];
+    // Its 1 px edge, 2 px top padding and 1 px margin fit inside the bar's
+    // figure, and the tab stays a 44 px target.
+    expect(button).toContain("height: calc(var(--hd-phone-bar) - 4px);");
+    expect(button).toContain("margin-bottom: 1px;");
+    expect(shell).toMatch(/data-phone-tabbar=""/);
+    expect(shell).toContain('? "hd-w98-tabbar md:hidden"');
   });
 });

@@ -3,6 +3,10 @@
 import { Dialog, Button } from "@/components/win98";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { SHOW_YEARS } from "@/lib/shows/start-programs";
+
+/** The catalog's first and last year, as About says them. */
+export const ABOUT_YEARS = `${Math.min(...SHOW_YEARS)} to ${Math.max(...SHOW_YEARS)}`;
 import { openFeedback } from "./FeedbackDialog";
 
 interface AboutDialogProps {
@@ -131,7 +135,11 @@ export function AboutDialog({
                 </>
               )}
               <span className="text-bevel-dark">Year Range:</span>
-              <span className="text-desktop-gray">1993–2018</span>
+              {/* From the catalog (SHOW_YEARS is held equal to it by
+                  start-and-sound.test.tsx); it said 1993 to 2018 by hand. */}
+              <span className="text-desktop-gray" data-testid="about-years">
+                {ABOUT_YEARS}
+              </span>
             </div>
           </div>
 
@@ -175,7 +183,7 @@ export function AboutDialog({
           {/* Attribution */}
           <div className="text-hd-9 text-desktop-gray/85">
             A{" "}
-            <a href="https://sang3r.com" target="_blank" rel="noopener noreferrer" className="text-desert-amber/85 hover:text-desert-amber">
+            <a href="https://sang3r.com" target="_blank" rel="noopener noreferrer" className="text-desert-amber/85 hover:text-desert-amber min-h-touch md:min-h-0 inline-flex items-center">
               Sang3r.com
             </a>
             {" "}production
@@ -187,11 +195,11 @@ export function AboutDialog({
               href="https://archive.org/details/ultimate-ultimate-art-bell-collection"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-hd-9 text-desert-amber/85 hover:text-desert-amber underline underline-offset-2"
+              className="text-hd-9 text-desert-amber/85 hover:text-desert-amber underline underline-offset-2 min-h-touch md:min-h-0 inline-flex items-center"
             >
               Source: archive.org
             </a>
-            <Button onClick={onClose}>OK</Button>
+            <Button onClick={onClose} className="min-h-touch min-w-touch md:min-h-0 md:min-w-0">OK</Button>
           </div>
         </div>
       </div>

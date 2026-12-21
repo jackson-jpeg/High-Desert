@@ -40,6 +40,8 @@ vi.mock("@/hooks/useMediaQuery", () => ({
   useMediaQuery: () => false,
 }));
 vi.mock("@/hooks/useLoadingHint", () => ({ useLoadingHint: () => null }));
+// The expanded phone player's Find in Library pushes a library intent.
+vi.mock("@/hooks/useOpenLibraryIntent", () => ({ useOpenLibraryIntent: () => () => {} }));
 // Canvas and requestAnimationFrame; not what is under test.
 vi.mock("@/components/player/Oscilloscope", () => ({ Oscilloscope: () => null }));
 
