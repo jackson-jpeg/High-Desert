@@ -2308,10 +2308,11 @@ html[data-look="win98"] .hd-lib-menu {
     padding-right: calc(var(--safe-right) + 2px);
   }
   html[data-look="win98"] .hd-w98-tabbar > button {
-    /* 1 px top edge + 2 px padding + 2 px margin: the bar is exactly
-       --hd-phone-bar, the figure the mini player sits on. */
-    height: calc(var(--hd-phone-bar) - 5px);
-    margin-bottom: 2px;
+    /* 1 px top edge + 2 px padding + 1 px margin: the bar is exactly
+       --hd-phone-bar, the figure the mini player sits on, and each tab a
+       full 44 px target. */
+    height: calc(var(--hd-phone-bar) - 4px);
+    margin-bottom: 1px;
     gap: 1px;
     font-size: var(--hd-text-11);
     line-height: 1.1;

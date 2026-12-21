@@ -68,8 +68,10 @@ describe("the phone's bottom bar", () => {
     expect(phone.length).toBeLessThan(win98.length);
     expect(phone).toMatch(/\.hd-w98-taskbar-slot \{[^}]*display: none/);
     const button = phone.match(/\.hd-w98-tabbar > button \{[^}]*\}/)![0];
-    // Its 1 px edge, 2 px top padding and 2 px margin fit inside the bar's figure.
-    expect(button).toContain("height: calc(var(--hd-phone-bar) - 5px);");
+    // Its 1 px edge, 2 px top padding and 1 px margin fit inside the bar's
+    // figure, and the tab stays a 44 px target.
+    expect(button).toContain("height: calc(var(--hd-phone-bar) - 4px);");
+    expect(button).toContain("margin-bottom: 1px;");
     expect(shell).toMatch(/data-phone-tabbar=""/);
     expect(shell).toContain('? "hd-w98-tabbar md:hidden"');
   });
