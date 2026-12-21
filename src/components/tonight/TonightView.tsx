@@ -94,7 +94,7 @@ export function TonightView({
         </h2>
         <p data-testid="tonight-request-line" className="hd-tonight-request-line text-hd-caption text-bevel-dark mb-2">
           At {requestHourLabel(day)} Pacific, the station plays the listeners&apos; pick.{" "}
-          <Link href="/request-line" className={link}>
+          <Link href="/request-line" className={`hd-hit-inline ${link}`}>
             Request a show or vote on the Request Line
           </Link>
         </p>

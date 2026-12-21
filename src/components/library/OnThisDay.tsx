@@ -52,7 +52,7 @@ export function OnThisDay({ onPlay, compact, className }: OnThisDayProps) {
             <button
               key={ep.id}
               onClick={() => onPlay(ep)}
-              className="flex items-center gap-1.5 text-left px-1.5 py-1 w98-raised-dark bg-card-surface cursor-pointer hover:bg-title-bar-blue/15 transition-colors-fast"
+              className="flex items-center gap-1.5 min-h-touch md:min-h-0 text-left px-1.5 py-1 w98-raised-dark bg-card-surface cursor-pointer hover:bg-title-bar-blue/15 transition-colors-fast"
             >
               <span className="text-hd-8 text-desert-amber tabular-nums">{year}</span>
               <ShowTitle title={episodeTitle(ep)} wrapperClassName="flex-1" className="text-hd-9 text-desktop-gray" />

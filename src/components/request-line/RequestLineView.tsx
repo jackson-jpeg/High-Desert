@@ -104,7 +104,7 @@ export function RequestLineView({ page, available, now }: { page: ReturnType<typ
           )}
           <p className="text-hd-caption text-desktop-gray mt-3">
             To pick a show, open it from the{" "}
-            <Link href="/library" className={link}>
+            <Link href="/library" className={`hd-hit-inline ${link}`}>
               Library
             </Link>{" "}
             or any show page and press Request it.
