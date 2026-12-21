@@ -204,3 +204,42 @@ describe("Night: the Display chooser", () => {
     expect(document.body.textContent).not.toContain("—");
   });
 });
+
+describe("a show page's More hands Display and the More sheet to the app (?more=)", () => {
+  afterEach(() => window.history.replaceState(null, "", "/"));
+
+  it("?more=display opens Win98's Display Properties once, and clears only `more`", async () => {
+    window.history.replaceState(null, "", "/library?more=display&q=mel");
+    mount("win98", <DesktopShell episodeCount={10}>{null}</DesktopShell>);
+    await settle();
+    expect(q("w98-display")).not.toBeNull();
+    expect(window.location.search).toBe("?q=mel");
+  });
+
+  it("?more=display opens Night's chooser in Night", async () => {
+    window.history.replaceState(null, "", "/library?more=display");
+    mount("night", <DesktopShell episodeCount={10}>{null}</DesktopShell>);
+    await settle();
+    expect(q("night-display-night")).not.toBeNull();
+    expect(window.location.search).toBe("");
+  });
+
+  it("?more=1 opens the More sheet on a phone", async () => {
+    mobile.on = true;
+    window.history.replaceState(null, "", "/library?more=1");
+    mount("win98", <DesktopShell episodeCount={10}>{null}</DesktopShell>);
+    await settle();
+    expect(document.querySelector('[role="dialog"][aria-label="Menu"]')).not.toBeNull();
+    expect(window.location.search).toBe("");
+  });
+
+  it("a control: without `more` nothing opens", async () => {
+    mobile.on = true;
+    window.history.replaceState(null, "", "/library?q=mel");
+    mount("win98", <DesktopShell episodeCount={10}>{null}</DesktopShell>);
+    await settle();
+    expect(q("w98-display")).toBeNull();
+    expect(document.querySelector('[role="dialog"][aria-label="Menu"]')).toBeNull();
+    expect(window.location.search).toBe("?q=mel");
+  });
+});

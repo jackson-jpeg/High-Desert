@@ -74,6 +74,7 @@ import { useAdminStore } from "@/stores/admin-store";
 import { toast } from "@/stores/toast-store";
 import { db, getPreference, setPreference } from "@/db";
 import { MobileMenuSheet } from "@/components/mobile/MobileMenuSheet";
+import { moreIntent, withoutMore } from "@/lib/look/more-intent";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { useLiveQuery } from "dexie-react-hooks";
 import { usePresence } from "@/hooks/usePresence";
@@ -186,6 +187,18 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
 
   const handleInstall = useCallback(async () => {
     await promptInstall();
+  }, []);
+
+  // `?more=1` / `?more=display` (src/lib/look/more-intent.ts): a show page's
+  // More hands the app's More sheet or Display over with a link. Read once,
+  // then cleared so Back and a reload do not open it again.
+  useEffect(() => {
+    const intent = moreIntent(window.location.search);
+    if (!intent) return;
+    if (intent === "display") setDisplayOpen(true);
+    else setMobileMenuOpen(true);
+    const { pathname, search, hash } = window.location;
+    window.history.replaceState(window.history.state, "", pathname + withoutMore(search) + hash);
   }, []);
 
   // Load startup sound preference

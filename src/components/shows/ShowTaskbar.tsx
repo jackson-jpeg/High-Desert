@@ -4,6 +4,7 @@ import type { StartIcon } from "@/components/looks/win98/start-menu";
 import { tasksFor } from "@/components/looks/win98/tasks";
 import { PHONE_LINES_HREF } from "@/lib/live/phone-lines";
 import { REQUEST_LINE_LABEL, REQUEST_LINE_PATH } from "@/lib/live/request-line";
+import { DISPLAY_HREF, MORE_HREF } from "@/lib/look/more-intent";
 
 /**
  * One site (views plan item 4, Jackson 2026-11-30): the server-rendered pages
@@ -37,6 +38,21 @@ export const SHOW_START_LINKS: readonly StartLink[] = [
   { label: "Every show, by year", href: "/shows", icon: "search" },
   { label: "Topics", href: "/topics", icon: "help" },
   { label: "Stats", href: "/stats", icon: "stats" },
+];
+
+/**
+ * More on a phone (2026-12-21, the lead): a phone has no Start, so like every
+ * other page a show page's tab bar ends in More. A <details> sheet, no script:
+ * the places the tabs do not have, then Display and the app's own More (its
+ * Settings, Help, Run... and the rest), handed over with `?more=`.
+ */
+export const SHOW_MORE_LINKS: readonly StartLink[] = [
+  { label: REQUEST_LINE_LABEL, href: REQUEST_LINE_PATH, icon: "request" },
+  { label: "Tonight", href: "/tonight", icon: "dial" },
+  { label: "Every show, by year", href: "/shows", icon: "search" },
+  { label: "Topics", href: "/topics", icon: "help" },
+  { label: "Display...", href: DISPLAY_HREF, icon: "display" },
+  { label: "Settings, Help and more", href: MORE_HREF, icon: "settings" },
 ];
 
 export function ShowTaskbar() {
@@ -77,6 +93,26 @@ export function ShowTaskbar() {
               <span className="md:truncate">{t.label}</span>
             </Link>
           ))}
+          <details className="hd-show-more flex-auto min-w-0" data-testid="show-more">
+            <summary
+              data-testid="show-more-tab"
+              aria-label="More options"
+              className="hd-w98-task w98-raised-dark bg-raised-surface flex items-center min-w-0 min-h-touch flex-col justify-center gap-[1px] px-1 text-hd-micro leading-none whitespace-nowrap cursor-pointer"
+            >
+              <Win98Icon name="start" size={16} className="flex-shrink-0" />
+              <span>More</span>
+            </summary>
+            <ul className="hd-show-more-sheet" data-testid="show-more-sheet" aria-label="More">
+              {SHOW_MORE_LINKS.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="hd-show-start-item hd-w98-menu-item flex items-center gap-2 min-h-touch px-3 py-1">
+                    <Win98Icon name={l.icon} size={16} className="flex-shrink-0" />
+                    <span>{l.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
         </div>
       </div>
     </nav>

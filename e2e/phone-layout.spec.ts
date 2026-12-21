@@ -157,6 +157,48 @@ for (const look of LOOKS) {
         }
         expect(failures, failures.join("\n")).toEqual([]);
       });
+
+      test("a show page's More, and what it hands to the app", async ({ page }, info) => {
+        test.setTimeout(240_000);
+        const failures: string[] = [];
+        await page.goto(SHOW);
+        await settle(page);
+        const tab = page.getByTestId("show-more-tab");
+        if (look === "night") {
+          // Night's show pages keep their own header; the tab bar is Win98's.
+          await expect(tab).toBeHidden();
+          return;
+        }
+        // The fifth tab, a 44 px target in the bar, like the app's More.
+        await expect(tab).toBeVisible();
+        await tab.click();
+        const sheet = page.getByTestId("show-more-sheet");
+        await expect(sheet).toBeVisible();
+        failures.push(...(await check(page, info, look, "show-more", '[data-testid="show-more-sheet"]')));
+        // The sheet sits above the bar and inside the screen.
+        const box = (await sheet.boundingBox())!;
+        const bar = (await page.getByTestId("show-taskbar").boundingBox())!;
+        expect(box.y + box.height).toBeLessThanOrEqual(bar.y + 1);
+        expect(box.y).toBeGreaterThanOrEqual(0);
+        expect(box.width).toBeGreaterThanOrEqual(size.width - 1);
+        // Display opens Display over the Library, once: the URL is cleared.
+        await sheet.getByRole("link", { name: "Display..." }).click();
+        await page.waitForURL(/\/library/);
+        const display = page.getByRole("dialog").filter({ hasText: /Display|Look/ }).last();
+        await expect(display).toBeVisible();
+        await expect.poll(() => new URL(page.url()).searchParams.has("more")).toBe(false);
+        await page.waitForTimeout(400);
+        failures.push(...(await check(page, info, look, "show-more-display", '[role="dialog"]:last-of-type')));
+        // Settings, Help and more opens the app's own More sheet.
+        await page.goto(SHOW);
+        await settle(page);
+        await page.getByTestId("show-more-tab").click();
+        await page.getByTestId("show-more-sheet").getByRole("link", { name: "Settings, Help and more" }).click();
+        await page.waitForURL(/\/library/);
+        await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+        await expect.poll(() => new URL(page.url()).searchParams.has("more")).toBe(false);
+        expect(failures, failures.join("\n")).toEqual([]);
+      });
     });
   }
 }

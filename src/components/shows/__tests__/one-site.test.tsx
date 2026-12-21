@@ -4,7 +4,7 @@ import { describe, it, expect } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ShowShell } from "@/components/shows/ShowShell";
-import { SHOW_START_LINKS } from "@/components/shows/ShowTaskbar";
+import { SHOW_MORE_LINKS, SHOW_START_LINKS } from "@/components/shows/ShowTaskbar";
 import { tasksFor } from "@/components/looks/win98/tasks";
 
 /**
@@ -39,7 +39,8 @@ describe("one site: the server pages over the app's taskbar", () => {
   it("the page carries the taskbar, with the app's own task buttons, in order, as links", () => {
     const bar = page().querySelector('[data-testid="show-taskbar"]');
     expect(bar).not.toBeNull();
-    const tasks = [...bar!.querySelectorAll<HTMLAnchorElement>('[role="group"] a')];
+    // The task buttons are the group's own links; More (a phone's, 2026-12-21) follows them.
+    const tasks = [...bar!.querySelectorAll<HTMLAnchorElement>('[role="group"] > a')];
     expect(tasks.map((a) => [a.textContent, a.getAttribute("href")])).toEqual(tasksFor().map((t) => [t.label, t.path]));
     expect(tasks.length).toBe(4);
   });
@@ -60,7 +61,8 @@ describe("one site: the server pages over the app's taskbar", () => {
 
   it("every link in the bar goes somewhere this site has", () => {
     const hrefs = [...page().querySelectorAll<HTMLAnchorElement>('[data-testid="show-taskbar"] a')].map((a) => a.getAttribute("href")!);
-    expect(hrefs.length).toBe(SHOW_START_LINKS.length + 4);
+    // Start's places, the four tasks, and More's sheet (a phone's, 2026-12-21).
+    expect(hrefs.length).toBe(SHOW_START_LINKS.length + 4 + SHOW_MORE_LINKS.length);
     for (const h of hrefs) expect(routeExists(h), h).toBe(true);
     expect(routeExists("/no-such-place"), "control").toBe(false);
   });

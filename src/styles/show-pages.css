@@ -343,6 +343,49 @@ html[data-look="night"] .hd-tonight-slot {
   }
 }
 
+/* More (2026-12-21, the lead): a phone has no Start, so the show pages' tab
+   bar ends in More like every other page's. A <details>: its summary is the
+   fifth tab, its list a full-width sheet over the page, above the bar. It is
+   a phone's alone (a desktop has Start; Night keeps its own header). */
+.hd-show-more {
+  display: none;
+}
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
+  html[data-look="win98"] .hd-show-taskbar .hd-show-more {
+    display: flex;
+  }
+  html[data-look="win98"] .hd-show-more > summary {
+    flex: 1 1 auto;
+    list-style: none;
+  }
+  html[data-look="win98"] .hd-show-more > summary::-webkit-details-marker {
+    display: none;
+  }
+  html[data-look="win98"] .hd-show-more[open] > summary {
+    border-color: var(--hd-ink) var(--hd-chrome-lighter) var(--hd-chrome-lighter) var(--hd-ink);
+    box-shadow: inset 1px 1px 0 var(--hd-chrome-dark);
+  }
+  html[data-look="win98"] .hd-show-more-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--hd-phone-bar) + var(--safe-bottom));
+    z-index: 60;
+    max-height: calc(100dvh - var(--hd-phone-bar) - var(--safe-bottom) - 16px);
+    overflow-y: auto;
+    scrollbar-width: none;
+    margin: 0;
+    padding: 2px;
+    list-style: none;
+    background: var(--hd-w98-face);
+    color: var(--hd-ink);
+    border-top: 1px solid var(--hd-chrome-lighter);
+    box-shadow: inset 0 1px 0 var(--hd-chrome-light), 0 -1px 0 var(--hd-ink);
+    font-family: var(--font-sans);
+    font-size: var(--hd-text-14);
+  }
+}
+
 /* The first screen of a server page on a phone: the line that says what
    High Desert is stays (docs/show-pages.md, "First screens"), small, with its
    two ways in side by side, so the show itself starts on the first screen
