@@ -27,28 +27,27 @@ export function resetSeedSettledForTests(): void {
 
 export function useConfirmedEmpty(rows: number | undefined): boolean {
   const [settled, setSettled] = useState(settledThisLoad);
-  const [empty, setEmpty] = useState(false);
+  // The table's own count, read once the seed has settled and the list is empty.
+  const [tableEmpty, setTableEmpty] = useState(false);
   useHdEvent("seed-settled", () => setSettled(true));
+  const asking = settled && rows === 0;
 
   useEffect(() => {
-    if (!settled || rows === undefined || rows > 0) {
-      setEmpty(false);
-      return;
-    }
+    if (!asking) return;
     let live = true;
     db.episodes
       .count()
       .then((n) => {
-        if (live) setEmpty(n === 0);
+        if (live) setTableEmpty(n === 0);
       })
       .catch(() => {
         // A read that fails is not proof of an empty library.
-        if (live) setEmpty(false);
+        if (live) setTableEmpty(false);
       });
     return () => {
       live = false;
     };
-  }, [settled, rows]);
+  }, [asking]);
 
-  return empty;
+  return asking && tableEmpty;
 }
