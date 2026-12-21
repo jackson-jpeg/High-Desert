@@ -322,3 +322,29 @@ for it (`src/lib/__tests__/manifest.test.ts`): `display: standalone`, a
 `start_url`, 192 and 512 px icons marked `purpose: any` plus the maskable
 one, and shortcuts to Live and the Phone Lines (the Radio Dial shortcut
 pointed at a redirect and is gone).
+
+## Desktop's Listen live (2026-12-21, branch `desktop-listen-live`)
+
+Desktop first visits by cohort, from `/api/stats/funnel?days=30` on 2026-12-21
+(visit, reached /live, tuned in):
+
+| Day | Visit | Live | Tune |
+|---|---|---|---|
+| 12-15 | 33 | 15 | 8 |
+| 12-16 | 27 | 14 | 5 |
+| 12-17 | 15 | 11 | 3 |
+| 12-18 | 24 | 18 | 3 |
+| 12-19 | 31 | 23 | 1 |
+| 12-20 | 24 | 17 | 4 |
+
+Phones on the same days tuned in at 60 to 90% of those who reached /live.
+Tuning in works on desktop (checked on production, both looks: one click
+plays, no page error). The difference was the screen: a phone's one big
+**Listen live** under the show, a desktop's small "Tune in" halfway down the
+Studio. The desktop console now draws the phone's big button, sized to its
+words, right under the show and before the rating
+(`live-station.test.tsx`, "desktop: one big Listen live"; mutations
+`desktop-listen-live-*`). Read the desktop live → tune share a week after it
+ships against the table above. Some of the rise in desktop /live without a
+tune may be an agent the not-audience filter misses; the comparison holds
+either way, since an agent never tunes in before or after.

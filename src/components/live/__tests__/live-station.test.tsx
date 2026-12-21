@@ -591,14 +591,29 @@ describe("Live screen", () => {
     expect(nav.replace).toHaveBeenCalledWith("/live", { scroll: false });
   });
 
-  it("desktop keeps the studio's Tune in, beside the show, and no hero", async () => {
-    stationAt(B.start + H + 500);
-    await mount();
-    expect(host.querySelectorAll('[data-testid="live-tune-in"]')).toHaveLength(1);
-    expect(q("live-tune-in").textContent).toBe("Tune in");
-    expect(host.querySelector('[data-testid="live-hero"]')).toBeNull();
-    expect(host.querySelector('[data-testid="phone-lines-preview"]')).toBeNull();
-  });
+  // Desktop's Listen live (2026-12-21, docs/funnel.md): since 2026-12-12 most
+  // desktop first visits reached /live and few tuned in, past a small "Tune in"
+  // halfway down the Studio. Now the phone's one big button, right under the
+  // show, before anything else; still no hero and no preview.
+  for (const look of ["night", "win98"] as const) {
+    it(`desktop: one big Listen live, right under the show, no hero (${look})`, async () => {
+      stationAt(B.start + H + 500);
+      await mount(look);
+      expect(host.querySelectorAll('[data-testid="live-tune-in"]')).toHaveLength(1);
+      const tune = q("live-tune-in");
+      expect(tune.textContent).toBe("▶Listen live");
+      expect(tune.getAttribute("aria-label")).toMatch(/^Listen live/);
+      expect(tune.className).toMatch(/text-hd-h3/);
+      expect(tune.className).toMatch(/min-h-\[56px\]/);
+      // Under the show, before the rating and Up next: the next thing the eye meets.
+      const order = (a: Element, b: Element) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING;
+      expect(order(q("live-now"), tune)).toBeTruthy();
+      const rate = host.querySelector('[data-testid="live-rate"]');
+      if (rate) expect(order(tune, rate)).toBeTruthy();
+      expect(host.querySelector('[data-testid="live-hero"]')).toBeNull();
+      expect(host.querySelector('[data-testid="phone-lines-preview"]')).toBeNull();
+    });
+  }
 
   /*
    * Rate and favorite the show on the air (the lead, 2026-12-04, from the

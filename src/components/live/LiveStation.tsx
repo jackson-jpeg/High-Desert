@@ -412,8 +412,11 @@ function Console({ schedule }: { schedule: LiveSchedule }) {
 
       <div className="px-3 py-3 flex flex-col gap-3">
         {slot ? <NowPlaying slot={slot} now={now} hook={hook} /> : <StationBreak until={on?.endsAt ?? now} now={now} />}
+        {/* The way in right under the show, as on a phone: since 2026-12-12 most
+            desktop first visits reached /live and few pressed a small "Tune in"
+            halfway down the Studio (docs/funnel.md, "Desktop's Listen live"). */}
+        <StationControls look={look} slot={slot} />
         <LiveRate row={row} />
-        <StationControls />
         {next && <UpNext slot={next} />}
         <LastNightLink />
       </div>
@@ -554,19 +557,14 @@ function StationControls({ phone = false, look = "night", slot = null }: { phone
           type="button"
           onClick={() => tuneIn()}
           data-testid="live-tune-in"
-          aria-label={phone ? (episode ? `Listen live: ${episode}` : "Listen live") : undefined}
-          className={phone ? big : "w98-raised-dark bg-raised-surface text-desert-amber w98-font text-hd-title px-5 min-h-touch md:min-h-0 md:py-1.5 cursor-pointer"}
+          aria-label={episode ? `Listen live: ${episode}` : "Listen live"}
+          // A desktop gets the phone's big button, sized to its words.
+          className={phone ? big : cn(big, "w-auto min-w-[260px] px-8")}
         >
-          {phone ? (
-            <>
-              <span aria-hidden="true" className={look === "win98" ? "text-desert-amber" : undefined}>
-                {"▶"}
-              </span>
-              Listen live
-            </>
-          ) : (
-            "Tune in"
-          )}
+          <span aria-hidden="true" className={look === "win98" ? "text-desert-amber" : undefined}>
+            {"▶"}
+          </span>
+          Listen live
         </button>
       )}
       <div className={cn("flex items-center gap-3", phone && "justify-center text-center")}>

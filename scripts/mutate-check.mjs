@@ -9637,6 +9637,22 @@ export const MUTATIONS = [
     why: "a returning visitor's empty Library would pass the post-deploy check",
   },
   {
+    id: "desktop-listen-live-big",
+    test: "src/components/live/__tests__/live-station.test.tsx",
+    file: "src/components/live/LiveStation.tsx",
+    find: "className={phone ? big : cn(big, \"w-auto min-w-[260px] px-8\")}",
+    replace: "className={phone ? big : \"w98-raised-dark bg-raised-surface text-desert-amber w98-font text-hd-title px-5 min-h-touch md:min-h-0 md:py-1.5 cursor-pointer\"}",
+    why: "desktop's way in shrinks back to the small Tune in few desktop visitors pressed",
+  },
+  {
+    id: "desktop-listen-live-under-show",
+    test: "src/components/live/__tests__/live-station.test.tsx",
+    file: "src/components/live/LiveStation.tsx",
+    find: "        <StationControls look={look} slot={slot} />\n        <LiveRate row={row} />\n",
+    replace: "        <LiveRate row={row} />\n        <StationControls look={look} slot={slot} />\n",
+    why: "desktop's Listen live drops below the rating, away from the show",
+  },
+  {
     id: "returning-cut-webkit-wording",
     test: "scripts/__tests__/returning-visitor.test.ts",
     file: "scripts/returning-visitor.mjs",
