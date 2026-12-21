@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -28,6 +28,17 @@ export function YearTabs({
   onSelect: (year: number) => void;
 }) {
   const tabRefs = useRef(new Map<number, HTMLButtonElement>());
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // On a phone the years are a strip wider than the screen (2026-12-21: it
+  // read as a row cut at the right). Keep the tuned year in the middle of it;
+  // the strip's edges fade (hd-year-strip) so it reads as one that scrolls.
+  useEffect(() => {
+    const list = listRef.current;
+    const tab = currentYear !== null ? tabRefs.current.get(currentYear) : undefined;
+    if (!isMobile || !list || !tab) return;
+    list.scrollLeft = Math.max(0, tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2);
+  }, [isMobile, currentYear]);
   // The tab in the Tab order: the selected year, or the first before the
   // dial has a position.
   const rovingYear = currentYear !== null && years.includes(currentYear) ? currentYear : years[0];
@@ -60,7 +71,8 @@ export function YearTabs({
 
   return (
     <div
-      className="flex items-center gap-0 md:gap-0.5 overflow-x-auto pb-0.5"
+      ref={listRef}
+      className="hd-year-strip flex items-center gap-0 md:gap-0.5 overflow-x-auto pb-0.5"
       role="tablist"
       aria-label="Jump to year"
       onKeyDown={handleKeyDown}

@@ -353,4 +353,11 @@ describe("Phone Lines - Notepad", () => {
     expect(one("send")).not.toBeNull();
     expect(one("char-count")!.textContent).toBe("0/280");
   });
+
+  it("every Calling from field is a 44 px target on a phone (it was 29 px, 2026-12-21)", () => {
+    const src = readFileSync(join(process.cwd(), "src/components/looks/win98/NotepadPhoneLines.tsx"), "utf8");
+    const fields = src.split('aria-label="Calling from').slice(1).map((s) => s.slice(0, s.indexOf("/>")));
+    expect(fields.length).toBe(2);
+    for (const f of fields) expect(f).toContain("min-h-touch md:min-h-0");
+  });
 });

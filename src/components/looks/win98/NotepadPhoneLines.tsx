@@ -486,7 +486,7 @@ function CallBox({ chat, large }: { chat: Chat; large: boolean }) {
             data-testid="first-call-place"
             enterKeyHint="next"
             autoComplete="off"
-            className="hd-w98-field flex-1 min-w-0"
+            className="hd-w98-field flex-1 min-w-0 min-h-touch md:min-h-0"
           />
         </label>
       )}
