@@ -47,6 +47,9 @@ describe("a show page's More", () => {
     expect(decl).toContain("left: 0;");
     expect(decl).toContain("right: 0;");
     expect(decl).toContain("bottom: calc(var(--hd-phone-bar) + var(--safe-bottom));");
+    // Closed, out of layout (a closed <details> still lays its links out).
+    const closed = css.slice(css.indexOf('html[data-look="win98"] .hd-show-more:not([open]) > .hd-show-more-sheet {'));
+    expect(closed.slice(0, closed.indexOf("}"))).toContain("display: none;");
   });
 });
 

@@ -652,6 +652,14 @@ export const MUTATIONS = [
     why: "the More tab drawn nowhere",
   },
   {
+    id: "show-more-closed-out-of-layout",
+    test: "src/components/shows/__tests__/show-more.test.tsx",
+    file: "src/styles/show-pages.css",
+    find: '  html[data-look="win98"] .hd-show-more:not([open]) > .hd-show-more-sheet {\n    display: none;\n  }\n',
+    replace: "",
+    why: "a closed More sheet's links still measured as 24 px boxes at the screen's edge",
+  },
+  {
     id: "more-intent-display",
     test: "src/components/looks/__tests__/display-settings.test.tsx",
     file: "src/components/desktop/DesktopShell.tsx",

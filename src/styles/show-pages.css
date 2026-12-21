@@ -361,6 +361,11 @@ html[data-look="night"] .hd-tonight-slot {
   html[data-look="win98"] .hd-show-more > summary::-webkit-details-marker {
     display: none;
   }
+  /* Closed, the sheet is out of layout: a closed <details> only skips its
+     content's painting, and its links still measured as boxes. */
+  html[data-look="win98"] .hd-show-more:not([open]) > .hd-show-more-sheet {
+    display: none;
+  }
   html[data-look="win98"] .hd-show-more[open] > summary {
     border-color: var(--hd-ink) var(--hd-chrome-lighter) var(--hd-chrome-lighter) var(--hd-ink);
     box-shadow: inset 1px 1px 0 var(--hd-chrome-dark);
