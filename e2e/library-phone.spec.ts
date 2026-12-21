@@ -93,7 +93,8 @@ function order(page: Page): Promise<Record<string, number | null>> {
     return {
       continue: top('[data-testid="continue-listening"]'),
       install: top('[data-testid="install-prompt"]'),
-      search: top('input[placeholder^="Search episodes"]'),
+      // A phone's hint is "Search shows and guests" since 2026-12-21.
+      search: top('input[placeholder^="Search episodes"], input[placeholder^="Search shows"]'),
       list: top('[role="listbox"][aria-label="Episodes"]'),
       explore: top('[data-testid="explore-band"]'),
       tip: top('[data-testid="swipe-tip"]'),

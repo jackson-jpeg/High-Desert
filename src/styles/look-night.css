@@ -276,6 +276,7 @@ html[data-look="night"] {
       background: color-mix(in srgb, var(--hd-midnight) 90%, transparent);
       backdrop-filter: blur(18px) saturate(1.2);
       -webkit-backdrop-filter: blur(18px) saturate(1.2);
+      border: 0;
       border-top: 1px solid var(--cl-line);
       box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
     }

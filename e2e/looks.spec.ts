@@ -123,10 +123,11 @@ for (const look of LOOKS) {
         await page.getByTestId("w98-start-display").click();
         await expect(page.getByTestId("w98-display")).toBeVisible();
       } else if (isMobile) {
-        // More > Display
+        // More > Display, in both looks since 2026-12-21; Win98 opens its own
+        // Display Properties.
         await page.getByRole("button", { name: "More options" }).click();
         await page.getByTestId("more-display").click();
-        await expect(page.getByTestId("night-display")).toBeVisible();
+        await expect(page.getByTestId(look === "win98" ? "w98-display" : "night-display")).toBeVisible();
       } else {
         // View > Display...
         await page.getByRole("menuitem", { name: "View" }).click();
@@ -164,10 +165,12 @@ for (const look of LOOKS) {
         await openLibrary(page);
         await episodeList(page).locator('[role="option"]').first().dblclick();
       }
-      const player = look === "win98" ? page.getByTestId("w98-amp").first() : page.locator("[data-player]").first();
+      // A phone draws the phone player in both looks since 2026-12-21
+      // (Winamp is a desktop's).
+      const player = look === "win98" && !isMobile ? page.getByTestId("w98-amp").first() : page.locator("[data-player]").first();
       await expect(player).toBeVisible({ timeout: 20_000 });
       await checkScreen(page, look, "player", project, errors);
-      const expand = look === "win98"
+      const expand = look === "win98" && !isMobile
         ? page.getByTestId("w98-amp-expand").first()
         : page.getByRole("button", { name: "Expand player" }).first();
       if (await expand.isVisible().catch(() => false)) {

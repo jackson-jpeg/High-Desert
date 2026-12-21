@@ -121,10 +121,9 @@ for (const look of ["win98", "night"] as const) {
       await page.context().addCookies([{ name: "hd_look", value: look, domain: new URL(baseURL!).hostname, path: "/", sameSite: "Lax" }]);
     }
     await page.goto("/library");
-    const places =
-      look === "win98"
-        ? page.locator('[role="group"][aria-label="Places"] button')
-        : page.locator("nav button[data-nav]");
+    // One tab bar in both looks since 2026-12-21 (Win98's taskbar Places are
+    // a desktop's).
+    const places = page.locator("[data-phone-tabbar] button[data-nav]");
     await expect(places.first()).toBeVisible({ timeout: 30_000 });
     // Polled: the layout answers desktop through hydration and a phone flips
     // right after (HD-037), so the server's HTML has the desktop's three. A
