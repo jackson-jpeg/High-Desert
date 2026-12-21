@@ -28,7 +28,7 @@ High Desert is finished. No new features and no new background jobs.
 ## Queue
 
 - [ ] **URGENT (Jackson via the lead, 2026-12-21 02:57 UTC): fix the phone layout of the new look, forward, no rollback.** Branch `phone-fix`. Sweep every route, menu, sheet and state at 375x667, 390x844, 430x932 and one landscape, Win98 and Night, WebKit and Chromium; fix clipped or overlapping controls, mixed type, desktop scrollbars, the tall bottom stack, banners over content, taps under 44 px; add `e2e/phone-layout.spec.ts` (overflow, overlap, clipping on every route and menu); deploy; before/after shots to the lead; report every 30 min.
-  - [ ] 1. Before sweep of production, every route and menu, both looks, 4 sizes, WebKit and Chromium (agent running since 03:05 UTC).
+  - [x] 1. Before sweep of production, every route and menu, both looks, 4 sizes, WebKit and Chromium (done 03:30 UTC: 423 states, shots in /root/scratch/hd-phone/before/, no overflow; clipping, stacking, fonts, landscape gets the desktop layout, Start menu off the top, WebKit scrollbars; all sent to step 2).
   - [ ] 2. Fix on `phone-fix` (/root/hd-views-merge): Night's phone structure for both looks, every defect named, `e2e/phone-layout.spec.ts` (agent running since 03:05 UTC).
   - [ ] 3. Review after shots, full checks through heavy, deploy with deploy.sh, read back at 390x844, before/after shots to the lead.
     - BLOCKED: waits on step 2 (the fix agent on `phone-fix`, running in this session; it re-invokes the session when done).
