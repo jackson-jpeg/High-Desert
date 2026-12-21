@@ -27,6 +27,8 @@ High Desert is finished. No new features and no new background jobs.
 
 ## Queue
 
+- [ ] **URGENT (Jackson via the lead, 2026-12-21 02:57 UTC): fix the phone layout of the new look, forward, no rollback.** Branch `phone-fix`. Sweep every route, menu, sheet and state at 375x667, 390x844, 430x932 and one landscape, Win98 and Night, WebKit and Chromium; fix clipped or overlapping controls, mixed type, desktop scrollbars, the tall bottom stack, banners over content, taps under 44 px; add `e2e/phone-layout.spec.ts` (overflow, overlap, clipping on every route and menu); deploy; before/after shots to the lead; report every 30 min.
+
 - [x] Edited better copies (the lead, Inbox 3386fb4d): 14 more shows play an edited copy through a time map checked against the audio, 16 in all; the station keeps the rip for them. Live f127a49, read back 2026-12-07 (show page `#t=` converted; the app played the copy from the shared moment, 50:10 of the rip's 2:07:59).
 - [x] Problem c8fce546: the nightly mutation run on 60f44f2 read all 1,605 red; gone from triage (2026-12-07).
 - [x] **Jackson's answers of 2026-12-06 (via the lead):** Christmas Eve airs Ramona Bell's show (1c70d47, `ON_ITS_DATE_ONLY`, `docs/hosts.md`); the sync code, free for everyone (0f2024d, `docs/sync.md`), deployed and read back on production (a code made in Win98, typed in Night, synced, deleted: 404). Mutation survivors fixed (b525d86). Follow-ups below.
