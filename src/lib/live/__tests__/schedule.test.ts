@@ -634,7 +634,9 @@ describe("only Art Bell's own nights air (2026-11-12, docs/hosts.md)", () => {
     const renamed = CATALOG.map((r) => (r.fileHash === NOORY ? { ...r, fileHash: "archive:control:noory.mp3" } : r));
     expect(buildDay("2026-11-12", { catalog: renamed, plays: new Map() }, []).slots.some((s) => s.fileHash === "archive:control:noory.mp3")).toBe(true);
     expect(buildDay("2026-11-12", { catalog: CATALOG, plays: new Map() }, []).slots.some((s) => s.airDate === "2001-11-12")).toBe(false);
-  });
+  // 40 real days from the whole catalog: CPU-bound, ~3 s idle, past the
+  // 5 s default on a loaded box (portfolio run, 2026-12-21: 5.57 s).
+  }, 30_000);
 
   it("Ramona Bell's Christmas Eve airs on Christmas Eve only, Jackson's exception (2026-12-06): never a favorite, filler or other day", () => {
     const RAMONA = "archive:ultimate-ultimate-art-bell-collection:1997-12-24 - Coast to Coast AM with Art Bell - Open Lines - Ramona - Christmas Eve.mp3";
