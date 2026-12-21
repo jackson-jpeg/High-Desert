@@ -548,6 +548,22 @@ export const MUTATIONS = [
     why: "the show sheet's links read as one sentence on a phone",
   },
   {
+    id: "targets-listener-periods",
+    test: "src/lib/__tests__/phone-targets-sweep.test.ts",
+    file: "src/components/library/Listeners.tsx",
+    find: "transition-colors-fast min-h-touch md:min-h-0\",",
+    replace: "transition-colors-fast min-h-[32px] md:min-h-0\",",
+    why: "Stats' Right now / This week / All time were 32 px targets on a phone",
+  },
+  {
+    id: "targets-tonight-shows",
+    test: "src/lib/__tests__/phone-targets-sweep.test.ts",
+    file: "src/styles/show-pages.css",
+    find: "  .hd-tonight-show {\n    display: inline-flex;\n    align-items: center;\n    min-height: 44px;",
+    replace: "  .hd-tonight-show {\n    display: inline-flex;\n    align-items: center;",
+    why: "Tonight's show links were 16 to 37 px targets on a phone",
+  },
+  {
     id: "views-b1-list-under-toolbar",
     test: "src/components/library/__tests__/library-list-first.test.tsx",
     file: "src/app/[look]/(desktop)/library/page.tsx",
