@@ -213,3 +213,20 @@ returns `pick: {fileHash, by}`, and the page says so instead of listing. The
 herald reads "Tonight's request is an Area 51 Caller's pick, from <name>."
 Tests: `services/live/test/requests.db.test.mjs`, `request-line-page.test.tsx`;
 mutations `area51-pick-*`, `herald-one-full-stop`.
+
+## Remind me (2026-12-21, branch `request-reminder`)
+
+Coming back is the funnel's weakest step (30 days to 2026-12-21: 171 of 1,283
+first visits returned, 9% on a desktop, 19% on a phone), and the request at
+8 PM Pacific is the station's one fixed hour. The Request Line card (Live,
+phone and desktop, both looks) has **Remind me** beside Pick a show: it saves
+a calendar file made in the page (`src/lib/live/reminder.ts`): one event at
+that night's request hour (10 PM before 2026-11-14), an hour long, an alarm 10
+minutes before, and the link back to `/live`. Nothing is sent but the
+counter, `remind-request` in `ui_daily` (the schema replaces the CHECK so the
+existing table takes it). Phones open it in Calendar; a desktop downloads it.
+
+Read it against the `return` step a week after it ships: `remind-request`
+over Live visits, and whether return rises. Tests: `reminder.test.ts` (times
+worked out from the calendar, winter, summer and the old hour) and the Remind
+me block in `live-request-note.test.tsx`; mutations `remind-*`.

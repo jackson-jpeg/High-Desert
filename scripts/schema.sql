@@ -556,13 +556,20 @@ CREATE TABLE IF NOT EXISTS ui_daily (
   day    date   NOT NULL,
   event  text   NOT NULL CHECK (event IN (
     'library-list', 'library-dial', 'boot-shown', 'boot-left',
-    'lines-open', 'random-show', 'play-live', 'shows-page'
+    'lines-open', 'random-show', 'play-live', 'shows-page', 'remind-request'
   )),
   device text   NOT NULL CHECK (device IN ('phone', 'desktop')),
   look   text   NOT NULL CHECK (look IN ('win98', 'night', 'unknown')),
   n      bigint NOT NULL DEFAULT 0,
   PRIMARY KEY (day, event, device, look)
 );
+-- `remind-request` (2026-12-21): the CHECK is replaced so the table made
+-- before then takes the new event too.
+ALTER TABLE ui_daily DROP CONSTRAINT IF EXISTS ui_daily_event_check;
+ALTER TABLE ui_daily ADD CONSTRAINT ui_daily_event_check CHECK (event IN (
+  'library-list', 'library-dial', 'boot-shown', 'boot-left',
+  'lines-open', 'random-show', 'play-live', 'shows-page', 'remind-request'
+));
 
 -- Two-pass Level (docs/audio-processing/README.md, "Two-pass Level"): one
 -- gain envelope per catalog episode, computed from the whole file by

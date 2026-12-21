@@ -59,6 +59,7 @@ held equal to the schema's CHECK by `src/app/api/stats/ui/__tests__/route.test.t
 | `lines-open` | the phone's sheet opened, or a desktop's call box took focus | `LiveStation` |
 | `random-show` / `play-live` | the idle player's two buttons | `PlayerEmptyState` |
 | `shows-page` | `/shows` or `/shows/<year>` viewed (route_daily files them under "other") | `UsageTracker` |
+| `remind-request` | Remind me on the Request Line card saved tonight's request hour to a calendar (2026-12-21) | `TonightsRequestNote` |
 
 Each event is sent at most once per page load (`countUi`,
 `src/services/stats/ui-client.ts`), so a count is "page loads where it

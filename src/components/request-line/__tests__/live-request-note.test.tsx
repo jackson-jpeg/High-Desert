@@ -272,3 +272,54 @@ describe("on a desktop, the note is a card in the console with Pick a show (2026
     });
   }
 });
+
+/*
+ * Remind me (2026-12-21, docs/request-line.md): the card's calendar file for
+ * tonight's request hour, both devices and looks. The file is made in the
+ * page (nothing sent but the counter); the control: Pick a show still goes to
+ * the Request Line, and the reminder counts once.
+ */
+describe("Remind me saves tonight's request hour to a calendar", () => {
+  for (const phone of [true, false]) {
+    for (const look of ["night", "win98"] as const) {
+      it(`${phone ? "phone" : "desktop"}, ${look}: one button in the card, a calendar file for tonight, counted once`, async () => {
+        mobile.value = phone;
+        const { resetUiCountsForTest } = await import("@/services/stats/ui-client");
+        resetUiCountsForTest();
+        const blobs: Blob[] = [];
+        const names: string[] = [];
+        const made = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
+        URL.createObjectURL = (b: Blob) => (blobs.push(b), "blob:reminder");
+        URL.revokeObjectURL = () => {};
+        const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+          names.push(this.download);
+        });
+        try {
+          stationAt(EARLY.start + H, [EARLY, ON_THE_HOUR]);
+          await mount(look);
+          const remind = host.querySelectorAll<HTMLButtonElement>('[data-testid="live-request-remind"]');
+          expect(remind).toHaveLength(1);
+          expect(remind[0].textContent).toBe("Remind me");
+          expect(note()!.contains(remind[0])).toBe(true);
+          expect(noteHref()).toBe("/request-line");
+
+          await act(async () => remind[0].click());
+          await act(async () => remind[0].click());
+          expect(names).toEqual([`high-desert-request-${DAY}.ics`, `high-desert-request-${DAY}.ics`]);
+          expect(blobs[0].type).toBe("text/calendar;charset=utf-8");
+          const ics = await blobs[0].text();
+          // 10 PM Pacific on 2026-10-14 (before the 8 PM hour): 05:00 UTC the next day.
+          expect(ics).toContain("DTSTART:20261015T050000Z\r\n");
+          expect(ics).toContain("TRIGGER:-PT10M");
+          const posts = (fetch as unknown as { mock: { calls: [string, RequestInit?][] } }).mock.calls.filter(([u]) => String(u) === "/api/stats/ui");
+          expect(posts).toHaveLength(1);
+          expect(JSON.parse(String(posts[0][1]!.body)).event).toBe("remind-request");
+        } finally {
+          click.mockRestore();
+          URL.createObjectURL = made.create;
+          URL.revokeObjectURL = made.revoke;
+        }
+      });
+    }
+  }
+});
