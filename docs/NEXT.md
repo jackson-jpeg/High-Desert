@@ -31,6 +31,7 @@ High Desert is finished. No new features and no new background jobs.
   - [ ] 1. Before sweep of production, every route and menu, both looks, 4 sizes, WebKit and Chromium (agent running since 03:05 UTC).
   - [ ] 2. Fix on `phone-fix` (/root/hd-views-merge): Night's phone structure for both looks, every defect named, `e2e/phone-layout.spec.ts` (agent running since 03:05 UTC).
   - [ ] 3. Review after shots, full checks through heavy, deploy with deploy.sh, read back at 390x844, before/after shots to the lead.
+    - BLOCKED: waits on step 2 (the fix agent on `phone-fix`, running in this session; it re-invokes the session when done).
 
 - [x] Edited better copies (the lead, Inbox 3386fb4d): 14 more shows play an edited copy through a time map checked against the audio, 16 in all; the station keeps the rip for them. Live f127a49, read back 2026-12-07 (show page `#t=` converted; the app played the copy from the shared moment, 50:10 of the rip's 2:07:59).
 - [x] Problem c8fce546: the nightly mutation run on 60f44f2 read all 1,605 red; gone from triage (2026-12-07).
