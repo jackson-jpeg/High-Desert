@@ -51,5 +51,8 @@ describe("the dial's year strip on a phone", () => {
     expect(rule).toMatch(/mask-image: linear-gradient\(to right, transparent/);
     const dial = readFileSync(join(process.cwd(), "src/components/library/LibraryDial.tsx"), "utf8");
     expect(dial).toContain('className="hd-dial-signal max-md:hidden');
+    // Its show titles wrap on a phone, the Live card's included (2026-12-21:
+    // "Travis Walton Abduction with Travis Walton and Mik" cut at 390).
+    expect(dial).toContain('className="hd-dial hd-wrap-titles ');
   });
 });

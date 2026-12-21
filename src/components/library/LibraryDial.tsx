@@ -217,7 +217,7 @@ export function LibraryDial({
 
   return (
     <section
-      className="hd-dial flex flex-col gap-2 md:gap-3 p-2 md:p-3 h-full overflow-auto"
+      className="hd-dial hd-wrap-titles flex flex-col gap-2 md:gap-3 p-2 md:p-3 h-full overflow-auto"
       data-testid="library-dial"
       data-scanning={scanning ?? undefined}
       data-locked={isLocked || undefined}

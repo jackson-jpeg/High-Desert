@@ -484,6 +484,14 @@ export const MUTATIONS = [
     why: "Win98's phone dial drew a cut arc meter and pushed the Live card under the player",
   },
   {
+    id: "dial-titles-wrap-phone",
+    test: "src/components/radio/__tests__/year-strip-phone.test.tsx",
+    file: "src/components/library/LibraryDial.tsx",
+    find: "className=\"hd-dial hd-wrap-titles ",
+    replace: "className=\"hd-dial ",
+    why: "the phone dial's Live card cut the show's title at the right",
+  },
+  {
     id: "lines-time-stays-on-head",
     test: "src/components/live/__tests__/live-chat.test.tsx",
     file: "src/components/live/LiveChat.tsx",
