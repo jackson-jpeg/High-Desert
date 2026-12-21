@@ -28,7 +28,9 @@ High Desert is finished. No new features and no new background jobs.
 ## Queue
 
 - [ ] **URGENT (Jackson via the lead, 2026-12-21 02:57 UTC): fix the phone layout of the new look, forward, no rollback.** Branch `phone-fix`. Sweep every route, menu, sheet and state at 375x667, 390x844, 430x932 and one landscape, Win98 and Night, WebKit and Chromium; fix clipped or overlapping controls, mixed type, desktop scrollbars, the tall bottom stack, banners over content, taps under 44 px; add `e2e/phone-layout.spec.ts` (overflow, overlap, clipping on every route and menu); deploy; before/after shots to the lead; report every 30 min.
-  - IN PROGRESS (03:10 UTC): a production sweep agent and the fix agent on `phone-fix` (worktree /root/hd-views-merge) are running; not idle, not blocked.
+  - [ ] 1. Before sweep of production, every route and menu, both looks, 4 sizes, WebKit and Chromium (agent running since 03:05 UTC).
+  - [ ] 2. Fix on `phone-fix` (/root/hd-views-merge): Night's phone structure for both looks, every defect named, `e2e/phone-layout.spec.ts` (agent running since 03:05 UTC).
+  - [ ] 3. Review after shots, full checks through heavy, deploy with deploy.sh, read back at 390x844, before/after shots to the lead.
 
 - [x] Edited better copies (the lead, Inbox 3386fb4d): 14 more shows play an edited copy through a time map checked against the audio, 16 in all; the station keeps the rip for them. Live f127a49, read back 2026-12-07 (show page `#t=` converted; the app played the copy from the shared moment, 50:10 of the rip's 2:07:59).
 - [x] Problem c8fce546: the nightly mutation run on 60f44f2 read all 1,605 red; gone from triage (2026-12-07).
