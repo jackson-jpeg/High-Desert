@@ -508,6 +508,22 @@ export const MUTATIONS = [
     why: "More mixed colour emoji calendars and clocks with text glyphs",
   },
   {
+    id: "ticker-observes-line",
+    test: "src/components/player/__tests__/player-empty-state.test.tsx",
+    file: "src/components/player/PlayerEmptyState.tsx",
+    find: "    ro.observe(line);\n",
+    replace: "",
+    why: "the on-air strip's title sat cut at the right: a font landing widened the line and the marquee never started",
+  },
+  {
+    id: "ticker-wraps-reduced-motion",
+    test: "src/components/player/__tests__/player-empty-state.test.tsx",
+    file: "src/styles/ticker.css",
+    find: "  .hd-ticker-window[data-overflows] {\n    white-space: normal;",
+    replace: "  .hd-ticker-window[data-overflows] {\n    white-space: nowrap;",
+    why: "with reduced motion the on-air title sat cut at the right edge",
+  },
+  {
     id: "views-b1-list-under-toolbar",
     test: "src/components/library/__tests__/library-list-first.test.tsx",
     file: "src/app/[look]/(desktop)/library/page.tsx",
