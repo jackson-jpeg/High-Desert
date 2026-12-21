@@ -90,6 +90,7 @@ Feature work, not bug fixes, so it waits until the lead or Jackson lifts Mainten
 
 - [x] 14 refused edited copies: skipped (the lead, 2026-12-20).
 - [ ] **The views plan, built 2026-12-20: deploy when the lead relays Jackson's yes** (held by the lead, 2026-12-20). All 8 items on branch `views-one-type` (worktree `/root/hd-views-b5`), every check green. Handoff: `docs/sessions/handoff-2026-12-20-views.md`.
+- [ ] **Desktop Listen live, built 2026-12-21 on branch `desktop-listen-live`** (stacked on `views-one-type`, worktree `/root/hd-views-b5`), in Jackson's Inbox: desktop /live gets the phone's big Listen live under the show (desktop live to tune fell to about 15% from Dec 12; `docs/funnel.md`). Deploy with or after the views. A week after, read the desktop live to tune share against that table.
 - [x] (2026-12-17, branch `views-small`) The phone Library opens on Most played for a new visitor, as desktop has since round 2. The show-page bot farm was a two-day burst (852 and 495 desktop show arrivals on 11-26 and 11-27, 1 to 41 a day since): stopped by itself, no filter built (a browser-version filter is fragile).
 - [ ] (half done 2026-12-09: `playsBySurface.show` is 21 in 7 days) (date reached 2026-11-25) `playsBySurface.show` in `/api/stats/usage?days=7` is above 0, and Search Console's Pages report shows `/shows/*` indexed (the Search Console half needs Jackson's screenshot)
 - [x] (2026-12-17) No look won (below), so the phone default stays Win98; nothing to apply.
