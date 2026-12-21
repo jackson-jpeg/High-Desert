@@ -100,6 +100,11 @@ describe("a show page's server HTML", () => {
       ["Listen to the station now", "/live"],
       ["Browse the Library", "/library"],
     ]);
+    // On a phone, one short line and "Listen now" (2026-12-21: the band was
+    // too tall); the whole sentence stays for a desktop and the crawler.
+    expect(intro.querySelector('[data-testid="show-intro-short"]')!.className).toBe("md:hidden");
+    expect(intro.querySelector('[data-testid="show-intro-short"]')!.previousElementSibling!.className).toBe("max-md:hidden");
+    expect(intro.querySelector("a")!.querySelector(".max-md\\:hidden")!.textContent).toBe(" to the station");
     // The intro precedes the show itself in the document.
     expect(intro.compareDocumentPosition(doc.querySelector("h1")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

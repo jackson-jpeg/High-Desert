@@ -31,6 +31,7 @@ export function ExploreBand({
   onPlay,
   episodes,
   below = false,
+  inList = false,
 }: {
   expanded: boolean;
   onToggle: () => void;
@@ -40,10 +41,12 @@ export function ExploreBand({
   episodes?: Episode[];
   /** Under the list (a phone): a slim bar with a rule above it. */
   below?: boolean;
+  /** Inside the scrolling list (a phone): its open views take their own height, no inner scroll. */
+  inList?: boolean;
 }) {
   const [view, setView] = useState<ExploreView>("today");
   return (
-    <div className={cn("px-3 flex-shrink-0", below && "border-t border-bevel-dark/15")} data-testid="explore-band" data-below={below || undefined}>
+    <div className={cn("px-3 flex-shrink-0", below && "border-t border-bevel-dark/15")} data-testid="explore-band" data-below={below || undefined} data-in-list={inList || undefined}>
       {/* The view switches share the toggle's row: Explore open takes no more
           height than it did before batch 3. */}
       <div className="flex flex-wrap items-center gap-x-3">
@@ -81,7 +84,7 @@ export function ExploreBand({
               (Smart Playlists and the Topic Index came from /stats, UI plan
               push 6, batch 3; drawn together they pushed the list off a
               900 px screen). */}
-          <div className="max-h-[200px] md:max-h-[100px] overflow-auto overscroll-contain" data-testid="explore-more" data-view={view}>
+          <div className={cn(!inList && "max-h-[200px] md:max-h-[100px] overflow-auto overscroll-contain")} data-testid="explore-more" data-view={view}>
             {view === "today" && (
               <div className="flex flex-col md:flex-row gap-2">
                 {recentlyPlayed && recentlyPlayed.length > 0 && (

@@ -91,4 +91,26 @@ describe("the Library's Explore", () => {
     expect(library.match(/<ExploreBand\b/g)).toHaveLength(1);
     expect(library.match(/episodes=\{allEpisodes\}/g)).toHaveLength(1);
   });
+
+  it("in the list (a phone, 2026-12-21), an open view takes its own height: no inner scroll box", () => {
+    const h = document.createElement("div");
+    document.body.appendChild(h);
+    const r = createRoot(h);
+    host = h;
+    root = r;
+    act(() => r.render(<ExploreBand expanded inList below onToggle={() => {}} recentlyPlayed={[]} onPlay={() => {}} episodes={EPISODES} />));
+    expect(h.querySelector('[data-testid="explore-band"]')!.getAttribute("data-in-list")).toBe("true");
+    expect(h.querySelector('[data-testid="explore-more"]')!.className).not.toMatch(/max-h-|overflow-auto/);
+  });
+
+  it("on a phone the Library draws Explore inside the scrolling list, not as a band above the player", () => {
+    const page = readFileSync(path.resolve(process.cwd(), "src/app/[look]/(desktop)/library/page.tsx"), "utf8");
+    expect(page).toContain("footer={isMobile && showExplore ? explore : undefined}");
+    expect(page).toContain("{showExplore && !isMobile && explore}");
+    const timeline = readFileSync(path.resolve(process.cwd(), "src/components/library/TimelineView.tsx"), "utf8");
+    // The footer sits inside the scroller, after the listbox.
+    const scroller = timeline.slice(timeline.indexOf("ref={containerRef}"), timeline.indexOf("{isMobile ? ("));
+    expect(scroller).toContain('data-testid="list-footer"');
+  });
 });
+

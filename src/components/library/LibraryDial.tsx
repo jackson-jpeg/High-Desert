@@ -217,7 +217,7 @@ export function LibraryDial({
 
   return (
     <section
-      className="hd-dial flex flex-col gap-2 md:gap-3 p-2 md:p-3 h-full overflow-auto"
+      className="hd-dial hd-wrap-titles flex flex-col gap-2 md:gap-3 p-2 md:p-3 h-full overflow-auto"
       data-testid="library-dial"
       data-scanning={scanning ?? undefined}
       data-locked={isLocked || undefined}
@@ -280,7 +280,10 @@ export function LibraryDial({
           onLockNearest={lockToNearest}
           className="hd-dial-buttons md:flex-1 md:justify-start"
         />
-        <SignalMeter signalStrength={signalStrength} className="hd-dial-signal md:w-[120px] flex-shrink-0" />
+        {/* Not on a phone, in either look (2026-12-21): the arc repeats the
+            readout's LOCKED / SEARCHING, and in Win98 it was cut and pushed
+            the Live card under the player. */}
+        <SignalMeter signalStrength={signalStrength} className="hd-dial-signal max-md:hidden md:w-[120px] flex-shrink-0" />
       </div>
 
       <div

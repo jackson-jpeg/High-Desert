@@ -85,7 +85,9 @@ export function EpisodeManageBar({
 }) {
   const archiveUrl = archiveDetailsUrl(episode);
   return (
-    <div className="flex flex-wrap md:flex-nowrap items-center gap-x-1 md:gap-2 border-t border-bevel-dark/15 glass-divider pt-2 mt-0.5">
+    // Room between the links on a phone (2026-12-21: 4 px apart, "Archive
+    // Share Show page Request it Magnet" read as one sentence).
+    <div className="flex flex-wrap md:flex-nowrap items-center gap-x-4 gap-y-0 md:gap-2 border-t border-bevel-dark/15 glass-divider pt-2 mt-0.5" data-testid="episode-manage">
       {archiveUrl && (
         <a
           href={archiveUrl}

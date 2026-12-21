@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { getPreference, setPreference } from "@/db";
 import type { Episode } from "@/db/schema";
+import { markSwipeTipSeen, shouldShowSwipeTip, swipeTipSeen } from "@/lib/library/swipe-tip";
 
 /**
  * The library's remembered panel state: the browse (facet) sidebar, the
@@ -44,15 +45,28 @@ export function useLibraryPanels({
     return () => { cancelled = true; };
   }, []);
 
-  // Show swipe gesture tip once on mobile (persisted in IndexedDB)
+  // The swipe tip: once, ever, on a phone with shows in the list
+  // (src/lib/library/swipe-tip.ts). Marked seen the moment it shows.
   useEffect(() => {
-    if (!isMobile || !allEpisodes || allEpisodes.length === 0) return;
+    if (!isMobile || !allEpisodes || allEpisodes.length === 0 || swipeTipSeen()) return;
     let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     getPreference("swipe-hint-dismissed").then((val) => {
-      if (cancelled || val) return;
-      setTimeout(() => { if (!cancelled) setSwipeTip(true); }, 1500);
+      if (cancelled) return;
+      if (!shouldShowSwipeTip({ isMobile, rows: allEpisodes.length, seen: swipeTipSeen(), legacyDismissed: !!val })) {
+        if (val) markSwipeTipSeen();
+        return;
+      }
+      timer = setTimeout(() => {
+        if (cancelled) return;
+        markSwipeTipSeen();
+        setSwipeTip(true);
+      }, 1500);
     });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [isMobile, allEpisodes]);
 
   const toggleDiscovery = useCallback(() => {
@@ -73,6 +87,7 @@ export function useLibraryPanels({
 
   const dismissSwipeTip = useCallback(() => {
     setSwipeTip(false);
+    markSwipeTipSeen();
     setPreference("swipe-hint-dismissed", "1");
   }, []);
 

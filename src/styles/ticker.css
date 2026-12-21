@@ -86,6 +86,29 @@
   }
 }
 
+/* With reduced motion the marquee never runs, so a line too long for its
+   window wraps to two lines instead of sitting cut at the right edge
+   (2026-12-21); the copy that only the marquee needs is not drawn. */
+@media (prefers-reduced-motion: reduce) {
+  .hd-ticker-window[data-overflows] {
+    white-space: normal;
+    mask-image: none;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .hd-ticker-window[data-overflows] .hd-ticker-track {
+    display: inline;
+  }
+  .hd-ticker-window[data-overflows] .hd-ticker-half {
+    padding-right: 0;
+  }
+  .hd-ticker-window[data-overflows] .hd-ticker-copy {
+    display: none;
+  }
+}
+
 /* A deep, slow breath (2.5 s): the light nearly goes out and comes back. */
 @keyframes hd-ticker-breathe {
   0%, 100% { opacity: 1; transform: scale(1); }

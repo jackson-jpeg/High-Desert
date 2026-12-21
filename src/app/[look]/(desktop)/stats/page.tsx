@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useTimedLiveQuery } from "@/hooks/useTimedLiveQuery";
 import { LoadTimeout } from "@/components/LoadTimeout";
 import { db } from "@/db";
+import { useConfirmedEmpty } from "@/hooks/useConfirmedEmpty";
 import { useAdminStore } from "@/stores/admin-store";
 import { Window } from "@/components/win98";
 import { RatingsReport } from "@/components/stats/RatingsReport";
@@ -142,6 +143,7 @@ function LibraryPanels({ tab }: { tab: "you" | "archive" }) {
     historyQ.retry();
   };
 
+  const confirmedEmpty = useConfirmedEmpty(episodes?.length);
   const stats = useMemo(
     // Both, or neither: with episodes loaded and history not yet, Listened
     // and Streak rendered 0 for a frame and then jumped.
@@ -152,7 +154,8 @@ function LibraryPanels({ tab }: { tab: "you" | "archive" }) {
   // Never the title of a populated window: the returning-visitor check and
   // the tests wait for "Your Listening" as the sign the numbers arrived.
   const waitTitle = "Station Dashboard";
-  if (!stats) {
+  // A first visit's seed may still be landing: loading, not "no episodes".
+  if (!stats || (stats.total === 0 && !confirmedEmpty)) {
     return (
       <Window title={waitTitle} variant="dark" headingLevel={2}>
         {timedOut ? (
@@ -252,21 +255,21 @@ function LibraryPanels({ tab }: { tab: "you" | "archive" }) {
                   const plays = ep.playCount ?? 0;
                   return (
                     <div key={ep.id} className="flex items-start gap-2">
-                      <span className="text-hd-8 text-bevel-dark/85 tabular-nums w-[12px] text-right mt-0.5">
+                      <span className="text-hd-micro text-bevel-dark tabular-nums w-[12px] text-right mt-0.5">
                         {i + 1}
                       </span>
                       <div className="flex-1 min-w-0">
                         <ShowTitle title={episodeTitle(ep)} className="text-hd-12 md:text-hd-10 text-desktop-gray font-bold" />
                         <div className="flex items-center gap-2 mt-0.5">
                           {ep.airDate && (
-                            <span className="text-hd-9 md:text-hd-8 text-desert-amber tabular-nums">{ep.airDate}</span>
+                            <span className="text-hd-micro text-desert-amber tabular-nums">{ep.airDate}</span>
                           )}
                           {shownGuest(ep) && (
-                            <span className="text-hd-9 md:text-hd-8 text-static-green/85 truncate">{shownGuest(ep)}</span>
+                            <span className="text-hd-micro text-static-green truncate">{shownGuest(ep)}</span>
                           )}
                         </div>
                       </div>
-                      <span className="text-hd-8 text-bevel-dark tabular-nums flex-shrink-0 mt-0.5" data-plays={plays}>
+                      <span className="text-hd-micro text-bevel-dark tabular-nums flex-shrink-0 mt-0.5" data-plays={plays}>
                         {plays} {plays === 1 ? "play" : "plays"}
                       </span>
                     </div>
@@ -483,7 +486,7 @@ function LibraryPanels({ tab }: { tab: "you" | "archive" }) {
                           } as React.CSSProperties}
                         />
                       </div>
-                      <span className="text-hd-8 text-bevel-dark tabular-nums w-[28px] text-right">
+                      <span className="text-hd-micro text-bevel-dark tabular-nums w-[28px] text-right">
                         {count}
                       </span>
                     </div>
@@ -504,7 +507,7 @@ function LibraryPanels({ tab }: { tab: "you" | "archive" }) {
               <div className="flex flex-col gap-[3px]">
                 {stats.topGuests.map(([guest, count], i) => (
                   <div key={guest} className="flex items-center gap-2 group">
-                    <span className="text-hd-8 text-bevel-dark/85 tabular-nums w-[14px] text-right">
+                    <span className="text-hd-micro text-bevel-dark tabular-nums w-[14px] text-right">
                       {i + 1}
                     </span>
                     <span className="text-hd-11 md:text-hd-10 text-desktop-gray truncate w-[100px] md:w-[140px] flex-shrink-0">
@@ -519,7 +522,7 @@ function LibraryPanels({ tab }: { tab: "you" | "archive" }) {
                         } as React.CSSProperties}
                       />
                     </div>
-                    <span className="text-hd-8 text-bevel-dark tabular-nums w-[24px] text-right">
+                    <span className="text-hd-micro text-bevel-dark tabular-nums w-[24px] text-right">
                       {count}
                     </span>
                   </div>
@@ -556,7 +559,7 @@ function LibraryPanels({ tab }: { tab: "you" | "archive" }) {
                 >
                   <span className="text-hd-9 text-red-400">⚑</span>
                   <ShowTitle title={episodeTitle(ep)} wrapperClassName="flex-1" className="text-hd-10 text-desktop-gray" />
-                  <span className="text-hd-8 text-bevel-dark/85 tabular-nums flex-shrink-0">
+                  <span className="text-hd-micro text-bevel-dark tabular-nums flex-shrink-0">
                     {ep.airDate ? formatAirDate(ep.airDate) : ""}
                   </span>
                 </button>
@@ -603,10 +606,12 @@ function HeroStat({ label, value, sub, color, className, onClick, title }: {
       <div className={cn("text-hd-18 md:text-hd-16 font-bold tabular-nums", color)}>
         {value}
       </div>
-      <div className="text-hd-9 md:text-hd-8 text-bevel-dark uppercase tracking-wider">
+      <div className="text-hd-micro text-bevel-dark uppercase tracking-wider">
         {label}
       </div>
-      <div className="text-hd-8 md:text-hd-7 text-bevel-dark/85 truncate max-w-full text-center">
+      {/* The hint under each number: caption on a phone, never the legacy
+          hd-8 alias or the /85 tier (type.css, 2026-12-21). */}
+      <div className="text-hd-caption md:text-hd-micro text-bevel-dark truncate max-w-full text-center">
         {sub}
       </div>
     </Tag>

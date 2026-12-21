@@ -129,6 +129,9 @@ for (const look of LOOKS) {
           await fold.click();
           const panel = page.locator(`[data-more-panel="${id}"]`);
           await expect(panel).toBeVisible();
+          // Measure the panel where it lands, not mid-slide: WebKit on a busy
+          // box was still moving it at 400 ms (x 244 of 390, 2026-12-21).
+          await panel.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))));
           await page.waitForTimeout(400);
           failures.push(...(await check(page, info, look, `more-${id}`, `[data-more-panel="${id}"]`)));
           await panel.getByRole("button", { name: "Back" }).click();

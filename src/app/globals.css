@@ -491,6 +491,18 @@ html .hd-focus-host:focus-visible {
   transform: translate(-50%, -50%);
 }
 
+/* The dial's year strip on a phone (2026-12-21): wider than the screen, so
+   its edges fade instead of cutting a label in half, and it has no bar. */
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
+  .hd-year-strip {
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent, black 20px, black calc(100% - 20px), transparent);
+  }
+  .hd-year-strip::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* A phone on its side (DESKTOP_QUERY's short screen): the Library's search
    and its three menus share one row and Explore waits for upright, so the
    list keeps more than one show above the strip and the tab bar. */

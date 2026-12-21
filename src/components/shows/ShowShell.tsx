@@ -32,6 +32,9 @@ export function siteIntro(showCount: number): string {
     : "High Desert plays Art Bell's late night radio free, and a station that airs it around the clock.";
 }
 
+/** The intro's one line on a phone. */
+export const SHORT_INTRO = "High Desert plays Art Bell's late night radio, free, around the clock.";
+
 const navLink =
   "hd-show-nav-link min-h-touch md:min-h-0 inline-flex items-center whitespace-nowrap px-2 text-hd-body text-desktop-gray hover:text-desert-amber transition-colors-fast";
 const footLink = "text-signal-blue hover:text-desktop-gray min-h-touch min-w-touch md:min-h-0 md:min-w-0 inline-flex items-center";
@@ -72,13 +75,18 @@ export function ShowShell({ children }: { children: ReactNode }) {
       </header>
       <div className="hd-show-intro border-b border-bevel-dark/15">
         <div className="max-w-3xl mx-auto px-4 py-2 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
-          <p className="hd-show-intro-text text-hd-body text-desktop-gray flex-1">{siteIntro(count)}</p>
+          {/* A phone gets the one line and two short buttons on one row
+              (2026-12-21: three lines and two-line buttons filled the band). */}
+          <p className="hd-show-intro-text text-hd-body text-desktop-gray flex-1">
+            <span className="max-md:hidden">{siteIntro(count)}</span>
+            <span className="md:hidden" data-testid="show-intro-short">{SHORT_INTRO}</span>
+          </p>
           <div className="hd-show-ways flex flex-wrap gap-2">
             <Link
               href="/live"
               className="hd-show-way hd-show-way-live w98-raised-dark bg-raised-surface w98-font text-hd-body text-desert-amber px-3 min-h-touch inline-flex items-center whitespace-nowrap"
             >
-              Listen to the station now
+              Listen<span className="max-md:hidden"> to the station</span> now
             </Link>
             <Link
               href="/library"

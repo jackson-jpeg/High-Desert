@@ -93,8 +93,13 @@ function useOverflows(text: string) {
     const measure = () => setOverflows(line.scrollWidth > win.clientWidth + 1);
     measure();
     if (typeof ResizeObserver === "undefined") return;
+    // The line too, not only its window: the web font landing after the
+    // first measure widens the line without resizing the window, and the
+    // marquee never started (2026-12-21, the title cut at the right edge).
     const ro = new ResizeObserver(measure);
     ro.observe(win);
+    ro.observe(line);
+    void document.fonts?.ready.then(measure);
     return () => ro.disconnect();
   }, [text]);
   return { windowRef, lineRef, overflows };

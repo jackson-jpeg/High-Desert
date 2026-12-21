@@ -522,7 +522,7 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
             ? [
                 { id: "run", label: "Run...", icon: "\u25B6", onSelect: () => phoneStart.open("run") },
                 { id: "help", label: "Help", icon: "?", onSelect: () => phoneStart.open("help") },
-                { id: "shutdown", label: "Shut Down...", icon: "\u23FB", onSelect: () => phoneStart.open("shutdown") },
+                { id: "shutdown", label: "Shut Down...", icon: "\u25A0", onSelect: () => phoneStart.open("shutdown") },
               ]
             : undefined
         }

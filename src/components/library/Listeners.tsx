@@ -261,7 +261,7 @@ export function Listeners() {
               onClick={() => setPeriod(key)}
               aria-pressed={shown === key}
               className={cn(
-                "px-2 py-1 md:py-0.5 text-hd-caption cursor-pointer transition-colors-fast min-h-[32px] md:min-h-0",
+                "px-2 py-1 md:py-0.5 text-hd-caption cursor-pointer transition-colors-fast min-h-touch md:min-h-0",
                 shown === key
                   ? "bg-desert-amber/15 text-desert-amber w98-inset-dark"
                   : "text-bevel-dark/85 hover:text-desktop-gray",
@@ -322,7 +322,7 @@ export function Listeners() {
           </HowWeCount>
           {/* The geo database's credit stays in sight wherever places are shown. */}
           {attribution && (
-            <a href={attribution.url} target="_blank" rel="noopener noreferrer" className="text-hd-micro text-signal-blue underline" data-geo-credit>
+            <a href={attribution.url} target="_blank" rel="noopener noreferrer" className="text-hd-micro text-signal-blue underline inline-flex items-center min-h-touch md:min-h-0" data-geo-credit>
               {attribution.text}
             </a>
           )}

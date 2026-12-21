@@ -221,6 +221,38 @@ describe("the empty player", () => {
       }
     });
 
+    it("starts when the line grows after the first measure (a web font landing), with the window unchanged", () => {
+      let line = 200;
+      const sw = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollWidth");
+      const cw = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth");
+      Object.defineProperty(HTMLElement.prototype, "scrollWidth", { configurable: true, get() { return this.classList.contains("hd-ticker-track") ? line : 0; } });
+      Object.defineProperty(Element.prototype, "clientWidth", { configurable: true, get() { return (this as Element).classList.contains("hd-ticker-window") ? 300 : 0; } });
+      const observed: Element[] = [];
+      let fire: () => void = () => {};
+      const RO = globalThis.ResizeObserver;
+      globalThis.ResizeObserver = class {
+        constructor(cb: () => void) { fire = cb; }
+        observe(el: Element) { observed.push(el); }
+        unobserve() {}
+        disconnect() {}
+      } as unknown as typeof ResizeObserver;
+      try {
+        useLiveStore.getState().setSchedule(schedule([slot()]));
+        render("night");
+        expect(host.querySelector(".hd-ticker-window")?.hasAttribute("data-overflows")).toBe(false);
+        // Only the line changes size; the observer must be watching it.
+        expect(observed.some((el) => el.classList.contains("hd-ticker-track"))).toBe(true);
+        line = 600;
+        act(() => fire());
+        expect(host.querySelector(".hd-ticker-window")?.hasAttribute("data-overflows")).toBe(true);
+      } finally {
+        globalThis.ResizeObserver = RO;
+        if (sw) Object.defineProperty(HTMLElement.prototype, "scrollWidth", sw);
+        else delete (HTMLElement.prototype as { scrollWidth?: number }).scrollWidth;
+        if (cw) Object.defineProperty(Element.prototype, "clientWidth", cw);
+      }
+    });
+
     it("control: a line that fits stays still, with no copy", () => {
       const restore = widths(200, 300);
       try {
@@ -241,5 +273,9 @@ describe("the empty player", () => {
     const moving = css.slice(gate);
     expect(moving).toMatch(/\.hd-ticker-window\[data-overflows\] \.hd-ticker-track \{\s*animation: hd-ticker-marquee/);
     expect(moving).toMatch(/\.hd-ticker:hover \.hd-ticker-track,\s*\.hd-ticker:focus-within \.hd-ticker-track \{\s*animation-play-state: paused/);
+    // Still, a long line wraps to two lines rather than sitting cut (2026-12-21).
+    const still = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(still).toMatch(/\.hd-ticker-window\[data-overflows\] \{\s*white-space: normal;/);
+    expect(still).toMatch(/-webkit-line-clamp: 2;/);
   });
 });

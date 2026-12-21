@@ -545,9 +545,12 @@ function MessageRow({ m, chat, variant }: { m: LiveMessage; chat: Chat; variant:
       )}
     >
       {/* First line: who (bold), their line and place (quieter), when (dimmer).
-          It wraps rather than truncates, so a long name never runs into a place. */}
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0 min-w-0" data-testid="call-head">
-        <span className="min-w-0 break-words text-hd-caption">
+          It wraps rather than truncates, so a long name never runs into a place.
+          The who wraps inside its own column and the time keeps the first
+          line's right edge (2026-12-21: with the row itself wrapping, a long
+          name and place pushed the time onto a line of its own). */}
+      <div className="flex items-baseline gap-x-2 gap-y-0 min-w-0" data-testid="call-head">
+        <span className="flex-1 min-w-0 break-words text-hd-caption" data-testid="call-who">
           <span className={cn("font-bold", mine ? "text-signal-blue" : "text-desktop-gray")} data-testid="caller-name">
             {m.name}
           </span>
@@ -565,7 +568,7 @@ function MessageRow({ m, chat, variant }: { m: LiveMessage; chat: Chat; variant:
           </span>
           {mine && <span className="sr-only"> (your call)</span>}
         </span>
-        <span className="ml-auto flex shrink-0 items-baseline gap-2">
+        <span className="ml-auto flex shrink-0 items-baseline gap-2" data-testid="call-when">
           <time className="text-hd-micro text-bevel-dark/85" dateTime={m.at} data-testid="call-time">
             {time}
           </time>

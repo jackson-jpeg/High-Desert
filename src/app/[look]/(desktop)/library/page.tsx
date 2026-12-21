@@ -21,6 +21,7 @@ import { WidgetErrorBoundary } from "@/components/WidgetErrorBoundary";
 import { InstallPrompt } from "@/components/install/InstallPrompt";
 import { LibraryToolbar } from "@/components/library/LibraryToolbar";
 import { ActiveFilterBar, PlayableNowBar } from "@/components/library/LibraryFilterBars";
+import { useConfirmedEmpty } from "@/hooks/useConfirmedEmpty";
 import { LibraryListSkeleton, EmptyLibrary, NoFilterMatches, NoSearchMatches, NothingInProgress, SpellingNote } from "@/components/library/LibraryListStates";
 import { correctedSearch } from "@/lib/library/fuzzy-search";
 import { selectLibraryView, type ShowFilter } from "@/lib/library/filter-episodes";
@@ -270,6 +271,24 @@ export default function LibraryPage() {
     setSeriesFilter(null);
   }, [setShowFilter, setGuestFilter, setSeriesFilter]);
 
+  // Explore: under the list on a desktop; on a phone, the list's own last
+  // section (2026-12-21, the lead: as a band it took a quarter of the screen).
+  // "No episodes" only once the seed has settled and the table counts zero
+  // (2026-12-21: a first visit saw it while the seed was landing).
+  const confirmedEmpty = useConfirmedEmpty(allEpisodes?.length);
+  const showExplore = !deferredSearch.trim() && !hasActiveFilters && !dialMode;
+  const explore = (
+    <ExploreBand
+      expanded={panels.discoveryOpen}
+      onToggle={panels.toggleDiscovery}
+      recentlyPlayed={recentlyPlayed}
+      onPlay={handlePlay}
+      episodes={allEpisodes}
+      below
+      inList={isMobile}
+    />
+  );
+
   return (
     <div className="flex flex-col h-full overflow-y-auto overflow-x-hidden overscroll-contain">
       <Suspense fallback={null}>
@@ -356,7 +375,7 @@ export default function LibraryPage() {
             <LoadTimeout what="Your library" onRetry={retryEpisodes} />
           </div>
         ) : (
-          (allEpisodes === undefined || (allEpisodes.length === 0 && !seedSettled)) && (
+          (allEpisodes === undefined || (allEpisodes.length === 0 && !confirmedEmpty)) && (
             // The first screen stands in for the list while the read is out:
             // the catalog's newest shows, a tap plays one. Not under a search
             // or a filter (thirty rows cannot answer those), nor in the dial.
@@ -377,7 +396,7 @@ export default function LibraryPage() {
 
         {/* The Library's Dial mode (preview looks): the radio dial over the
             shows the filters leave, in place of the list. */}
-        {dialMode && allEpisodes !== undefined && (allEpisodes.length > 0 || seedSettled) && (
+        {dialMode && allEpisodes !== undefined && (allEpisodes.length > 0 || confirmedEmpty) && (
           <div className="flex-1 overflow-hidden min-w-0">
             <LibraryDial
               episodes={visibleEpisodes}
@@ -393,7 +412,7 @@ export default function LibraryPage() {
         )}
 
         {/* Episode list */}
-        {!dialMode && allEpisodes !== undefined && (allEpisodes.length > 0 || seedSettled) && (
+        {!dialMode && allEpisodes !== undefined && (allEpisodes.length > 0 || confirmedEmpty) && (
         <div className="flex-1 overflow-hidden min-w-0">
           {listState === "empty-library" ? (
             <EmptyLibrary />
@@ -437,6 +456,7 @@ export default function LibraryPage() {
               selectedEpisodeId={selectedEpisode?.id}
               selectedIds={selectedIds}
               activeRow={selection.activeIndex}
+              footer={isMobile && showExplore ? explore : undefined}
             />
           )}
         </div>
@@ -470,7 +490,9 @@ export default function LibraryPage() {
 
       {/* Swipe gesture tip: shown once on a phone, under the list, so the
           first screen keeps its shows (e2e/library-phone.spec.ts). */}
-      {panels.swipeTip && !dialMode && (
+      {/* Not over an empty list: a tip about swiping shows with none to swipe
+          (2026-12-21). */}
+      {panels.swipeTip && !dialMode && visibleEpisodes.length > 0 && (
         <div data-testid="swipe-tip" className="hd-swipe-tip mx-3 my-1 pl-3 bg-desert-amber/10 border border-desert-amber/20 rounded flex items-center justify-between gap-2 flex-shrink-0 md:hidden animate-fade-in">
           {/* Full strength: at /85 on its own tint both lines missed AA in
               Win98 (4.34 and 3.98:1, e2e/a11y.spec.ts). */}
@@ -492,16 +514,8 @@ export default function LibraryPage() {
 
       {/* Explore (recently played, On this date) sits under the list,
           collapsed, at every width: the first screen is for the shows themselves. */}
-      {!deferredSearch.trim() && !hasActiveFilters && !dialMode && (
-        <ExploreBand
-          expanded={panels.discoveryOpen}
-          onToggle={panels.toggleDiscovery}
-          recentlyPlayed={recentlyPlayed}
-          onPlay={handlePlay}
-          episodes={allEpisodes}
-          below
-        />
-      )}
+      {/* On a phone it is the list's last section instead (footer above). */}
+      {showExplore && !isMobile && explore}
 
       {/* No floating "Now Playing" button over the list on a phone
           (2026-12-21: nothing fixed over the list but the tab bar and the

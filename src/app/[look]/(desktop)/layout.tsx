@@ -1,5 +1,6 @@
 "use client";
 
+import { markSeedSettled } from "@/hooks/useConfirmedEmpty";
 import { useEffect, useState } from "react";
 import { useAppPathname } from "@/hooks/useAppPathname";
 import { useTimedLiveQuery } from "@/hooks/useTimedLiveQuery";
@@ -342,6 +343,7 @@ export default function DesktopLayout({
           // deferred to idle but Dexie's live query resolves immediately, so
           // without this every first-time visitor was shown "No episodes in
           // the library yet… try refreshing" — a failure message, on success.
+          markSeedSettled();
           emit("seed-settled");
           if (!cancelled) setSeedSettled(true);
         });

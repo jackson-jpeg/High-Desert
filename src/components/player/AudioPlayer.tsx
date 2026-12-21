@@ -232,7 +232,9 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
                 <SeekRange
                   duration={duration}
                   onSeek={seek}
-                  className="w-full h-[12px] w98-range-dark cursor-pointer relative"
+                  // A 44 px tall input: the track stays 4 px, centred, and
+                  // the whole height takes the thumb (2026-12-21: 12 px).
+                  className="w-full h-[44px] w98-range-dark cursor-pointer relative"
                 />
               </div>
               <span className="w-[48px] tabular-nums text-bevel-dark/85">{formatTime(duration)}</span>
@@ -274,7 +276,10 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
               </button>
             </div>
 
-            <ProcessingSwitches look="night" layout="rows" />
+            {/* The page's own look (2026-12-21): a Win98 phone got the
+                Night switch's classes, which only Night styles, and its
+                Level read "LevelEvens out quiet guests..." as one line. */}
+            <ProcessingSwitches look={look} layout="rows" />
 
             {/* Volume + extras */}
             <PlaybackControls

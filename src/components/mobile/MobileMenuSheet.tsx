@@ -204,14 +204,16 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
             <span className="text-hd-11 text-bevel-dark/85 uppercase tracking-wider font-sans">Sort Episodes</span>
           </div>
           {([
-            ["date", "Date, newest first", "\u{1F4C5}"],
-            ["date-asc", "Date, oldest first", "\u{1F4C5}"],
-            ["recent", "Recently played", "\u{1F553}"],
+            ["date", "Date, newest first", "\u2193"],
+            ["date-asc", "Date, oldest first", "\u2191"],
+            ["recent", "Recently played", "\u25F7"],
             ["progress", "In progress", "◑"],
             ["played", sortLabel("played"), "▶"],
             ["rated", sortLabel("rated"), "★"],
             ["my-plays", sortLabel("my-plays"), "▶"],
             ["my-rating", sortLabel("my-rating"), "★"],
+            // One icon style (2026-12-21): text glyphs only, never a colour
+            // emoji beside them (menu-icons.test.ts).
           ] as const).map(([mode, label, icon]) => (
             <button
               key={mode}
@@ -238,7 +240,7 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
             }}
             className="w-full text-left px-4 py-3 text-hd-14 min-h-[48px] text-desktop-gray cursor-pointer active:bg-white/[0.06] transition-colors-fast flex items-center gap-3 rounded-lg"
           >
-            <span className="w-[24px] text-center text-hd-14 text-bevel-dark/85">{"\u{1F4FB}"}</span>
+            <span className="w-[24px] text-center text-hd-14 text-bevel-dark/85">{"\u25CE"}</span>
             <span>{DIAL_LABEL}</span>
           </button>
           <button
@@ -248,7 +250,7 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
             }}
             className="w-full text-left px-4 py-3 text-hd-14 min-h-[48px] text-desktop-gray cursor-pointer active:bg-white/[0.06] transition-colors-fast flex items-center gap-3 rounded-lg"
           >
-            <span className="w-[24px] text-center text-hd-14 text-bevel-dark/85">{"\u{1F4CA}"}</span>
+            <span className="w-[24px] text-center text-hd-14 text-bevel-dark/85">{"\u25A5"}</span>
             <span>Statistics</span>
           </button>
 
@@ -297,7 +299,7 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
                 }}
                 className="w-full text-left px-4 py-3 text-hd-14 min-h-[48px] text-desktop-gray cursor-pointer active:bg-white/[0.06] transition-colors-fast flex items-center gap-3 rounded-lg"
               >
-                <span className="w-[24px] text-center text-hd-14 text-desert-amber/85">{"\u2699"}</span>
+                <span className="w-[24px] text-center text-hd-14 text-desert-amber/85">{"\u2699\uFE0E"}</span>
                 <span>Scanner</span>
               </button>
               <button
@@ -307,7 +309,7 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
                 }}
                 className="w-full text-left px-4 py-3 text-hd-14 min-h-[48px] text-desktop-gray cursor-pointer active:bg-white/[0.06] transition-colors-fast flex items-center gap-3 rounded-lg"
               >
-                <span className="w-[24px] text-center text-hd-14 text-desert-amber/85">{"\u{1F50D}"}</span>
+                <span className="w-[24px] text-center text-hd-14 text-desert-amber/85">{"\u2299"}</span>
                 <span>Archive Search</span>
               </button>
             </>
@@ -411,7 +413,7 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
               className="w-full text-left px-4 py-3 text-hd-14 min-h-[48px] text-desktop-gray cursor-pointer active:bg-white/[0.06] transition-colors-fast flex items-center justify-between rounded-lg"
             >
               <div className="flex items-center gap-3">
-                <span className="w-[24px] text-center text-hd-14 text-bevel-dark/85">{"\u{1F50A}"}</span>
+                <span className="w-[24px] text-center text-hd-14 text-bevel-dark/85">{"\u266B"}</span>
                 <span>Startup Sound</span>
               </div>
               <span className={cn(
@@ -460,7 +462,7 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
             }}
             className="w-full text-left px-4 py-3 text-hd-14 min-h-[48px] text-desktop-gray cursor-pointer active:bg-white/[0.06] transition-colors-fast flex items-center gap-3 rounded-lg"
           >
-            <span className="w-[24px] text-center text-hd-14 text-bevel-dark/85">{"\u2139"}</span>
+            <span className="w-[24px] text-center text-hd-14 text-bevel-dark/85">{"\u2139\uFE0E"}</span>
             <span>About High Desert</span>
           </button>
 
