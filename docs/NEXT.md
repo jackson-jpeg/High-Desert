@@ -6,7 +6,7 @@ Kept by the working session. Times are UTC. `## Ready for Jackson's tap
 
 - **The new look (views plan, 8 items):** branch `views-one-type`. Inbox 62576dcb.
 - **Desktop Listen live:** branch `desktop-listen-live`, on top of it. Inbox 790a04de. A week after, read desktop live to tune against `docs/funnel.md`.
-- **Remind me (in progress):** branch `request-reminder`, on top of that: a calendar file for tonight's 8 PM request from the Request Line card (`src/lib/live/reminder.ts`), counted as `remind-request` (schema CHECK replaced).
+- **Remind me:** branch `request-reminder`, on top of that (the top of the stack: deploy this one). Remind me on the Request Line card saves a calendar file for tonight's 8 PM request, alarm 10 minutes before, link to /live (`src/lib/live/reminder.ts`), counted as `remind-request`; the schema replaces `ui_daily`'s CHECK (applied twice on the test database). Checks green, mutations `remind-*` red. A week after, read it against the `return` step (`docs/request-line.md`).
 
 ## Queue` is the work, top
 first, one line per item (the foreman's format); the dated notes below it are
