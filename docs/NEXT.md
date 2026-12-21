@@ -33,6 +33,7 @@ High Desert is finished. No new features and no new background jobs.
   - [x] 3. Review after shots, full checks through heavy, deploy with deploy.sh, read back at 390x844, before/after shots to the lead.
     - Stage 1 live 2026-12-21 06:20 UTC as 91853aa (phone-layout e2e 16/16 Chromium, 4/4 WebKit; vitest green; read back at 390x844 both looks, both browsers, no overflow). Shots: For Jackson, "2026-12-21 High Desert phone fix stage 1".
   - [ ] 4. Stage 2 on `phone-fix`: Explore shrinking the list, swipe tip on an empty search, Dial (Night year row cut, Day signal meter, Night LIVE NOW card), Night message times, Stats "You" hint, the "Calling from" field, the show page intro band, emoji icons in More, the on-air strip title cut, a first visit flashing "No episodes in the library yet" while seeding, the expanded player.
+    - IN PROGRESS since 06:30 UTC: the fix agent is building it on `phone-fix` (/root/hd-views-merge), with the lead's 06:40 adds first (swipe hint once ever, EXPLORE folded into the list); deploy follows its checks.
 
 - [x] Edited better copies (the lead, Inbox 3386fb4d): 14 more shows play an edited copy through a time map checked against the audio, 16 in all; the station keeps the rip for them. Live f127a49, read back 2026-12-07 (show page `#t=` converted; the app played the copy from the shared moment, 50:10 of the rip's 2:07:59).
 - [x] Problem c8fce546: the nightly mutation run on 60f44f2 read all 1,605 red; gone from triage (2026-12-07).
