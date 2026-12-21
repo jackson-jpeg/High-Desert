@@ -880,6 +880,11 @@ describe("readable lines (2026-10-13), on a desktop and on a phone", () => {
         expect(q(head, "call-time")!.className).toContain("text-bevel-dark/85");
         expect(head.textContent!.replace(/\u00A0/g, " ")).toMatch(/^Desert Rat, calling from Rachel\s*\d/);
         expect(body.className).toContain("font-normal");
+        // The time keeps the first line: the head never wraps as a row, the
+        // who wraps in its own column (2026-12-21).
+        expect(head.className.split(/\s+/)).not.toContain("flex-wrap");
+        expect(q(head, "call-who")!.className.split(/\s+/)).toEqual(expect.arrayContaining(["flex-1", "min-w-0", "break-words"]));
+        expect(q(head, "call-when")!.className.split(/\s+/)).toContain("shrink-0");
         done();
       });
 

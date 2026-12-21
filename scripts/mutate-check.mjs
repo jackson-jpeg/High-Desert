@@ -484,6 +484,22 @@ export const MUTATIONS = [
     why: "Win98's phone dial drew a cut arc meter and pushed the Live card under the player",
   },
   {
+    id: "lines-time-stays-on-head",
+    test: "src/components/live/__tests__/live-chat.test.tsx",
+    file: "src/components/live/LiveChat.tsx",
+    find: "<div className=\"flex items-baseline gap-x-2 gap-y-0 min-w-0\" data-testid=\"call-head\">",
+    replace: "<div className=\"flex flex-wrap items-baseline gap-x-2 gap-y-0 min-w-0\" data-testid=\"call-head\">",
+    why: "Night's call times dropped onto their own line under a long name and place",
+  },
+  {
+    id: "show-intro-short-phone",
+    test: "src/components/shows/__tests__/show-page.test.tsx",
+    file: "src/components/shows/ShowShell.tsx",
+    find: "<span className=\"max-md:hidden\">{siteIntro(count)}</span>",
+    replace: "<span>{siteIntro(count)}</span>",
+    why: "the show page's intro band filled a phone's first screen",
+  },
+  {
     id: "views-b1-list-under-toolbar",
     test: "src/components/library/__tests__/library-list-first.test.tsx",
     file: "src/app/[look]/(desktop)/library/page.tsx",
