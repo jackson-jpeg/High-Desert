@@ -1,14 +1,6 @@
 # High Desert: what is next
 
-Kept by the working session. Times are UTC. `## Ready for Jackson's tap
-
-(The lead, 2026-12-21 01:57 UTC: no new Approve items until 13:00 UTC; at 13:00 UTC file ONE Approve item for High Desert covering everything here, superseding 62576dcb and 790a04de. Deploy all of it in one restart from the top branch, with the chat notice.)
-
-- **The new look (views plan, 8 items):** branch `views-one-type`. Inbox 62576dcb.
-- **Desktop Listen live:** branch `desktop-listen-live`, on top of it. Inbox 790a04de. A week after, read desktop live to tune against `docs/funnel.md`.
-- **Remind me:** branch `request-reminder`, on top of that (the top of the stack: deploy this one). Remind me on the Request Line card saves a calendar file for tonight's 8 PM request, alarm 10 minutes before, link to /live (`src/lib/live/reminder.ts`), counted as `remind-request`; the schema replaces `ui_daily`'s CHECK (applied twice on the test database). Checks green, mutations `remind-*` red. A week after, read it against the `return` step (`docs/request-line.md`).
-
-## Queue` is the work, top
+Kept by the working session. Times are UTC. `## Queue` is the work, top
 first, one line per item (the foreman's format); the dated notes below it are
 the log, newest first. **No deploy window since 2026-11-17 (Jackson): each
 item deploys as soon as its checks pass.**
@@ -26,6 +18,12 @@ High Desert is finished. No new features and no new background jobs.
 
 - [ ] **2026-12-23: Check Christmas Eve:** `/tonight/2026-12-24` lists Ramona Bell's Christmas Eve (1997) once the day freezes, a day ahead.
   - **Dated, not blocked: nothing to do before 2026-12-23.** The station freezes a day only a day ahead (`frozenDay()`), so before 23 December `/tonight/2026-12-24` shows the date's broadcasts, not the frozen program; checked 2026-12-08: the item cannot be done early. Foreman: skip it until 2026-12-23 UTC.
+
+## Ready for Jackson's tap
+
+(The lead, 2026-12-21 01:57 UTC: no new Approve items until 13:00 UTC; then ONE Approve item for High Desert covering what is here. The new look and desktop Listen live went live 2026-12-21 as 67ee23b on Jackson's own taps (62576dcb, 790a04de). A week after, 2026-12-28: read desktop live to tune against `docs/funnel.md`.)
+
+- **Remind me:** branch `request-reminder`, on top of that (the top of the stack: deploy this one). Remind me on the Request Line card saves a calendar file for tonight's 8 PM request, alarm 10 minutes before, link to /live (`src/lib/live/reminder.ts`), counted as `remind-request`; the schema replaces `ui_daily`'s CHECK (applied twice on the test database). Checks green, mutations `remind-*` red. A week after, read it against the `return` step (`docs/request-line.md`).
 
 ## Queue
 
