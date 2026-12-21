@@ -54,7 +54,7 @@ export function judgeSurfaces(surfaces) {
     }
     // What a listener reads: the badge, Win98's taskbar tray and the
     // Listeners panel show online only; the rest show both.
-    // A "live" surface ("12 tuned in now": the Live screen, and since
+    // A "live" surface ("12 listening live": the Live screen, and since
     // 2026-11-18 the desktop Library's On the air now window) shows its
     // data-live count alone. One without a data-live tag is a disagreement.
     const expected =

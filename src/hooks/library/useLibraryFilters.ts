@@ -9,8 +9,6 @@ import { useOutageStore, selectOutage } from "@/stores/outage-store";
 /** UserPrefs key holding the visitor's last chosen sort. */
 export const SORT_PREF_KEY = "library-sort";
 
-/** useIsMobile's breakpoint: a phone is narrower. */
-const DESKTOP_QUERY = "(min-width: 768px)";
 
 /** Any saved position or history entry in this browser. */
 async function hasListeningHistory(): Promise<boolean> {
@@ -74,8 +72,7 @@ export function useLibraryFilters() {
     Promise.all([getPreference(SORT_PREF_KEY), hasListeningHistory()])
       .then(([stored, hasHistory]) => {
         if (!live || sortChosen.current) return;
-        const isDesktop = typeof window.matchMedia === "function" && window.matchMedia(DESKTOP_QUERY).matches;
-        const first = firstSort({ stored: isSortMode(stored) ? stored : null, hasHistory, isDesktop });
+        const first = firstSort({ stored: isSortMode(stored) ? stored : null, hasHistory });
         if (first) {
           baseSort.current = first;
           setSortModeState(first);

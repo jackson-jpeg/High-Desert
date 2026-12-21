@@ -41,6 +41,7 @@ export function requestedBy(slot: Pick<ProgramSlot, "request">): string | null {
  * to fit its rows, so it scrolled the page instead, and the Studio opened with
  * the clock, the live count and Now playing above the top of the screen.
  * The box is the list's parent; the sticky heading before the list is allowed for.
+ * A row out of view is brought in by its top, so its first line always shows.
  */
 export function revealInGuideBox(list: HTMLElement, row: HTMLElement): void {
   const box = list.parentElement;
@@ -48,8 +49,11 @@ export function revealInGuideBox(list: HTMLElement, row: HTMLElement): void {
   const heading = list.previousElementSibling instanceof HTMLElement ? list.previousElementSibling.offsetHeight : 0;
   const r = row.getBoundingClientRect();
   const c = box.getBoundingClientRect();
-  if (r.top < c.top + heading) box.scrollTop += r.top - c.top - heading;
-  else if (r.bottom > c.bottom) box.scrollTop += r.bottom - c.bottom;
+  // Out of view either way, the row is brought in by its top, just under the
+  // heading: a row taller than the room under the heading (a show with its
+  // Play from the start line is 83 px; the box can be 160) used to be aligned
+  // by its bottom and lose its first line under the heading (views plan, 8).
+  if (r.top < c.top + heading || r.bottom > c.bottom) box.scrollTop += r.top - c.top - heading;
 }
 
 /**

@@ -82,11 +82,13 @@ describe("the Library's Explore", () => {
     expect(h.querySelector('[data-testid="smart-playlists"]')).toBeNull();
   });
 
-  it("/stats has neither any more, and the Library passes its shows to Explore", () => {
+  it("/stats has neither any more, and the Library passes its shows to its one Explore", () => {
     const stats = readFileSync(path.join(process.cwd(), "src/app/[look]/(desktop)/stats/page.tsx"), "utf8");
     expect(stats).not.toContain("<SmartPlaylists");
     expect(stats).not.toContain("Topic Index \\u00B7");
     const library = readFileSync(path.join(process.cwd(), "src/app/[look]/(desktop)/library/page.tsx"), "utf8");
-    expect(library.match(/episodes=\{allEpisodes\}/g)).toHaveLength(2);
+    // One Explore band, under the list, at every width (views plan batch 1): it gets the shows.
+    expect(library.match(/<ExploreBand\b/g)).toHaveLength(1);
+    expect(library.match(/episodes=\{allEpisodes\}/g)).toHaveLength(1);
   });
 });

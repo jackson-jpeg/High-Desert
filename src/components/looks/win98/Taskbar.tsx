@@ -27,27 +27,8 @@ import { PHONE_LINES_HREF } from "@/lib/live/phone-lines";
 // Reachable only by the Run box or by typing on the desktop: fetched when opened.
 const MelsHole = dynamic(() => import("./MelsHole").then((m) => m.MelsHole), { ssr: false });
 
-/** The windows a taskbar shows as buttons: the three places a listener lives. */
-export const TASKS = [
-  { label: "Library", path: "/library", icon: "library" },
-  { label: "Live", path: "/live", icon: "live" },
-  { label: "Stats", path: "/stats", icon: "stats" },
-] as const;
-
-/**
- * The Phone Lines, between Live and Stats, opening the Live screen with the
- * lines open (docs/live-qa.md). A phone since 2026-10-12 (Radio's old place);
- * a desktop too since 2026-11-30 (Jackson: visible in the taskbar on every
- * route), where it focuses the call box beside the console.
- */
-export const PHONE_LINES_TASK = { label: "Phone Lines", path: PHONE_LINES_HREF, icon: "phone", testId: "phone-lines" } as const;
-
-type Task = { label: string; path: string; icon: (typeof TASKS)[number]["icon"] | "phone"; testId?: string };
-
-/** The task buttons: the three places and the Phone Lines, on every screen and route. */
-export function tasksFor(): readonly Task[] {
-  return [TASKS[0], TASKS[1], PHONE_LINES_TASK, TASKS[2]];
-}
+import { tasksFor } from "./tasks";
+export { TASKS, PHONE_LINES_TASK, tasksFor } from "./tasks";
 
 type Overlay = "run" | "shutdown" | "help" | "mels-hole" | "off" | null;
 
@@ -188,7 +169,7 @@ export function Taskbar({ isAdmin, presence, onAbout, onShortcuts, onSettings, o
     <div
       ref={rootRef}
       data-testid="w98-taskbar"
-      className={cn("hd-w98-taskbar relative flex items-center gap-[3px] w98-font", isMobile ? "h-[56px] px-[3px]" : "h-[30px] px-[2px]")}
+      className={cn("hd-w98-taskbar relative flex items-center gap-[3px] w98-font", isMobile ? "h-[calc(var(--hd-phone-bar)-1px)] px-[2px]" : "h-[30px] px-[2px]")}
     >
       <button
         ref={startRef}
@@ -230,9 +211,11 @@ export function Taskbar({ isAdmin, presence, onAbout, onShortcuts, onSettings, o
                 "hd-w98-task w98-raised-dark bg-raised-surface flex items-center cursor-pointer min-w-0",
                 // A phone: the icon over a one-line label, each button as wide
                 // as its word. Four equal quarters of 375 px gave "Libra…" and a
-                // Phone Lines on two lines (the lead, 2026-12-07).
+                // Phone Lines on two lines (the lead, 2026-12-07). The icon
+                // shows since 2026-12-17 (views plan batch 3), in a bar of
+                // --hd-phone-bar: a 44 px target, nothing taller.
                 isMobile
-                  ? "min-h-touch flex-auto flex-col justify-center gap-0 px-1 text-hd-micro leading-tight whitespace-nowrap"
+                  ? "hd-w98-task-phone min-h-touch flex-auto flex-col justify-center gap-[1px] px-1 text-hd-micro leading-none whitespace-nowrap"
                   : cn("gap-1 h-[24px] w-[150px] px-[6px] text-hd-12", lines ? "whitespace-normal leading-tight text-center" : "truncate"),
                 active && "hd-w98-task-active",
               )}

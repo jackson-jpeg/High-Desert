@@ -113,6 +113,25 @@ the deploy's.
   `psql "$DATABASE_URL" -c "select look, step, sum(n) from funnel_daily where device = 'phone' and day >= '2026-11-18' and day < '2026-12-02' and not again group by 1, 2 order by 1, 2"`.
   Unlike "By look" above, this one is randomised.
 
+### The verdict (read 2026-12-17)
+
+Phones, cohorts 2026-11-18 to 2026-12-01, each browser once (the query above):
+
+| Arm | Visits | Saw Live | Tuned in | Called | Came back |
+|---|---|---|---|---|---|
+| Night | 125 | 76 (61%) | 48 (38%) | 4 (3%) | 30 (24%) |
+| Win98 | 145 | 99 (68%) | 47 (32%) | 3 (2%) | 30 (21%) |
+
+**No winner.** Night tuned in and came back a little more, Win98 reached Live
+a little more; none of the gaps is significant on 270 phones (two-proportion
+z: tune-in 1.0, return 0.6, Live 1.3). So **Win98 stays the default on
+phones**, as on desktops (the views plan, item 7), both looks kept, and the
+offer of Night goes on. The split's code (`src/lib/look/split.ts`, the head's
+`LOOK_SPLIT_SCRIPT`, its tests and mutations) was removed with this verdict:
+after 2026-12-02 it assigned nobody. Browsers it assigned keep their look (it
+is their `hd_look` cookie) and their `hd-look-offer` of `split`, which reads
+as offered.
+
 ## The station on a desktop's first Library (2026-11-18)
 
 The 30 days to 2026-11-18 (`/api/stats/funnel?days=30`): desktop, 1,789
@@ -135,6 +154,13 @@ against 12% before. Phones are untouched, so the phone look split
 (above) is not disturbed. Tests: `station-welcome.test.ts`,
 `station-welcome.test.tsx`, `e2e/station-welcome.spec.ts`; mutations
 `station-welcome-*`.
+
+**Removed 2026-12-17** (views plan batch 1, Jackson's approval of
+2026-11-30: "no big On Air box there (the bottom bar covers it)"). The
+Library's list now starts right under its toolbar; the player bar's idle
+strip offers the station. The component, its rule, tests, spec and
+mutations went with it (git history has them). Read desktop `tune` over
+`visit` before and after 2026-12-17 to see what the window was worth.
 
 ## The Library's first order (2026-11-18)
 
@@ -296,3 +322,29 @@ for it (`src/lib/__tests__/manifest.test.ts`): `display: standalone`, a
 `start_url`, 192 and 512 px icons marked `purpose: any` plus the maskable
 one, and shortcuts to Live and the Phone Lines (the Radio Dial shortcut
 pointed at a redirect and is gone).
+
+## Desktop's Listen live (2026-12-21, branch `desktop-listen-live`)
+
+Desktop first visits by cohort, from `/api/stats/funnel?days=30` on 2026-12-21
+(visit, reached /live, tuned in):
+
+| Day | Visit | Live | Tune |
+|---|---|---|---|
+| 12-15 | 33 | 15 | 8 |
+| 12-16 | 27 | 14 | 5 |
+| 12-17 | 15 | 11 | 3 |
+| 12-18 | 24 | 18 | 3 |
+| 12-19 | 31 | 23 | 1 |
+| 12-20 | 24 | 17 | 4 |
+
+Phones on the same days tuned in at 60 to 90% of those who reached /live.
+Tuning in works on desktop (checked on production, both looks: one click
+plays, no page error). The difference was the screen: a phone's one big
+**Listen live** under the show, a desktop's small "Tune in" halfway down the
+Studio. The desktop console now draws the phone's big button, sized to its
+words, right under the show and before the rating
+(`live-station.test.tsx`, "desktop: one big Listen live"; mutations
+`desktop-listen-live-*`). Read the desktop live → tune share a week after it
+ships against the table above. Some of the rise in desktop /live without a
+tune may be an agent the not-audience filter misses; the comparison holds
+either way, since an agent never tunes in before or after.

@@ -1,5 +1,5 @@
 /**
- * A start position someone asked for: "Open in High Desert" from a shared
+ * A start position someone asked for: "Open in the player" from a shared
  * moment (`/library?show=<key>&t=<seconds>`, docs/show-pages.md). One request
  * at a time, for one show, used by the next start of that show and then gone.
  *

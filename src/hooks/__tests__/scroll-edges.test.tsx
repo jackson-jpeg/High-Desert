@@ -91,12 +91,12 @@ describe("a sideways row's edges", () => {
     expect(el.hasAttribute("data-more-right")).toBe(false);
   });
 
-  it("the stylesheet fades only a marked edge, and the Library's two rows use it", () => {
+  // The Library's show tabs and topic chips were the rows that used it; they
+  // became the toolbar's menus (views plan batch 1, 2026-12-17), which never
+  // scroll sideways (phone-library-375.test.tsx).
+  it("the stylesheet fades only a marked edge", () => {
     const css = readFileSync(path.resolve(import.meta.dirname, "../../styles/scroll-edges.css"), "utf8");
     expect(css).toMatch(/\.hd-scroll-edges \{[^}]*--pr:\s*0px/);
     expect(css).toMatch(/\.hd-scroll-edges\[data-more-right\] \{\s*--pr:\s*var\(--peek\);\s*--hide-r:\s*max\(0px, calc\(var\(--cut-r\) - var\(--peek\)\)\);/);
-    const lib = (f: string) => readFileSync(path.resolve(import.meta.dirname, "../../components/library", f), "utf8");
-    expect(lib("LibraryToolbar.tsx")).toMatch(/ref=\{tabsRef\} className="hd-show-tabs[^"]*hd-scroll-edges/);
-    expect(lib("LibraryFilterBars.tsx")).toMatch(/ref=\{rowRef\} className="[^"]*hd-mood-chips hd-scroll-edges/);
   });
 });

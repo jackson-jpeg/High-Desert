@@ -446,10 +446,15 @@ describe("Live screen", () => {
         expect(host.querySelectorAll('[data-testid="live-now-title"]')).toHaveLength(1);
         expect(hero.contains(q("live-now-title"))).toBe(true);
         expect(q("live-now-title").textContent).toBe("Show 2");
+        // Two lines at most on a phone, the whole title on hover and to
+        // assistive tech (views plan batch 3: a long title ran to four).
+        expect(q("live-now-title").className).toMatch(/\bline-clamp-2\b/);
+        expect(q("live-now-title").className).not.toMatch(/\btext-hd-h2\b/);
+        expect(q("live-now-title").getAttribute("title")).toBe("Show 2");
         expect(q("live-now-meta").textContent).toBe("with Guest 2 · 1992");
         expect(q("live-time-left").textContent).toBe("−1:59:59");
         const count = q("listen-count");
-        expect(count.textContent).toBe("5 tuned in now");
+        expect(count.textContent).toBe("5 listening live");
         expect(count.getAttribute("data-presence")).toBe("live");
         expect(hero.textContent).not.toMatch(/\u2014/);
 
@@ -586,14 +591,33 @@ describe("Live screen", () => {
     expect(nav.replace).toHaveBeenCalledWith("/live", { scroll: false });
   });
 
-  it("desktop keeps the studio's Tune in, beside the show, and no hero", async () => {
-    stationAt(B.start + H + 500);
-    await mount();
-    expect(host.querySelectorAll('[data-testid="live-tune-in"]')).toHaveLength(1);
-    expect(q("live-tune-in").textContent).toBe("Tune in");
-    expect(host.querySelector('[data-testid="live-hero"]')).toBeNull();
-    expect(host.querySelector('[data-testid="phone-lines-preview"]')).toBeNull();
-  });
+  // Desktop's Listen live (2026-12-21, docs/funnel.md): since 2026-12-12 most
+  // desktop first visits reached /live and few tuned in, past a small "Tune in"
+  // halfway down the Studio. Now the phone's one big button, right under the
+  // show, before anything else; still no hero and no preview.
+  for (const look of ["night", "win98"] as const) {
+    it(`desktop: one big Listen live, right under the show, no hero (${look})`, async () => {
+      // The show's library row, so the rating is drawn and the order is observed.
+      await db.episodes.clear();
+      await db.episodes.add({ fileHash: B.fileHash, fileName: "show-2.mp3", title: "Show 2", archiveIdentifier: "coll" } as never);
+      stationAt(B.start + H + 500);
+      await mount(look);
+      await vi.waitFor(() => q("live-rate"));
+      expect(host.querySelectorAll('[data-testid="live-tune-in"]')).toHaveLength(1);
+      const tune = q("live-tune-in");
+      expect(tune.textContent).toBe("▶Listen live");
+      expect(tune.getAttribute("aria-label")).toMatch(/^Listen live/);
+      expect(tune.className).toMatch(/text-hd-h3/);
+      expect(tune.className).toMatch(/min-h-\[56px\]/);
+      // Under the show, before the rating and Up next: the next thing the eye meets.
+      const order = (a: Element, b: Element) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING;
+      expect(order(q("live-now"), tune)).toBeTruthy();
+      expect(order(tune, q("live-rate"))).toBeTruthy();
+      expect(host.querySelector('[data-testid="live-hero"]')).toBeNull();
+      expect(host.querySelector('[data-testid="phone-lines-preview"]')).toBeNull();
+      await db.episodes.clear();
+    });
+  }
 
   /*
    * Rate and favorite the show on the air (the lead, 2026-12-04, from the

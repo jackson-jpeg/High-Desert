@@ -100,10 +100,9 @@ button.w98-raised-dark:active:not(:disabled) {
    ============================================ */
 
 .w98-font {
-  font-family: var(--font-w95);
-  font-smooth: never;
-  -webkit-font-smoothing: none;
-  -moz-osx-font-smoothing: unset;
+  /* The clean reading font since views plan item 5 (2026-12-20); titles and
+     window bars take the pixel font in type.css. */
+  font-family: var(--font-sans);
 }
 
 /* ============================================
@@ -138,7 +137,7 @@ button.w98-raised-dark:active:not(:disabled) {
     inset -1px -1px 0 var(--w98-bevel-darker);
   padding: 4px 16px;
   min-width: 75px;
-  font-family: var(--font-w95);
+  font-family: var(--font-sans);
   font-size: var(--hd-text-12);
   color: var(--w98-text);
   cursor: pointer;

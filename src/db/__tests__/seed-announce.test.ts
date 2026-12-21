@@ -5,9 +5,10 @@ import path from "node:path";
 import Dexie from "dexie";
 
 /**
- * A first seed says "Loaded N episodes from catalog", except on the station,
- * where that toast sat on a phone's one Listen live tap. Driven through the
- * real seed against fake-indexeddb, with the real catalog served.
+ * A first seed says nothing (views plan, item 7, Jackson 2026-11-30): the
+ * "Loaded N episodes from catalog" toast is gone everywhere; on the station
+ * it once sat on a phone's one Listen live tap. A failed seed still says so.
+ * Driven through the real seed against fake-indexeddb, with the real catalog.
  */
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn(), caller: vi.fn() }));
@@ -17,6 +18,8 @@ const catalogJson = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../..
 
 beforeEach(async () => {
   toast.success.mockClear();
+  toast.info.mockClear();
+  toast.error.mockClear();
   await Dexie.delete("HighDesertDB");
   vi.resetModules();
   vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: () => Promise.resolve(catalogJson) }) as Response));
@@ -36,20 +39,16 @@ async function seedAt(pathname: string) {
 }
 
 describe("the first seed's toast", () => {
-  it("is shown in the library", async () => {
-    await seedAt("/library");
-    expect(toast.success).toHaveBeenCalledWith(expect.stringMatching(/^Loaded [\d,]+ episodes from catalog$/));
-  });
-
-  it("is not shown on the station, where it would cover Listen live", async () => {
-    await seedAt("/live");
+  it.each(["/library", "/live", "/", "/stats"])("is not shown on %s", async (pathname) => {
+    await seedAt(pathname);
     expect(toast.success).not.toHaveBeenCalled();
+    expect(toast.info).not.toHaveBeenCalled();
   });
 
-  it("only /live itself is the station", async () => {
-    const { announcesSeed } = await import("../seed");
-    expect(announcesSeed("/live/")).toBe(false);
-    expect(announcesSeed("/lively")).toBe(true);
-    expect(announcesSeed("/")).toBe(true);
+  it("a seed that fails still says so", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 503, json: () => Promise.reject(new Error("no")) }) as unknown as Response));
+    const { seedLibraryIfEmpty } = await import("../seed");
+    expect(await seedLibraryIfEmpty()).toBe(false);
+    expect(toast.error).toHaveBeenCalled();
   });
 });

@@ -93,17 +93,21 @@ export function pageFindings(doc, { path, kind, base }) {
     const audio = doc.querySelector("audio[controls]");
     need(!!audio && audio.getAttribute("preload") === "none", "no <audio controls preload=none>");
     need(!!audio?.querySelector("source[src]"), "the audio has no source");
-    need(!!doc.querySelector('a.hd-show-open[href^="/library?show="]'), "no Open in High Desert link");
+    need(!!doc.querySelector('a.hd-show-open[href^="/library?show="]'), "no Open in the player link");
     need(!!doc.querySelector(".hd-show-play"), "no one-tap Play button");
     // It needs JavaScript; without it a <noscript> rule hides it and the native controls remain.
     const noscript = [...doc.querySelectorAll("noscript")].map((n) => n.textContent ?? "").join("\n");
     need(/\.hd-show-play\{display:none/.test(noscript), "nothing hides the Play button without JavaScript");
+    // One player everywhere: with JavaScript the page's own bar drives the
+    // element and its browser controls are hidden; without it they come back.
+    need(!!doc.querySelector(".hd-show-transport"), "no player bar (.hd-show-transport)");
+    need(/\.hd-show-audio\{display:block/.test(noscript), "nothing shows the native controls without JavaScript");
   }
   if (kind === "moment") {
     const sources = [...doc.querySelectorAll("audio source[src]")].map((e) => e.getAttribute("src") ?? "");
     need(sources.length > 0 && sources.every((src) => src.endsWith(`#t=${moment}`)), `the player does not start at ${moment}s (#t=)`);
     need(doc.querySelector(".hd-show-moment")?.getAttribute("data-moment") === String(moment), "the page does not say where the moment starts");
-    need(!!doc.querySelector(`a.hd-show-open[href*="t=${moment}"]`), "Open in High Desert does not carry the moment");
+    need(!!doc.querySelector(`a.hd-show-open[href*="t=${moment}"]`), "Open in the player does not carry the moment");
     const ogImage = meta(doc, "property", "og:image");
     need(ogImage.includes(`${pagePath}/moment/${moment}/opengraph-image`), "og:image is not the moment's card");
   }

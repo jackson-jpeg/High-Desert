@@ -335,9 +335,9 @@ describe("LiveChat (desktop)", () => {
     const second = render();
     act(() => second.es().emit("hello", { you, slowMode: slowOff, recent: [], resumed: false, hidden: [] }));
     expect(q(second.host, "live-listeners")!.dataset.live).toBe("7");
-    expect(q(second.host, "live-listeners")!.textContent).toBe("7 tuned in live");
+    expect(q(second.host, "live-listeners")!.textContent).toBe("7 listening live");
 
-    // Before the feed's first answer it holds zeros: no count, never "0 tuned in live"
+    // Before the feed's first answer it holds zeros: no count, never "0 listening live"
     // (2026-12-05, Jackson saw 0 with people on the station).
     presence.loading = true;
     presence.live = 0;
@@ -350,7 +350,7 @@ describe("LiveChat (desktop)", () => {
     // Control: the same zero, answered, is shown.
     const fourth = render();
     act(() => fourth.es().emit("hello", { you, slowMode: slowOff, recent: [], resumed: false, hidden: [] }));
-    expect(q(fourth.host, "live-listeners")!.textContent).toBe("0 tuned in live");
+    expect(q(fourth.host, "live-listeners")!.textContent).toBe("0 listening live");
     fourth.done();
     // The chat service is never asked how many people are listening.
     expect(fetchMock.mock.calls.filter(([u]) => String(u).includes("health"))).toEqual([]);
@@ -662,7 +662,7 @@ describe("the room, where people decide to speak", () => {
     act(() => es().emit("hello", { you, slowMode: slowOff, recent: [], resumed: false, hidden: [] }));
     const count = q(host, "call-box-listeners")!;
     expect(q(host, "composer")!.contains(count)).toBe(true);
-    expect(count.textContent).toBe("6 tuned in now");
+    expect(count.textContent).toBe("6 listening live");
     expect(count.dataset.presence).toBe("live");
     expect(count.dataset.live).toBe("6");
     done();

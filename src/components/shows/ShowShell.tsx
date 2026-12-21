@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ShowTaskbar } from "./ShowTaskbar";
 
 /**
  * The frame around show, guest, topic, Tonight and archive pages (docs/show-pages.md):
@@ -10,8 +11,10 @@ import type { ReactNode } from "react";
  * so it says what the site is in one line and offers the two ways in: the
  * station (Live) and the archive (Library). Each look draws it in its own
  * chrome through the `hd-show-*` class hooks (src/styles/look-win98.css,
- * src/styles/look-night.css, src/styles/show-pages.css): Win98 a teal desktop
- * of windows, Night the dark glass of the app.
+ * src/styles/look-night.css, src/styles/show-pages.css): Win98 windows on the
+ * app's own desktop, over the app's own taskbar (ShowTaskbar, views plan item
+ * 4: "one site"), its menu bar header hidden; Night the dark glass of the app
+ * under the header.
  */
 
 /**
@@ -73,13 +76,13 @@ export function ShowShell({ children }: { children: ReactNode }) {
           <div className="hd-show-ways flex flex-wrap gap-2">
             <Link
               href="/live"
-              className="hd-show-way hd-show-way-live w98-raised-dark bg-raised-surface w98-font text-hd-body text-desert-amber px-3 min-h-touch inline-flex items-center"
+              className="hd-show-way hd-show-way-live w98-raised-dark bg-raised-surface w98-font text-hd-body text-desert-amber px-3 min-h-touch inline-flex items-center whitespace-nowrap"
             >
               Listen to the station now
             </Link>
             <Link
               href="/library"
-              className="hd-show-way hd-show-way-library w98-raised-dark bg-raised-surface w98-font text-hd-body text-desktop-gray px-3 min-h-touch inline-flex items-center"
+              className="hd-show-way hd-show-way-library w98-raised-dark bg-raised-surface w98-font text-hd-body text-desktop-gray px-3 min-h-touch inline-flex items-center whitespace-nowrap"
             >
               Browse the Library
             </Link>
@@ -112,6 +115,7 @@ export function ShowShell({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </footer>
+      <ShowTaskbar />
     </div>
   );
 }

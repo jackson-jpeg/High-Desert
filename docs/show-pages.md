@@ -54,9 +54,11 @@ links and plays with JavaScript off.
 - **Audio.** `<audio controls preload="none">` with `<source>`s from
   `resolveSources()`: archive.org, then `/mirror/<fileHash>` (the browser tries
   the next source if the first fails); a repaired show gets the mirror only.
-  Nothing is fetched until someone presses play. These plays are not counted
-  in the stats (no script runs).
-- **Open in High Desert** goes to `/library?show=<communityKey>`, a library
+  Nothing is fetched until someone presses play. With JavaScript on, its
+  browser controls are hidden and the page's own player drives it (below,
+  "One player everywhere"); without JavaScript they are the player, and those
+  plays are not counted in the stats (no script runs).
+- **Open in the player** goes to `/library?show=<communityKey>`, a library
   intent (`src/lib/library/intents.ts`): the library selects the show once it
   holds it, scrolls to its row if it is visible, and says "That show is not in
   this library." if seeding settles without it. An invalid key is ignored.
@@ -77,6 +79,62 @@ links and plays with JavaScript off.
   `html[data-look="clean"|"win98"]`.
 - The library's episode panel has a **Show page ↗** link (new tab, so the
   player keeps playing) for catalog shows, through `/show/key/<key>`.
+
+## One player everywhere (2026-12-17)
+
+Batch 2 of the views plan (`docs/sessions/plan-2026-11-30-views.md`,
+approved by Jackson): show pages play through a player drawn like the app's,
+not the browser's `<audio controls>`; "Open in High Desert" became **Open in
+the player**.
+
+**The choice: a small client bar over the page's one element**, not a
+hand-off to the app. `ShowPlayButton` (the big Play, unchanged) and
+`ShowTransport` (`src/components/shows/ShowTransport.tsx`: the playhead, a
+`w98-range-dark` seek bar like `PlaybackControls`, the length, and 30 s
+steps) both drive the same `<audio id="hd-show-audio">`, whose controls
+`show-pages.css` hides (`.hd-show-audio {display: none}`, both looks).
+`NO_SCRIPT_PLAY_CSS` in a `<noscript>` shows them again and hides the
+Play button and the bar, so the page still plays with JavaScript off and
+`check:seo`'s raw-HTML crawl still finds `<audio controls preload="none">`
+with its sources.
+
+Why not hand the Play to the app (`/library?show=<key>&t=` from the button):
+- **It costs a tap.** A navigation ends the tap's user activation, and
+  `startMoment()` plays only while `navigator.userActivation.isActive`; the
+  library would say "Press play to start at ..." and wait. A search visitor's
+  one-tap Play would become two taps and a page load (the whole app, its
+  seed, its boot screen).
+- **It would put the app on a light page.** The `(desktop)` layout, the
+  engine and IndexedDB stay off show pages; a client bar of one component is
+  the lightest thing that looks and behaves like the player.
+- **Everything already wired to the element keeps working**: the listen
+  count (`installShowListen`), the Next card (`ShowNextPlay`, which the bar
+  follows through `SHOW_SWITCH_EVENT`), `#t=` fragments and the moment's
+  first seek.
+
+The full app is still one tap away: **Open in the player** is the same link
+as before (`libraryIntentHref({show, t})`), renamed. The bar reads and seeks
+in the show's seconds (`showTimeOf`/`elementTimeOf`, an edited better copy
+has its own clock), shows the catalog's length until the element knows its
+own, and is disabled until the element has metadata. Tests:
+`show-transport.test.tsx`, `show-page.test.tsx` ("plays through its own
+player"), `seo-page.test.ts` (no bar; controls hidden without JavaScript
+too), `e2e/share-moment.spec.ts` (the bar follows the moment, a 30 s step
+moves the element, and with JavaScript off the native controls are the
+player). Mutations `show-transport-*`, `show-audio-hidden`,
+`show-noscript-native-audio`, `show-page-transport`, `seo-show-*`.
+
+## One site (2026-12-20)
+
+Views plan item 4 (Jackson, 2026-11-30): in Win98 the server pages (show,
+guest, topic, year, Tonight, the Request Line, privacy) open inside the app's
+own desktop and taskbar. `ShowShell` renders `ShowTaskbar`: the app's task
+buttons (`tasksFor()`, `src/components/looks/win98/tasks.ts`, shared with the
+app's `Taskbar`) as links, and Start as a `<details>` menu (`SHOW_START_LINKS`),
+which opens with no script. Win98 hides the old menu bar header
+(`show-pages.css`); every header link is in Start or a task button, which
+`one-site.test.tsx` holds. Night, and a page with no look, keep the header and
+draw no bar. Still server HTML: no script in the shell. Mutations `one-site-*`.
 
 ## Head
 
@@ -294,7 +352,7 @@ Tests: `src/lib/shows/__tests__/next.test.ts` (every show in the catalog),
   media fragment. With JavaScript, the page's **Play** button
   (`ShowPlayButton`) plays the same element and seeks once on
   `loadedmetadata`.
-- **Open in High Desert** carries it: `/library?show=<key>&t=<seconds>` (`t`
+- **Open in the player** carries it: `/library?show=<key>&t=<seconds>` (`t`
   means nothing without `show`). Once the library holds the show,
   `startMoment()` (`src/hooks/library/useLibraryIntents.ts`) records
   `requestStartAt(fileHash, t)` (`src/audio/requested-start.ts`, one request,

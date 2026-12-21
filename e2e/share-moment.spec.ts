@@ -3,7 +3,7 @@
  *
  * `/show/<slug>?t=<seconds>` is the show's page, rendered per request: its
  * player starts at t (a `#t=` fragment on each source, and the Play button
- * seeks there), and "Open in High Desert" carries t into the library, whose
+ * seeks there), and "Open in the player" carries t into the library, whose
  * next start of the show begins there. Unit tests hold each piece; this is the
  * one place a real browser decodes real bytes and reports `currentTime`.
  *
@@ -65,9 +65,24 @@ test("the moment's page plays from t, and its card and canonical say so", async 
   await play.click();
   const audio = page.locator("audio#hd-show-audio");
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => (a.paused ? -1 : a.currentTime)), { timeout: 20_000 }).toBeGreaterThanOrEqual(T);
+  // One player everywhere: the page's own bar says where it is, the browser's controls are hidden.
+  await expect(audio).toBeHidden();
+  await expect(page.getByTestId("show-position")).toHaveText(/^1\d:\d\d$/, { timeout: 10_000 });
+  await page.getByRole("button", { name: "Forward 30 seconds" }).click();
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThanOrEqual(T + 30);
 });
 
-test("Open in High Desert carries the moment: the show's ▶ in the library starts at t", async ({ page, serverWrites }) => {
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("the browser's own controls are the player, and the page's bar is hidden", async ({ page }) => {
+    await page.goto(`/show/${SLUG}?t=${T}`);
+    await expect(page.locator("audio#hd-show-audio")).toBeVisible();
+    await expect(page.getByTestId("show-transport")).toBeHidden();
+    await expect(page.getByTestId("show-play")).toBeHidden();
+  });
+});
+
+test("Open in the player carries the moment: the show's ▶ in the library starts at t", async ({ page, serverWrites }) => {
   await silentAudio(page);
   await watchPlayer(page);
   await page.goto(`/show/${SLUG}?t=${T}`);

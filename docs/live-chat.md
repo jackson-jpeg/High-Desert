@@ -123,7 +123,7 @@ a call. Three things came of it.
     address is ever turned into a place**: there is no IP geolocation anywhere.
   - The header changes or clears it later ("Change place" / "Add where you're
     calling from").
-- **The room, beside the call box.** "N tuned in now" sits in the call box
+- **The room, beside the call box.** "N listening live" sits in the call box
   itself, from the one presence feed (`useCommunityNow().live`, tagged
   `data-presence="live"`), as in the header.
 - **Tune-in lines.** "A listener just tuned in from Ohio" when the listener

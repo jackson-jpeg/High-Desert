@@ -296,7 +296,7 @@ function LiveHero({ schedule, look }: { schedule: LiveSchedule; look: Look }) {
   );
 }
 
-/** "12 tuned in now", from the one presence feed. */
+/** "12 listening live", from the one presence feed. */
 export function HeroCount() {
   const presence = useCommunityNow();
   return (
@@ -306,7 +306,7 @@ export function HeroCount() {
       {...presenceAttrs("live", presence)}
     >
       <span className="w-2 h-2 rounded-full bg-static-green animate-on-air" aria-hidden="true" />
-      {presence.loading ? "…" : presence.live} tuned in now
+      {presence.loading ? "…" : presence.live} listening live
     </span>
   );
 }
@@ -412,8 +412,11 @@ function Console({ schedule }: { schedule: LiveSchedule }) {
 
       <div className="px-3 py-3 flex flex-col gap-3">
         {slot ? <NowPlaying slot={slot} now={now} hook={hook} /> : <StationBreak until={on?.endsAt ?? now} now={now} />}
+        {/* The way in right under the show, as on a phone: since 2026-12-12 most
+            desktop first visits reached /live and few pressed a small "Tune in"
+            halfway down the Studio (docs/funnel.md, "Desktop's Listen live"). */}
+        <StationControls look={look} slot={slot} />
         <LiveRate row={row} />
-        <StationControls />
         {next && <UpNext slot={next} />}
         <LastNightLink />
       </div>
@@ -490,7 +493,7 @@ function TonightsLog({ schedule, now, phone = false, look = "night" }: { schedul
       aria-labelledby="live-log-heading"
       tabIndex={0}
       className={cn(
-        "flex-1 min-h-[160px] overflow-auto bg-card-surface focus-visible:outline focus-visible:outline-1 focus-visible:outline-signal-blue",
+        "flex-1 min-h-[240px] overflow-auto bg-card-surface focus-visible:outline focus-visible:outline-1 focus-visible:outline-signal-blue",
         phone ? "w98-raised-dark" : "border-t border-bevel-dark/20",
         phone && look === "night" && "rounded-xl",
       )}
@@ -554,19 +557,14 @@ function StationControls({ phone = false, look = "night", slot = null }: { phone
           type="button"
           onClick={() => tuneIn()}
           data-testid="live-tune-in"
-          aria-label={phone ? (episode ? `Listen live: ${episode}` : "Listen live") : undefined}
-          className={phone ? big : "w98-raised-dark bg-raised-surface text-desert-amber w98-font text-hd-title px-5 min-h-touch md:min-h-0 md:py-1.5 cursor-pointer"}
+          aria-label={episode ? `Listen live: ${episode}` : "Listen live"}
+          // A desktop gets the phone's big button, sized to its words.
+          className={phone ? big : cn(big, "w-auto min-w-[260px] px-8")}
         >
-          {phone ? (
-            <>
-              <span aria-hidden="true" className={look === "win98" ? "text-desert-amber" : undefined}>
-                {"▶"}
-              </span>
-              Listen live
-            </>
-          ) : (
-            "Tune in"
-          )}
+          <span aria-hidden="true" className={look === "win98" ? "text-desert-amber" : undefined}>
+            {"▶"}
+          </span>
+          Listen live
         </button>
       )}
       <div className={cn("flex items-center gap-3", phone && "justify-center text-center")}>
@@ -630,7 +628,15 @@ export function NowPlaying({
       <span className="text-hd-micro uppercase tracking-[0.2em] text-static-green" data-testid="live-now-show">
         Now playing · {show ?? KIND_LABEL[slot.kind]}
       </span>
-      <h2 data-testid="live-now-title" className={cn("text-desktop-gray leading-tight", phone ? "text-hd-h2" : "text-hd-h3 md:text-hd-h2")}>
+      {/* A phone's hero headline is at most two lines (views plan batch 3,
+          2026-12-17: "headers on one line"). At 28 px a long title ran to
+          four and pushed Listen live and the phone lines off the first
+          screen; the guest and year follow on their own line anyway. */}
+      <h2
+        data-testid="live-now-title"
+        title={phone ? episode : undefined}
+        className={cn("text-desktop-gray leading-tight", phone ? "text-hd-h3 line-clamp-2" : "text-hd-h3 md:text-hd-h2")}
+      >
         {episode}
       </h2>
       {meta && (
@@ -708,7 +714,7 @@ function Listeners() {
     >
       <span className="w-2 h-2 rounded-full bg-static-green animate-on-air" aria-hidden="true" />
       <span>
-        <span className="text-static-green">{now.loading ? "…" : now.live}</span> tuned in live
+        <span className="text-static-green">{now.loading ? "…" : now.live}</span> listening live
       </span>
       <span aria-hidden="true">·</span>
       <span>{now.loading ? "…" : now.online} online</span>

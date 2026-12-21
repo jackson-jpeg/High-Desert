@@ -441,7 +441,7 @@ heard. Keys that merely announce something (`HD_NOTIFICATIONS`: `seed-settled`,
   `/library`. Back/forward (popstate) applies the whole state of the entry (absent = default).
   A state parameter arriving with the page or an intent is merged in.
 - **One-shot actions** are read once and cleared with a replace: `shuffle=all|coast|dreamland|special`,
-  `scroll=current`, `show=<communityKey>` (select that show; a show page's "Open in High Desert"),
+  `scroll=current`, `show=<communityKey>` (select that show; a show page's "Open in the player"),
   with `&t=<seconds>` (a shared moment: play it from there), `resume=<communityKey>` (start that
   show at its saved second through the library's play; the welcome page's Continue listening,
   which sits at the top of the Library too: `src/lib/library/continue-listening.ts`).
@@ -466,10 +466,14 @@ Search Console steps: `docs/show-pages.md`.
   `node scripts/gen-show-slugs.mjs`** and commit the map; `show-slugs.test.ts` fails on a
   show without a slug and on any committed slug that changed.
 - **A light server page, not the app.** `ShowShell` + `ShowView` (`src/components/shows/`):
-  no `(desktop)` layout, no client code. Everything is in the server HTML: a native
-  `<audio controls preload="none">` (archive.org, then the mirror), facts, AI summary,
+  no `(desktop)` layout, no client code but the player. Everything is in the server HTML: a native
+  `<audio controls preload="none">` (archive.org, then the mirror; with JavaScript its
+  controls are hidden and the page's own Play and bar drive it, `ShowTransport`, "One
+  player everywhere" in `docs/show-pages.md`), facts, AI summary,
   related lists (same guest, same day in other years, same category; bounded, every link
-  a real page). The root layout's boot screen is hidden by a `<style precedence>` hoisted
+  a real page). In Win98 the page sits over the app's own taskbar (`ShowTaskbar`, Start a
+  no-script `<details>`; the menu bar header hidden; views plan item 4, `docs/show-pages.md`,
+  "One site"). The root layout's boot screen is hidden by a `<style precedence>` hoisted
   into `<head>` (`NO_BOOT_CSS`); without it the page sat under `#app-loading` for 6 s, and
   forever without JavaScript. Class hooks are `hd-show-*` for the looks.
 - **Head and structured data** (`src/lib/shows/metadata.ts`, `jsonld.ts`): title
@@ -494,7 +498,7 @@ Search Console steps: `docs/show-pages.md`.
   moment** in both looks' players sends `/show/<slug>?t=<seconds>`. The moment page is
   `force-dynamic` (no ISR file per second), canonical the plain page, its own card
   ("Starts at 1:23:45"); the plain page stays static whatever the query. Sources carry
-  `#t=` (plays there without JavaScript); "Open in High Desert" carries `t`
+  `#t=` (plays there without JavaScript); "Open in the player" carries `t`
   (`/library?show=<key>&t=`), and `startMoment()` plays only while
   `navigator.userActivation.isActive`, else says "Press play to start at …"; the next
   start of that show begins there through `takeRequestedStart()`
@@ -540,6 +544,12 @@ Search Console steps: `docs/show-pages.md`.
 - **Virtual scrolling:** `useVirtualList` hook with fixed `itemHeight` and `containerRef`
 
 ## Type scale and the text ramp — read before styling text
+
+**One type system** (views plan item 5, 2026-12-20, `src/styles/type.css`): the W95FA
+pixel font only for titles and window bars (h1, h2, title bars, menu and status bars, the
+taskbar, `.hd-pixel`); everything else, `.w98-font` and `.w98-button` included, reads in
+`--font-sans`. Small text (`micro`, `caption`, `hd-10`, `hd-11`) is never drawn at the
+`/85` dim tier. Held by `type-system.test.ts`, mutations `type-*`.
 
 **Tailwind v4's font-size namespace is `--text-*`, not `--font-size-*`.** The theme
 block in `src/app/globals.css` originally registered the scale under `--font-size-hd-*`,
@@ -1094,7 +1104,7 @@ same offset, computed from a synced clock.
   hero (`live-hero`): the show on the air, "with Guest · year", a one-line hook
   (`showHook()`, `src/lib/live/hook.ts`: the notable "why", else the summary's
   first sentence; **never invented**, nothing when the catalog has neither),
-  time left, up next, "N tuned in now", and **one big button** in one place:
+  time left, up next, "N listening live", and **one big button** in one place:
   **Listen live** (`live-tune-in`, `tuneIn()` inside the gesture), Leave while
   tuned, Rejoin live / Tap to rejoin while held. It is the only tune-in
   control on a phone (the Studio below has no buttons). Then the sticky Call
@@ -1639,9 +1649,15 @@ see) and **Night** (the dark theme). Full account: `docs/looks.md`.
   on a phone in both looks and fails if anything opens; with `E2E_WEBKIT=1` it
   also runs in WebKit (the `iphone` project), whose iOS bounce is modelled in
   `e2e/touch.ts`.
+- **The Library is built around the list** (views plan batch 1, 2026-12-17,
+  `src/lib/library/toolbar-options.ts`): one toolbar row (search, the show,
+  sort and topic menus as native selects, Filters, List / Dial), the list right
+  under it, Tonight's request and Explore under the list, no Size column, the
+  show's full name, and the rail headed with what its entries are
+  (`railHeading`). No "On the air now" window over the list.
 - **The Library on a phone** (`e2e/library-phone.spec.ts`): Continue listening
-  as one row (`dense`), then search and filters (List / Dial beside the show
-  tabs), then the list, whose first shows are on the first screen (3 Win98
+  as one row (`dense`), then the search with List / Dial beside it and the
+  three menus on one line, then the list, whose first shows are on the first screen (3 Win98
   rows, 2 Night cards, with everything showing). The swipe tip and Explore
   (On this date) sit under the list; the install offer is one slim line.
 

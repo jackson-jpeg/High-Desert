@@ -199,7 +199,7 @@ describe("presence: one truth on every surface", () => {
       expect(live!.getAttribute("data-online")).toBe("8");
       expect(live!.getAttribute("data-listening")).toBe("3");
       expect(live!.getAttribute("data-live")).toBe("2");
-      // What a listener reads: 2 tuned in live, 8 online.
+      // What a listener reads: 2 listening live, 8 online.
       expect(numbersIn(live!)).toEqual([2, 8]);
     } finally {
       useLiveStore.setState({ schedule: null });

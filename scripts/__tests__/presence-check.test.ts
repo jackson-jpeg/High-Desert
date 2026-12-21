@@ -49,7 +49,7 @@ describe("judgeSurfaces", () => {
     expect(judgeSurfaces([s("listeners", 18, 9, "4", [9]), s("status-bar", 18, 9)]).verdict).toBe("disagree");
   });
 
-  it("a live surface (\"6 tuned in now\") shows its live count, not online/listening", () => {
+  it("a live surface (\"6 listening live\") shows its live count, not online/listening", () => {
     // desktop /library since the On the air now window (2026-11-18): status
     // FAILed with "live displays [6] but is tagged 20/10".
     const live = { ...s("live", 20, 10, "4", [6]), live: 6 };
