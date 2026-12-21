@@ -121,6 +121,9 @@ for (const look of LOOKS) {
       if (o.explore !== null) expect(o.explore, "Explore under the list").toBeGreaterThan(o.list!);
       if (o.tip !== null) expect(o.tip, "the swipe tip under the list").toBeGreaterThan(o.list!);
       await expect(page.getByTestId("explore-band").getByRole("button")).toHaveAttribute("aria-expanded", "false");
+      // Explore is the list's own last section on a phone (the lead,
+      // 2026-12-21), never a band between the list and the player.
+      await expect(page.locator('[data-testid="list-footer"] [data-testid="explore-band"]')).toHaveCount(1);
     });
 
     test("a returning listener: Continue listening first, then search, then the shows, still on the first screen", async ({ page }, info) => {

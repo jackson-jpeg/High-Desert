@@ -1,7 +1,7 @@
 "use client";
 
 import { eraOfYear } from "@/lib/era/era";
-import { useMemo, useCallback, useEffect, useRef } from "react";
+import { useMemo, useCallback, useEffect, useRef, type ReactNode } from "react";
 import type { Episode } from "@/db/schema";
 import { EpisodeCard, EPISODE_GRID_COLS } from "./EpisodeCard";
 import { YearNavigator } from "./YearNavigator";
@@ -19,6 +19,11 @@ import { NO_COMMUNITY, metricFor, metricHeader, type CommunityIndex } from "@/li
 import type { SortMode } from "@/lib/library/filter-episodes";
 
 interface TimelineViewProps {
+  /**
+   * Drawn after the last row, inside the scrolling list (a phone's Explore,
+   * 2026-12-21: as a band above the player it took the list's room).
+   */
+  footer?: ReactNode;
   /** The rendered list, already filtered and sorted — the rail is derived from exactly this. */
   episodes: Episode[];
   /** How `episodes` was ordered; decides what the rail's groups are. */
@@ -87,6 +92,7 @@ export function TimelineView({
   onToggleFavorite,
   onQueue,
   className,
+  footer,
 }: TimelineViewProps) {
   const isMobile = useIsMobile();
   const textScale = useTextScale();
@@ -390,6 +396,11 @@ export function TimelineView({
               </div>
             ))}
           </div>
+          {footer && (
+            <div data-testid="list-footer" className="px-2 pb-3">
+              {footer}
+            </div>
+          )}
         </div>
         {isMobile ? (
           <YearScrubber

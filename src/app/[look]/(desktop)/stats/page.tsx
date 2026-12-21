@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useTimedLiveQuery } from "@/hooks/useTimedLiveQuery";
 import { LoadTimeout } from "@/components/LoadTimeout";
 import { db } from "@/db";
+import { useConfirmedEmpty } from "@/hooks/useConfirmedEmpty";
 import { useAdminStore } from "@/stores/admin-store";
 import { Window } from "@/components/win98";
 import { RatingsReport } from "@/components/stats/RatingsReport";
@@ -142,6 +143,7 @@ function LibraryPanels({ tab }: { tab: "you" | "archive" }) {
     historyQ.retry();
   };
 
+  const confirmedEmpty = useConfirmedEmpty(episodes?.length);
   const stats = useMemo(
     // Both, or neither: with episodes loaded and history not yet, Listened
     // and Streak rendered 0 for a frame and then jumped.
@@ -152,7 +154,8 @@ function LibraryPanels({ tab }: { tab: "you" | "archive" }) {
   // Never the title of a populated window: the returning-visitor check and
   // the tests wait for "Your Listening" as the sign the numbers arrived.
   const waitTitle = "Station Dashboard";
-  if (!stats) {
+  // A first visit's seed may still be landing: loading, not "no episodes".
+  if (!stats || (stats.total === 0 && !confirmedEmpty)) {
     return (
       <Window title={waitTitle} variant="dark" headingLevel={2}>
         {timedOut ? (

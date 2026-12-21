@@ -55,9 +55,12 @@ describe("the Library page's order", () => {
     expect(toolbar).toBeGreaterThan(0);
     expect(list).toBeGreaterThan(toolbar);
     const request = at("<LibraryRequestLine />");
-    const explore = at("<ExploreBand");
+    // Explore is built once and drawn after the list: under it on a desktop,
+    // as the list's last section on a phone (2026-12-21).
+    const explore = at("{showExplore && !isMobile && explore}");
     expect(request, "Tonight's request is still in the Library").toBeGreaterThan(list);
     expect(explore, "Explore is still in the Library").toBeGreaterThan(list);
+    expect(page).toContain("footer={isMobile && showExplore ? explore : undefined}");
     // One Explore, for every width (it used to be above the list on a desktop).
     expect(page.split("<ExploreBand").length - 1).toBe(1);
   });
