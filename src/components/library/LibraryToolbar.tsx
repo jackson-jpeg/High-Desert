@@ -13,8 +13,10 @@ import {
   SORT_OPTIONS,
   applyTopic,
   currentTopic,
+  shortMenuLabel,
   showOptions,
   topicOptions,
+  type MenuKind,
   type MenuOption,
   type TopicSetters,
   type TopicState,
@@ -33,11 +35,17 @@ export const SHOW_TABS: { key: ShowFilter; label: string }[] = [
  * picker and a keyboard its own keys (a focused select owns the arrows,
  * key-ownership.ts). Named by its label, visually hidden: the chosen entry
  * says what the menu is. A choice other than the first is amber. 44 px tall
- * on a phone, 28 on a desktop; 16 px type on a phone, as the search field's,
- * so iOS does not zoom the page when one is tapped.
+ * on a phone, 28 on a desktop.
+ *
+ * On a phone the select is laid over a face that says the choice in short
+ * (shortMenuLabel; 2026-12-21: "All sho..." and "Most pl..." were cut, and
+ * the carets hung off the boxes). The select stays the control, at 16 px so
+ * iOS does not zoom when it is tapped, transparent over the face; the face is
+ * as wide as its words and the row wraps before a face would be cut.
  */
 function ToolbarMenu<V extends string>({
   label,
+  kind,
   testId,
   value,
   options,
@@ -45,23 +53,38 @@ function ToolbarMenu<V extends string>({
   className,
 }: {
   label: string;
+  kind: MenuKind;
   testId: string;
   value: V;
   options: readonly MenuOption<V>[];
   onChange: (v: V) => void;
   className?: string;
 }) {
+  const set = value !== options[0]?.value;
   return (
     <label className={cn("hd-lib-menu-wrap relative flex min-w-0", className)}>
       <span className="sr-only">{label}</span>
+      <span
+        aria-hidden="true"
+        data-testid={`${testId}-face`}
+        className={cn(
+          "hd-lib-menu hd-lib-menu-face md:hidden flex items-center w-full min-h-touch pl-2.5 pr-6 text-hd-body whitespace-nowrap",
+          "w98-inset-dark bg-inset-well",
+          set ? "hd-lib-menu-set text-desert-amber" : "text-desktop-gray",
+        )}
+      >
+        {shortMenuLabel(kind, options.find((o) => o.value === value))}
+      </span>
       <select
         data-testid={testId}
         value={value}
         onChange={(e) => onChange(e.target.value as V)}
         className={cn(
-          "hd-lib-menu w-full min-w-0 min-h-touch md:min-h-0 md:h-[28px] pl-2 pr-6 text-hd-16 md:text-hd-11 cursor-pointer truncate appearance-none",
+          "hd-lib-menu w-full min-w-0 md:min-h-0 md:h-[28px] pl-2 pr-6 text-hd-16 md:text-hd-11 cursor-pointer truncate appearance-none",
+          // A phone: the transparent control over the face.
+          "max-md:absolute max-md:inset-0 max-md:h-full max-md:opacity-0",
           "w98-inset-dark bg-inset-well",
-          value !== options[0]?.value ? "hd-lib-menu-set text-desert-amber" : "text-desktop-gray",
+          set ? "hd-lib-menu-set text-desert-amber" : "text-desktop-gray",
         )}
       >
         {options.map((o) => (
@@ -142,33 +165,36 @@ export function LibraryToolbar({
       />
       {trailing && <div className="flex-shrink-0 md:order-4">{trailing}</div>}
       {hasRows && (
-        <div data-testid="library-menus" className="hd-library-menus flex items-center gap-1.5 md:gap-2 min-w-0 basis-full md:basis-auto md:order-2">
+        <div data-testid="library-menus" className="hd-library-menus flex flex-wrap md:flex-nowrap items-center gap-1.5 md:gap-2 min-w-0 basis-full md:basis-auto md:order-2">
           <ToolbarMenu
             label="Show"
+            kind="show"
             testId="library-show-menu"
             value={showFilter}
             options={showOptions(facets.showCounts, showFilter)}
             onChange={onShowTab}
-            className="flex-1 md:flex-none md:w-[200px]"
+            className="flex-auto md:flex-none md:w-[200px]"
           />
           {sortMode && onSortChange && (
             <ToolbarMenu
               label="Sort"
+              kind="sort"
               testId="library-sort-menu"
               value={sortMode}
               options={SORT_OPTIONS}
               onChange={onSortChange}
-              className="flex-1 md:flex-none md:w-[196px]"
+              className="flex-auto md:flex-none md:w-[196px]"
             />
           )}
           {topic && topicSetters && topics.length > 1 && (
             <ToolbarMenu
               label="Topic"
+              kind="topic"
               testId="library-topic-menu"
               value={topicValue}
               options={topics}
               onChange={(v) => applyTopic(v, topic, topicSetters)}
-              className="flex-1 md:flex-none md:w-[150px]"
+              className="flex-auto md:flex-none md:w-[150px]"
             />
           )}
         </div>

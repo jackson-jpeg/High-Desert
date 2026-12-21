@@ -224,7 +224,7 @@ function Notepad({ onClose, chat }: { onClose?: () => void; chat: Chat }) {
           </span>
         )}
         {live !== undefined && (
-          <span className="w98-statusbar-panel-dark tabular-nums" data-testid="live-listeners" data-live={live}>
+          <span className="w98-statusbar-panel-dark tabular-nums" data-testid="live-listeners" data-live={live} {...presenceAttrs("live", now)}>
             {live} listening live
           </span>
         )}
@@ -520,7 +520,8 @@ function CallBox({ chat, large }: { chat: Chat; large: boolean }) {
         <span data-testid="char-count" className={cn(over && "text-desert-amber font-bold")}>
           {n}/{MAX_CHARS}
         </span>
-        <CallBoxListeners />
+        {/* The count is the status bar's, once (2026-12-21: it read
+            "5 listening live" twice, here and in the status bar). */}
       </div>
       {error && (
         <p role="alert" className="text-hd-12 text-red-400" data-testid="live-rejection">
@@ -529,17 +530,6 @@ function CallBox({ chat, large }: { chat: Chat; large: boolean }) {
       )}
       <span className="sr-only">{chat.you ? `You are ${chat.you.name} on ${chat.you.line}` : ""}</span>
     </form>
-  );
-}
-
-/** Who would hear the call: the one presence feed's live figure. */
-function CallBoxListeners() {
-  const presence = useCommunityNow() as Presence;
-  if (presence.loading || typeof presence.live !== "number") return null;
-  return (
-    <span data-testid="call-box-listeners" {...presenceAttrs("live", presence)}>
-      {presence.live} listening live
-    </span>
   );
 }
 

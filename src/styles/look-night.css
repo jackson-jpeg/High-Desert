@@ -423,6 +423,11 @@ html[data-look="night"] {
     background: var(--cl-accent-soft);
     color: var(--hd-amber);
   }
+  /* A phone's menu face (LibraryToolbar): the words, not a field iOS
+     focuses, so body size; the select over it keeps 16 px. */
+  #hd-main .hd-lib-menu-face {
+    font-size: var(--hd-text-14);
+  }
   #hd-main .hd-lib-menu option {
     background: var(--hd-well);
     color: var(--hd-chrome-light);

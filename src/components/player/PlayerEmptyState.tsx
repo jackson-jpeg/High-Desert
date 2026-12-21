@@ -118,7 +118,9 @@ function OnAirStrip({ look, slot, canTune }: { look: "win98" | "night"; slot: Pr
   const random = useRandomShow();
   // Big phosphor type on a phone, where most plays start (push 1b, Jackson's
   // review at 390); the desktop strip keeps its caption size.
-  const size = "hd-ticker-big text-hd-title md:text-hd-caption";
+  // One line of body type on a phone (2026-12-21): the strip is one row,
+  // never three lines of label over a cut title.
+  const size = "hd-ticker-big text-hd-body md:text-hd-caption";
 
   return (
     <div
@@ -127,14 +129,14 @@ function OnAirStrip({ look, slot, canTune }: { look: "win98" | "night"; slot: Pr
       className={cn(
         "hd-ticker flex items-center",
         win98
-          ? "hd-w98-idle gap-2 px-2 py-1 w98-font"
-          : "hd-night-ticker gap-3 px-3 py-2 md:py-1.5 glass-light glass-promote md:bg-midnight/80 md:border-t md:border-bevel-dark/15",
+          ? "hd-w98-idle gap-1.5 md:gap-2 px-1.5 md:px-2 py-1 w98-font"
+          : "hd-night-ticker gap-2 md:gap-3 px-2 md:px-3 py-1.5 glass-light glass-promote md:bg-midnight/80 md:border-t md:border-bevel-dark/15",
       )}
     >
-      <div className={cn("hd-ticker-glass flex-1 min-w-0 flex items-center gap-2", win98 ? "hd-w98-idle-lcd px-2 py-[3px]" : "px-3 py-1.5")}>
+      <div className={cn("hd-ticker-glass flex-1 min-w-0 flex items-center gap-2", win98 ? "hd-w98-idle-lcd px-2 py-[3px]" : "px-2 md:px-3 py-1 md:py-1.5")}>
         <span className="hd-ticker-lamp flex-shrink-0" data-on-air={slot ? "" : undefined} aria-hidden="true" />
         <div className="flex-1 min-w-0 flex flex-col justify-center">
-          <span className="hd-ticker-label text-hd-micro uppercase tracking-wider">{slot ? "On the air now" : "High Desert Live"}</span>
+          <span className="hd-ticker-label text-hd-micro uppercase tracking-wider whitespace-nowrap">{slot ? "On the air now" : "High Desert Live"}</span>
           <span
             ref={windowRef}
             className="hd-ticker-window block overflow-hidden whitespace-nowrap"
@@ -156,7 +158,7 @@ function OnAirStrip({ look, slot, canTune }: { look: "win98" | "night"; slot: Pr
           </span>
         </div>
       </div>
-      <div className="flex-shrink-0 flex items-center gap-2" data-testid="player-empty-actions">
+      <div className="flex-shrink-0 flex items-center gap-1.5 md:gap-2" data-testid="player-empty-actions">
         <button
           type="button"
           onClick={() => {
@@ -168,8 +170,8 @@ function OnAirStrip({ look, slot, canTune }: { look: "win98" | "night"; slot: Pr
           className={cn(
             "cursor-pointer font-bold disabled:cursor-default",
             win98
-              ? "hd-w98-idle-tune w98-raised-dark bg-raised-surface text-hd-12 px-3 min-h-touch md:min-h-[26px]"
-              : "hd-night-ticker-tune min-h-touch md:min-h-[30px] px-4 rounded-full bg-desert-amber text-midnight text-hd-body md:text-hd-caption",
+              ? "hd-w98-idle-tune w98-raised-dark bg-raised-surface text-hd-caption md:text-hd-12 px-2.5 md:px-3 min-h-touch md:min-h-[26px] whitespace-nowrap"
+              : "hd-night-ticker-tune min-h-touch md:min-h-[30px] px-3 md:px-4 rounded-full bg-desert-amber text-midnight text-hd-caption whitespace-nowrap",
           )}
         >
           Play Live
@@ -181,14 +183,19 @@ function OnAirStrip({ look, slot, canTune }: { look: "win98" | "night"; slot: Pr
           }}
           disabled={!random.ready}
           data-testid="player-empty-random"
+          // On a phone the word gives way to the shuffle sign (one row,
+          // 2026-12-21); its name stays "Random Show".
+          aria-label="Random Show"
+          title="Random Show"
           className={cn(
-            "cursor-pointer font-bold disabled:cursor-default",
+            "cursor-pointer font-bold disabled:cursor-default whitespace-nowrap",
             win98
-              ? "hd-w98-idle-tune w98-raised-dark bg-raised-surface text-hd-12 px-3 min-h-touch md:min-h-[26px]"
-              : "min-h-touch md:min-h-[30px] px-4 rounded-full border border-desert-amber text-desert-amber text-hd-body md:text-hd-caption",
+              ? "hd-w98-idle-tune w98-raised-dark bg-raised-surface text-hd-12 min-w-touch md:min-w-0 px-0 md:px-3 min-h-touch md:min-h-[26px]"
+              : "min-h-touch min-w-touch md:min-w-0 md:min-h-[30px] px-0 md:px-4 rounded-full border border-desert-amber text-desert-amber text-hd-body md:text-hd-caption",
           )}
         >
-          Random Show
+          <span aria-hidden="true" className="md:hidden text-hd-title">{"\u21C4"}</span>
+          <span aria-hidden="true" className="hidden md:inline">Random Show</span>
         </button>
       </div>
     </div>

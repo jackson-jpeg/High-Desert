@@ -191,9 +191,9 @@ function PhoneLive({
   return (
     <>
       {schedule ? <LiveHero schedule={schedule} look={look} /> : (
-        <Window title="High Desert Live" variant="dark" headingLevel={2} className="order-first">
+        <section aria-label="High Desert Live" className={cn("order-first w98-raised-dark bg-raised-surface", look === "night" && "rounded-xl")}>
           <OffAir />
-        </Window>
+        </section>
       )}
 
       {schedule && <PhoneRequestNote schedule={schedule} look={look} />}
@@ -224,7 +224,10 @@ function PhoneLive({
       {schedule && <PhoneStudio schedule={schedule} look={look} />}
 
       <LiveChatSheet open={linesOpen} onClose={close}>
-        {look === "win98" ? <NotepadPhoneLines chat={chat} onClose={close} /> : <LiveChat chat={chat} />}
+        {/* One phone structure in both looks (2026-12-21): the lines'
+            sheet, never Notepad, whose window frame and typewriter type
+            belong to a desktop. Win98 draws it in its own colours. */}
+        <LiveChat chat={chat} />
       </LiveChatSheet>
     </>
   );
@@ -635,7 +638,7 @@ export function NowPlaying({
       <h2
         data-testid="live-now-title"
         title={phone ? episode : undefined}
-        className={cn("text-desktop-gray leading-tight", phone ? "text-hd-h3 line-clamp-2" : "text-hd-h3 md:text-hd-h2")}
+        className={cn("hd-show-name text-desktop-gray leading-tight", phone ? "text-hd-h3 line-clamp-2" : "text-hd-h3 md:text-hd-h2")}
       >
         {episode}
       </h2>

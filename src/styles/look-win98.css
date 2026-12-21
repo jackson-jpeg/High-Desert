@@ -1393,14 +1393,14 @@ html[data-look="win98"] .hd-w98-notepad-call[data-selected] .hd-w98-notepad-time
   color: var(--hd-chrome-lighter);
 }
 
-/* A system notice: small, gray, one line however narrow the window. */
+/* A system notice: small and gray. It wraps, never cut (2026-12-21: "one
+   from Mas..." hid where the listener was calling from). */
 html[data-look="win98"] .hd-w98-notepad-log .hd-w98-notepad-tunein {
   color: var(--hd-w98-ink-dim);
   font-size: var(--hd-text-11, 11px);
   padding-left: 6px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* An archive moment: indented and framed, its own heading, its link inside. */
@@ -2238,7 +2238,10 @@ html[data-look="win98"] .hd-lib-menu-caret {
   bottom: 2px;
   right: 2px;
   width: 16px;
+  /* Tailwind's -translate-y-1/2 is the translate property, not transform:
+     left on, it lifted the arrow half its height off the box (2026-12-21). */
   transform: none;
+  translate: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2252,4 +2255,81 @@ html[data-look="win98"] .hd-lib-menu-caret {
 }
 html[data-look="win98"] .hd-lib-menu {
   padding-right: 22px;
+}
+
+/* ============================================
+   The phone: Night's structure in Win98's colours (2026-12-21)
+   ============================================
+   Jackson, after the new look shipped: "looks like shit on mobile". The
+   lead's direction: on a phone both looks have one structure (the bottom tab
+   bar, cards, no window frames, no taskbar, no desktop scrollbars), and Win98
+   keeps its own colours and bevels. So a phone in Win98 gets the tab bar
+   (DesktopShell's nav, data-phone-tabbar), the phone's player, the lines'
+   sheet and the Library's cards, drawn here in gray face, ink and bevels.
+   Everything in this block is a phone's; a desktop is untouched. */
+
+@media (max-width: 767px) {
+  /* The taskbar is a desktop's. */
+  html[data-look="win98"] .hd-w98-taskbar-slot {
+    display: none;
+  }
+
+  /* The page: Win98's face, edge to edge, no frame. */
+  html[data-look="win98"],
+  html[data-look="win98"] body {
+    background: var(--hd-w98-face);
+  }
+  html[data-look="win98"] #hd-main {
+    background: var(--hd-w98-face);
+  }
+
+  /* The tab bar: a raised gray bar, each place an icon over its word, the
+     current one pushed in. */
+  html[data-look="win98"] .hd-w98-tabbar {
+    background: var(--hd-w98-face);
+    border: 0;
+    border-top: 1px solid var(--hd-chrome-lighter);
+    box-shadow: 0 -1px 0 var(--hd-chrome-dark);
+    gap: 2px;
+    padding-top: 2px;
+    padding-left: calc(var(--safe-left) + 2px);
+    padding-right: calc(var(--safe-right) + 2px);
+  }
+  html[data-look="win98"] .hd-w98-tabbar > button {
+    height: calc(var(--hd-phone-bar) - 4px);
+    margin-bottom: 2px;
+    gap: 1px;
+    font-size: var(--hd-text-11);
+    line-height: 1.1;
+    color: var(--hd-ink);
+    border: 1px solid;
+    border-color: var(--hd-chrome-lighter) var(--hd-ink) var(--hd-ink) var(--hd-chrome-lighter);
+    box-shadow: inset 1px 1px 0 var(--hd-chrome-light), inset -1px -1px 0 var(--hd-chrome-dark);
+    background: var(--hd-w98-face);
+  }
+  html[data-look="win98"] .hd-w98-tabbar > button[aria-current="page"] {
+    font-weight: bold;
+    border-color: var(--hd-ink) var(--hd-chrome-lighter) var(--hd-chrome-lighter) var(--hd-ink);
+    box-shadow: inset 1px 1px 0 var(--hd-chrome-dark), inset -1px -1px 0 var(--hd-chrome-light);
+    background-color: var(--hd-chrome-light);
+    background-image:
+      linear-gradient(45deg, var(--hd-chrome-lighter) 25%, transparent 25%, transparent 75%, var(--hd-chrome-lighter) 75%),
+      linear-gradient(45deg, var(--hd-chrome-lighter) 25%, transparent 25%, transparent 75%, var(--hd-chrome-lighter) 75%);
+    background-size: 2px 2px;
+    background-position: 0 0, 1px 1px;
+  }
+  html[data-look="win98"] .hd-w98-tabbar .hd-tab-badge {
+    color: var(--hd-w98-green-text);
+  }
+
+  /* No desktop scrollbars on a phone: Win98's gray 16 px ones took the width
+     of a column of text on Live and Stats. The page still scrolls. */
+  html[data-look="win98"][data-look] * {
+    scrollbar-width: none;
+  }
+  html[data-look="win98"][data-look] ::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
 }

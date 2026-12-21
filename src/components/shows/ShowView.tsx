@@ -220,7 +220,7 @@ export function ShowView({
           {series.short}
           {date ? <> · <time dateTime={row.airDate}>{date}</time></> : null}
         </p>
-        <h1 className="hd-show-title w98-font text-hd-h2 text-desktop-gray leading-tight">
+        <h1 className="hd-show-title hd-show-name w98-font text-hd-h2 text-desktop-gray leading-tight">
           {subject}
           {guest ? " " : null}
           {guest ? (

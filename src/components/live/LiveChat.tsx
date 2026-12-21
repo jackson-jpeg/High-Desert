@@ -440,7 +440,8 @@ function MessageList({ chat, variant, hideTuneins }: { chat: Chat; variant: Vari
               data-testid="tunein-notice"
               data-merged={r.merged}
               title={tuneinText(r.n)}
-              className="px-2 text-hd-micro text-bevel-dark truncate"
+              // Wraps, never cut (2026-12-21: "one from Mas..." hid the place).
+              className="px-2 text-hd-micro text-bevel-dark break-words"
             >
               {tuneinText(r.n)}
             </li>

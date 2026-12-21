@@ -5,6 +5,7 @@ import type { StartIcon } from "./start-menu";
  * edges, coloured from the palette tokens (no raw hex, HD-036). Decorative:
  * every one is aria-hidden, the label beside it is the name.
  */
+export type Win98IconName = IconName;
 type IconName = StartIcon | "start" | "speaker" | "notepad" | "winamp" | "hole";
 
 const INK = "var(--hd-ink)";

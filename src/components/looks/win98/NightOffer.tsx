@@ -28,6 +28,17 @@ export function offerHeldBack(isMobile: boolean, pathname: string | null, tuned:
 }
 
 /**
+ * Whether the offer waits: always on a phone (the lead for Jackson,
+ * 2026-12-21: the balloon sat over the open Start menu and over content).
+ * Night is one tap away in More > Display, which names the look on screen;
+ * the offer waits for a desktop visit, and a phone's visit does not use it
+ * up. On a desktop, only the rule above.
+ */
+export function offerWaits(isMobile: boolean, pathname: string | null, tuned: boolean): boolean {
+  return isMobile || offerHeldBack(isMobile, pathname, tuned);
+}
+
+/**
  * Which side of a desktop the balloon sits on. On the Live screen the phone
  * lines' call box is the bottom right of the window, exactly where the
  * balloon goes everywhere else, so there it moves to the left, over the
@@ -77,14 +88,15 @@ export function NightOffer({ bottomPx }: { bottomPx: number }) {
     return () => clearInterval(id);
   }, [eligible, bootGone]);
 
-  const held = offerHeldBack(isMobile, pathname, tuned);
+  const held = offerWaits(isMobile, pathname, tuned);
   useEffect(() => {
     if (phase !== "waiting" || !eligible || !bootGone || held) return;
     // Written before it shows: a browser that cannot remember would see it on every load.
     setPhase(markNightOffered() ? "shown" : "gone");
   }, [phase, eligible, bootGone, held]);
 
-  if (phase !== "shown") return null;
+  // Shown on a desktop, and a window narrowed to a phone's width hides it.
+  if (phase !== "shown" || isMobile) return null;
 
   const side = offerSide(isMobile, pathname);
   const dismiss = () => {

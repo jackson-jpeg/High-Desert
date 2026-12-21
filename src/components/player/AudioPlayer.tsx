@@ -13,6 +13,7 @@ import { CassetteTape } from "./CassetteTape";
 import { QueuePanel } from "./QueuePanel";
 import { cn } from "@/lib/utils/cn";
 import { useIsMobile } from "@/hooks/useMediaQuery";
+import { useOpenLibraryIntent } from "@/hooks/useOpenLibraryIntent";
 import { useLoadingHint } from "@/hooks/useLoadingHint";
 import { Button } from "@/components/win98";
 import { formatTime, formatAirDate } from "@/lib/utils/format";
@@ -67,6 +68,7 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
   const [mobileExpanded, setMobileExpanded] = useState(false);
   const [ultraMini, setUltraMini] = useState(false);
   const isMobile = useIsMobile();
+  const openLibrary = useOpenLibraryIntent();
   const collapseMobilePlayer = useCallback(() => setMobileExpanded(false), []);
   // The expanded phone player covers the whole screen, so it is a modal
   // dialog: the shared trap moves focus in, keeps Tab inside, collapses on
@@ -95,8 +97,10 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
   // Nothing loaded: what is on the station, and one tap to tune in.
   if (!currentEpisode) return <PlayerEmptyState />;
 
-  // Win98 look: the same controls, drawn as Winamp.
-  if (look === "win98") {
+  // Win98 look on a desktop: the same controls, drawn as Winamp. A phone in
+  // Win98 has the phone's player, in Win98's colours (look-win98.css; the
+  // lead for Jackson, 2026-12-21: one phone structure for both looks).
+  if (look === "win98" && !isMobile) {
     return <WinampPlayer controls={{ togglePlay, seek, stopPlayback, playNext, playPrevious }} className={className} />;
   }
 
@@ -253,8 +257,21 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
               </Button>
             </div>
 
-            <div className="flex justify-center">
+            <div className="flex justify-center gap-2">
               <ShareMomentButton className="text-hd-13 text-bevel-dark active:text-desktop-gray min-h-touch px-3 cursor-pointer" />
+              {/* Where the floating "now playing" dot over the list used to
+                  take you (2026-12-21: nothing floats over a phone's list). */}
+              <button
+                type="button"
+                data-testid="player-find-in-library"
+                onClick={() => {
+                  setMobileExpanded(false);
+                  openLibrary({ scroll: "current" });
+                }}
+                className="text-hd-13 text-bevel-dark active:text-desktop-gray min-h-touch px-3 cursor-pointer"
+              >
+                Find in Library
+              </button>
             </div>
 
             <ProcessingSwitches look="night" layout="rows" />

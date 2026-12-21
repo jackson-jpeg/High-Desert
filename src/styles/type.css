@@ -45,3 +45,16 @@ html[data-look="win98"] :is(.hd-show-article,
 :is(.text-hd-micro, .text-hd-caption, .text-hd-10, .text-hd-11).text-bevel-dark\/85 {
   color: var(--color-bevel-dark);
 }
+
+/* A show's name on a phone reads in the one font, never in pixels (the lead
+   for Jackson, 2026-12-21: the Live hero's title was "in the odd pixel font",
+   matching nothing around it). Window bars and page titles keep W95FA. */
+@media (max-width: 767px) {
+  :is(h1, h2).hd-show-name,
+  :is(h1, h2).hd-show-name * {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    -webkit-font-smoothing: auto;
+    -moz-osx-font-smoothing: auto;
+  }
+}

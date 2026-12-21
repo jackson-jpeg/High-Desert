@@ -5,14 +5,14 @@ import type { Episode } from "@/db/schema";
 import { EpisodeCard } from "@/components/library/EpisodeCard";
 import { LookProvider } from "@/hooks/useLook";
 import { onHdEvent } from "@/lib/events";
-import { itemHeightFor, ITEM_HEIGHT_MOBILE, ITEM_HEIGHT_W98_PHONE } from "@/hooks/useTextScale";
+import { itemHeightFor, ITEM_HEIGHT_MOBILE } from "@/hooks/useTextScale";
 import type { Look } from "@/lib/look/look";
 
 /**
- * Win98 on a phone draws the library as a dense Details list, not cards: one
- * two-line row per show (title; date, guest, length), navy when selected, at
- * ITEM_HEIGHT_W98_PHONE, which the virtual list uses for its offsets. Every
- * row action stays. Night keeps its cards.
+ * A phone draws the Library as cards in both looks (the lead for Jackson,
+ * 2026-12-21: one phone structure, Win98 in its own colours). Win98's dense
+ * Details rows on a phone cut every title and guest, and their dates were a
+ * monospace in each era's colour. Every row action stays.
  */
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -48,50 +48,47 @@ function renderIn(look: Look, props: Partial<Parameters<typeof EpisodeCard>[0]> 
   return host.querySelector<HTMLElement>('[role="option"]')!;
 }
 
-describe("Win98 phone library rows", () => {
-  it("are dense Details rows in Win98: the title, then date, guest and length", () => {
-    const row = renderIn("win98");
-    expect(row.className).toContain("hd-w98-row");
-    expect(row.className).not.toContain("p-2.5");
-    const details = row.querySelector<HTMLElement>('[data-row-layout="w98-details"]')!;
-    expect(details).not.toBeNull();
-    expect(details.textContent).toContain("Coast to Coast AM - Area 51");
-    expect(details.textContent).toContain("Bob Lazar");
-    expect(details.textContent).toContain("3h 0m");
-    // The card layout is not drawn on a phone at all.
-    const card = [...row.querySelectorAll<HTMLElement>(".md\\:hidden")].find((el) => el !== details);
-    expect(card?.classList.contains("hidden")).toBe(true);
-  });
+describe("phone library rows: one structure in both looks (2026-12-21)", () => {
+  for (const look of ["win98", "night"] as const) {
+    it(`${look} draws the phone's card: the date, the episode, the guest and the length, nothing cut to a Details row`, () => {
+      const row = renderIn(look);
+      expect(row.className).toContain("p-2.5");
+      expect(row.className).not.toContain("hd-w98-row");
+      expect(row.querySelector('[data-row-layout="w98-details"]')).toBeNull();
+      const card = row.querySelector<HTMLElement>(".md\\:hidden")!;
+      expect(card.classList.contains("hidden")).toBe(false);
+      expect(card.textContent).toContain("Area 51");
+      expect(card.textContent).toContain("Bob Lazar");
+      expect(card.textContent).toContain("3h 0m");
+    });
 
-  it("keep every row action: the guest, the star (a 44 px target), selection", () => {
+    it(`${look}: the card's date is the one font in the secondary colour, not a monospace in the era's`, () => {
+      const row = renderIn(look);
+      const date = row.querySelector<HTMLElement>(".md\\:hidden .hd-card-date")!;
+      expect(date.textContent).toBe("Nov 2, 1996");
+      expect(date.className).not.toContain("font-mono");
+      expect(date.className).not.toContain("hd-era-date");
+      expect(date.className).toContain("text-bevel-dark");
+    });
+  }
+
+  it("keep every row action in Win98: the guest, the star, selection", () => {
     const toggled: Episode[] = [];
     const row = renderIn("win98", { onToggleFavorite: (e) => toggled.push(e), isSelected: true });
-    const details = row.querySelector<HTMLElement>('[data-row-layout="w98-details"]')!;
+    const card = row.querySelector<HTMLElement>(".md\\:hidden")!;
     const guests: string[] = [];
     const off = onHdEvent("show-guest", (g) => guests.push(g));
-    act(() => details.querySelector<HTMLElement>('[data-row-action="guest"]')!.click());
+    act(() => card.querySelector<HTMLElement>('[data-row-action="guest"]')!.click());
     off();
     expect(guests).toEqual(["Bob Lazar"]);
-    const star = details.querySelector<HTMLElement>('[data-row-action="favorite"]')!;
-    expect(star.className).toContain("min-w-touch");
-    expect(star.className).toContain("min-h-touch");
-    act(() => star.click());
+    act(() => card.querySelector<HTMLElement>('[data-row-action="favorite"]')!.click());
     expect(toggled).toEqual([ep]);
     expect(row.getAttribute("aria-selected")).toBe("true");
   });
 
-  it("Night keeps its cards", () => {
-    const row = renderIn("night");
-    expect(row.className).not.toContain("hd-w98-row");
-    expect(row.querySelector('[data-row-layout="w98-details"]')).toBeNull();
-    expect(row.querySelector<HTMLElement>(".md\\:hidden")?.classList.contains("hidden")).toBe(false);
-  });
-
-  it("the list lays them out at their own height, past the touch floor", () => {
-    expect(ITEM_HEIGHT_W98_PHONE).toBeGreaterThanOrEqual(44);
-    expect(itemHeightFor(true, 1, "win98")).toBe(ITEM_HEIGHT_W98_PHONE);
-    expect(itemHeightFor(true, 1, "night")).toBe(ITEM_HEIGHT_MOBILE);
-    expect(itemHeightFor(true, 1.3, "win98")).toBe(Math.round(ITEM_HEIGHT_W98_PHONE * 1.3));
-    expect(itemHeightFor(false, 1, "win98")).toBe(itemHeightFor(false, 1, "night"));
+  it("the list lays a phone's rows out at the card's height, whatever the look", () => {
+    expect(itemHeightFor(true, 1)).toBe(ITEM_HEIGHT_MOBILE);
+    expect(itemHeightFor(true, 1.3)).toBe(Math.round(ITEM_HEIGHT_MOBILE * 1.3));
+    expect(itemHeightFor(false, 1)).not.toBe(ITEM_HEIGHT_MOBILE);
   });
 });

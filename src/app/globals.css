@@ -446,6 +446,19 @@ html .hd-focus-host:focus-visible {
   scrollbar-width: thin;
 }
 
+/* No scrollbar takes room on a phone, in either look (2026-12-21: a desktop
+   scrollbar ran down Live and Stats). Touch scrolling needs none. */
+@media (max-width: 767px) {
+  html[data-look] * {
+    scrollbar-width: none;
+  }
+  html[data-look] ::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
 /* Rows that scroll sideways on a phone (the show tabs, the chips): a swipe
    moves them, and a scrollbar under them only costs the list its height. */
 @media (max-width: 767px) {
