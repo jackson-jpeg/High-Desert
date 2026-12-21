@@ -1,3 +1,4 @@
+import { moreIntent } from "@/lib/look/more-intent";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
@@ -44,6 +45,8 @@ function resolves(href: string): boolean {
   if (p.startsWith("/topic/")) return topics.bySlug.has(p.slice(7));
   if (p.startsWith("/shows/")) return showYear(catalog, p.slice(7)) !== null;
   if (p === "/library" && url.search) {
+    // A show page's More hands Display and the More sheet over (?more=, 2026-12-21).
+    if (moreIntent(url.search)) return true;
     const intent = parseLibraryIntent(url.searchParams);
     return Object.keys(intent).length > 0;
   }

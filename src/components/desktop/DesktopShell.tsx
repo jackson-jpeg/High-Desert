@@ -195,6 +195,7 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
   useEffect(() => {
     const intent = moreIntent(window.location.search);
     if (!intent) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydration-safe: the URL is read once on the client, after the server's closed render
     if (intent === "display") setDisplayOpen(true);
     else setMobileMenuOpen(true);
     const { pathname, search, hash } = window.location;
