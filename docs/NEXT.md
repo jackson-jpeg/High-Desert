@@ -1,7 +1,7 @@
 # High Desert: what is next
 
 Kept by the working session. Times are UTC. `## Queue` is the work, top
-- [ ] **Sleep timer + iPhone player (Inbox d3f3ba0e, supersedes b684b0a8, waiting on Jackson's tap):** on the tap run `/root/scratch/hd-walk/sleep-deploy.sh` (merge `sleep-timer`, deploy, read back in WebKit + Chromium), then `node /root/scratch/hd-walk/chat-reply.mjs` once, then 3 lines to the lead.
+- [x] **Sleep timer + iPhone player (Inbox d3f3ba0e): live 2026-12-22 16:10 UTC as 22484e2**, read back in WebKit + Chromium at 375/390/430, the station reply posted.
 - [ ] **Phone walk fixes (Inbox d958ef89, after release-1300):** branch `phone-walk` (tap-targets + sleep-timer + walk fixes). On approval: full mutation run, then deploy at a quiet hour. Survey: `e2e/phone-walk.spec.ts`; shots in `/root/scratch/hd-walk/{before,after}`.
 first, one line per item (the foreman's format); the dated notes below it are
 the log, newest first. **No deploy window since 2026-11-17 (Jackson): each
@@ -18,7 +18,7 @@ High Desert is finished. No new features and no new background jobs.
 
 ## Dated (not before the date; the foreman skips this section)
 
-- [ ] **Not before 2026-12-22 20:00 UTC (the lead's slot): release-1300, step 2.** The mutation run PASSED at 07:46 UTC 12-22 (all 1,704 red). Run `/root/scratch/hd-1300/deploy-kit.sh merge`, `deploy` (deploy.sh posts the warning and apology), `readback`; one line to the lead. Rollback: `deploy-kit.sh rollback`. If Jackson taps d3f3ba0e (sleep timer + iPhone player) first, it deploys on its own then.
+- [ ] **Not before 2026-12-22 20:00 UTC (the lead's slot): release-1300, step 2.** The mutation run PASSED at 07:46 UTC 12-22 (all 1,704 red). Run `/root/scratch/hd-1300/deploy-kit.sh merge`, `deploy` (deploy.sh posts the warning and apology), `readback`; one line to the lead. Rollback: `deploy-kit.sh rollback`. (The sleep timer and iPhone player fixes shipped on their own, 22484e2.)
 - [ ] **2026-12-23: Check Christmas Eve:** `/tonight/2026-12-24` lists Ramona Bell's Christmas Eve (1997) once the day freezes, a day ahead.
   - **Dated, not blocked: nothing to do before 2026-12-23.** The station freezes a day only a day ahead (`frozenDay()`), so before 23 December `/tonight/2026-12-24` shows the date's broadcasts, not the frozen program; checked 2026-12-08: the item cannot be done early. Foreman: skip it until 2026-12-23 UTC.
 
