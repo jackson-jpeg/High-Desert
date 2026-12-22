@@ -42,4 +42,9 @@ describe("phone targets, the sweep's last few", () => {
     expect(read("src/components/library/LibraryListStates.tsx")).toMatch(/inline-flex items-center min-h-touch md:min-h-0 text-hd-11 text-signal-blue/);
     expect(read("src/components/library/OnThisDay.tsx")).toMatch(/flex items-center gap-1\.5 min-h-touch md:min-h-0 text-left/);
   });
+  it("the outage and slow banners' Dismiss carry a 44 px hit area (was 12 x 21 on a phone)", () => {
+    const banner = read("src/components/OfflineIndicator.tsx");
+    expect(banner).toContain("hd-outage-dismiss hd-hit-inline");
+    expect(banner).toContain("hd-slow-dismiss hd-hit-inline");
+  });
 });

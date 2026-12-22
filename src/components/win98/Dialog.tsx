@@ -51,8 +51,15 @@ export function Dialog({
       {/* Dialog window */}
       <div
         ref={dialogRef}
-        className={cn("relative animate-dialog", className)}
-        style={{ width, maxWidth: "calc(90vw - var(--safe-left, 0px) - var(--safe-right, 0px))" }}
+        className={cn("relative flex flex-col animate-dialog", className)}
+        // Never taller than the screen: on a phone on its side (390 px) a
+        // tall window kept its middle and lost its title bar and OK. The
+        // window's body scrolls instead (Window: flex-1 overflow-auto).
+        style={{
+          width,
+          maxWidth: "calc(90vw - var(--safe-left, 0px) - var(--safe-right, 0px))",
+          maxHeight: "calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 16px)",
+        }}
         role={urgent ? "alertdialog" : "dialog"}
         aria-modal="true"
         aria-labelledby={titleId}
@@ -60,7 +67,7 @@ export function Dialog({
         onKeyDown={handleKeyDown}
       >
         {/* Opaque: a dialog over content must be legible on its own (2026-10-01). */}
-        <Window onClose={onClose} titleId={titleId} opaque {...windowProps}>
+        <Window onClose={onClose} titleId={titleId} opaque {...windowProps} className="hd-dialog-window min-h-0">
           {children}
         </Window>
       </div>

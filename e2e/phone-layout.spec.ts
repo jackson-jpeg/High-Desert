@@ -54,7 +54,7 @@ async function enterLook(page: Page, baseURL: string, look: Look): Promise<void>
       // The first-visit offer is allowed to show here: on a phone it must
       // never cover anything, and this is where that is checked.
       if (localStorage.getItem("hd-look-offer") === "e2e") localStorage.removeItem("hd-look-offer");
-      localStorage.setItem("hd-swipe-tip", "seen");
+      localStorage.setItem("hd-swipe-tip-seen", "1"); // SWIPE_TIP_KEY, src/lib/library/swipe-tip.ts
     } catch {
       /* storage blocked */
     }

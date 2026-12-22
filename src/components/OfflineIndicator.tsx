@@ -100,7 +100,7 @@ export function OfflineIndicator() {
         <span>{OUTAGE_BANNER_TEXT}</span>
         <button
           onClick={() => setDismissed(true)}
-          className="text-desert-amber/85 hover:text-desert-amber cursor-pointer text-hd-12 md:text-hd-10 ml-1"
+          className="hd-outage-dismiss hd-hit-inline text-desert-amber/85 hover:text-desert-amber cursor-pointer text-hd-12 md:text-hd-10 ml-1"
           aria-label="Dismiss"
         >
           {"\u2715"}
@@ -122,7 +122,7 @@ export function OfflineIndicator() {
         <span>{SLOW_COVER_TEXT}</span>
         <button
           onClick={() => setSlowDismissedFor(failedOver)}
-          className="text-bevel-dark hover:text-desktop-gray cursor-pointer text-hd-12 md:text-hd-10 ml-1"
+          className="hd-slow-dismiss hd-hit-inline text-bevel-dark hover:text-desktop-gray cursor-pointer text-hd-12 md:text-hd-10 ml-1"
           aria-label="Dismiss"
         >
           {"\u2715"}

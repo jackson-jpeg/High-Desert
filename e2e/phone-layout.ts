@@ -19,11 +19,14 @@
  *  - nothing fixed sits over the page but the tab bar and the mini player
  *    (a sheet, dialog or menu that is open is the page while it is open);
  *  - nothing on a phone draws a scrollbar that takes room (a desktop
- *    scrollbar, Win98's gray ones).
+ *    scrollbar, Win98's gray ones);
+ *  - an open dialog fits the screen top to bottom: a window taller than a
+ *    phone on its side scrolls its body, its title bar never off screen
+ *    (Display Properties at 844 x 390 lost its title and OK, 2026-12-21).
  */
 
 export interface LayoutProblem {
-  rule: "overflow" | "offscreen" | "overlap" | "clipped" | "target" | "fixed-over" | "scrollbar";
+  rule: "overflow" | "offscreen" | "overlap" | "clipped" | "target" | "fixed-over" | "scrollbar" | "cut";
   what: string;
   detail: string;
 }
@@ -256,6 +259,15 @@ export function auditLayout(opts: AuditOptions): LayoutProblem[] {
       const bar = el.offsetWidth - el.clientWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
       const barH = el.offsetHeight - el.clientHeight - parseFloat(cs.borderTopWidth) - parseFloat(cs.borderBottomWidth);
       if (bar > 0.5 || barH > 0.5) problems.push({ rule: "scrollbar", what: name(el), detail: `${Math.round(Math.max(bar, barH))} px scrollbar` });
+    }
+  }
+
+  // An open dialog is whole on screen: never cut at the top or the bottom.
+  for (const el of Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]'))) {
+    if (!shown(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.top < -1 || r.bottom > vh + 1) {
+      problems.push({ rule: "cut", what: name(el), detail: `y ${Math.round(r.top)}..${Math.round(r.bottom)} of ${vh}` });
     }
   }
 
