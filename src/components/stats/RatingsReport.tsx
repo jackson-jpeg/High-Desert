@@ -1,5 +1,6 @@
 "use client";
 
+import { splitShowTitle } from "@/lib/live/format";
 import { useEffect, useState } from "react";
 import { Window } from "@/components/win98";
 import { HowWeCount } from "@/components/stats/HowWeCount";
@@ -41,7 +42,9 @@ export function RatingsReport() {
   }, []);
 
   if (report === null) return null; // no database: the rest of the tab says so
-  const title = (id: string, catalog?: string | null) => keyTitle(index.get(id), id, catalog);
+  // The episode alone: "Coast to Coast AM - " on every row ate the room and
+  // cut the part that tells two rows apart (2026-12-22). The tab says whose.
+  const title = (id: string, catalog?: string | null) => splitShowTitle(keyTitle(index.get(id), id, catalog)).episode;
   const week = report?.week ?? [];
   const hottest = week[0];
 

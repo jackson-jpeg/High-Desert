@@ -80,7 +80,6 @@ export function TimelineView({
   seriesFilter = null,
   community = NO_COMMUNITY,
   progress = NO_PROGRESS,
-  onSortModeChange,
   currentEpisodeId,
   selectedEpisodeId,
   selectedIds,
@@ -267,7 +266,7 @@ export function TimelineView({
       {/* A phone in another order (no date toggle to hold) floats the label
           over the list instead, below: here it was an empty gray strip under
           the sort row while the inline header showed (the lead, 2026-12-07). */}
-      {(activeGroup || dateDirection) && !floatRail && (
+      {activeGroup && !floatRail && (
         <div data-testid="rail-header" className="sticky top-0 z-10 bg-midnight/95 backdrop-blur-sm px-4 py-0.5 md:py-1.5 border-b border-bevel-dark/15 glass-light flex items-center gap-2">
           {activeGroup && (
             <span
@@ -283,16 +282,6 @@ export function TimelineView({
                 {activeGroup.count}
               </span>
             </span>
-          )}
-          {dateDirection && onSortModeChange && (
-            <button
-              type="button"
-              onClick={() => onSortModeChange(dateDirection === "date" ? "date-asc" : "date")}
-              aria-label={dateDirection === "date" ? "Newest first. Switch to oldest first" : "Oldest first. Switch to newest first"}
-              className="hd-hit relative ml-auto min-h-[28px] md:min-h-0 px-2 text-hd-10 text-bevel-dark/85 hover:text-desktop-gray cursor-pointer transition-colors-fast whitespace-nowrap"
-            >
-              {dateDirection === "date" ? "Newest first \u2193" : "Oldest first \u2191"}
-            </button>
           )}
         </div>
       )}
