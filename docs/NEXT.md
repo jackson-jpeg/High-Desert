@@ -2,7 +2,7 @@
 
 Kept by the working session. Times are UTC. `## Queue` is the work, top
 - [x] **Sleep timer + iPhone player (Inbox d3f3ba0e): live 2026-12-22 16:10 UTC as 22484e2**, read back in WebKit + Chromium at 375/390/430, the station reply posted.
-- [ ] **Phone walk fixes (Inbox d958ef89, after release-1300):** branch `phone-walk` (tap-targets + sleep-timer + walk fixes). On approval: full mutation run, then deploy at a quiet hour. Survey: `e2e/phone-walk.spec.ts`; shots in `/root/scratch/hd-walk/{before,after}`.
+- [ ] **Phone walk fixes + one listener count (Inbox d958ef89, after release-1300):** branch `phone-walk` (070700c: walk fixes, and "N listening now" on every surface, the lead's option A). Full mutation run going in `/root/hd-mut1300` (log `/root/scratch/hd-walk/full-mut-phonewalk.log`); deploy only on Jackson's approval, after it is all red. Read back with `e2e/listening-now.spec.ts` too (iphone, mobile, desktop).
 first, one line per item (the foreman's format); the dated notes below it are
 the log, newest first. **No deploy window since 2026-11-17 (Jackson): each
 item deploys as soon as its checks pass.**
