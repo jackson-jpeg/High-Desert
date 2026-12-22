@@ -79,7 +79,9 @@ export function SleepTimer({ variant = "desktop" }: SleepTimerProps) {
   return (
     <div className={cn(
       "flex items-center gap-1",
-      isMobile ? "gap-2" : "",
+      // On a phone the presets take a line of their own and wrap: in the
+      // player's row beside shuffle, repeat and speed they ran off a phone.
+      isMobile ? "gap-2 basis-full flex-wrap justify-center" : "",
     )}>
       {PRESETS.map(({ label, minutes }) => (
         <button
@@ -127,6 +129,7 @@ export function SleepTimer({ variant = "desktop" }: SleepTimerProps) {
       />
       <button
         onClick={() => { setOpen(false); setCustomMin(""); }}
+        aria-label="Close sleep timer"
         className={cn(
           "cursor-pointer transition-colors-fast",
           isMobile
