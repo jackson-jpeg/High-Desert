@@ -2206,6 +2206,12 @@ html[data-look="win98"] .hd-dsp-win98 .hd-dsp-explainer {
     width: 9px;
     height: 9px;
   }
+  /* The phone player is gray chrome, not Winamp's dark body: the amp's
+     light text read white on gray (2026-12-22 walk). */
+  html[data-look="win98"] .hd-dsp-win98 .hd-dsp-explainer,
+  html[data-look="win98"] .hd-dsp-win98 .hd-dsp-title {
+    color: var(--hd-ink);
+  }
 }
 
 /* A call's line lamp in Notepad (docs/UI-PLAN.md, push 2): a small square LED

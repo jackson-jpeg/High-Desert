@@ -611,7 +611,7 @@ function HeroStat({ label, value, sub, color, className, onClick, title }: {
       </div>
       {/* The hint under each number: caption on a phone, never the legacy
           hd-8 alias or the /85 tier (type.css, 2026-12-21). */}
-      <div className="text-hd-caption md:text-hd-micro text-bevel-dark truncate max-w-full text-center">
+      <div className="text-hd-caption md:text-hd-micro text-bevel-dark max-w-full text-center leading-snug text-balance">
         {sub}
       </div>
     </Tag>

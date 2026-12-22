@@ -86,7 +86,7 @@ export function ContinueListening({
               Continue listening
             </h2>
             <ShowTitle title={title} className="text-hd-caption text-desktop-gray font-bold truncate" />
-            <span className="text-hd-micro text-bevel-dark truncate" data-testid="continue-at">
+            <span className="text-hd-micro text-bevel-dark leading-snug" data-testid="continue-at">
               {resumeLabel(first, formatTime)}{left ? ` · ${left}` : ""}
             </span>
           </span>

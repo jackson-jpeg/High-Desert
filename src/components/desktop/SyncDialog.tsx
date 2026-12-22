@@ -254,7 +254,9 @@ function SyncDialog({ onClose, incoming }: { onClose: () => void; incoming: stri
             <label htmlFor="hd-sync-code" className="text-hd-body text-desktop-gray">
               Have a code from your other device?
             </label>
-            <div className="flex gap-2">
+            {/* Stacked on a phone: beside the button the code's placeholder
+                was cut to "HD-XXXX-XX" (2026-12-22 walk). */}
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 id="hd-sync-code"
                 data-testid="sync-enter"

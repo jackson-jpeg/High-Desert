@@ -88,7 +88,7 @@ export function RatingsReport() {
                 {week.map((e, i) => (
                   <li key={e.episodeId} className="flex gap-2 text-hd-11" data-row={e.episodeId}>
                     <span className="tabular-nums text-bevel-dark w-4 text-right">{i + 1}</span>
-                    <span className="flex-1 truncate text-desktop-gray">{title(e.episodeId, e.title)}</span>
+                    <span className="flex-1 min-w-0 line-clamp-2 leading-snug text-desktop-gray" data-truncate-ok="">{title(e.episodeId, e.title)}</span>
                     <span className="tabular-nums text-bevel-dark">{e.plays}</span>
                   </li>
                 ))}
@@ -110,7 +110,7 @@ export function RatingsReport() {
                   {report.finished.entries.map((e, i) => (
                     <li key={e.episodeId} className="flex gap-2 text-hd-11" data-row={e.episodeId} data-share={e.share}>
                       <span className="tabular-nums text-bevel-dark w-4 text-right">{i + 1}</span>
-                      <span className="flex-1 truncate text-desktop-gray">{title(e.episodeId, e.title)}</span>
+                      <span className="flex-1 min-w-0 line-clamp-2 leading-snug text-desktop-gray" data-truncate-ok="">{title(e.episodeId, e.title)}</span>
                       <span className="tabular-nums text-bevel-dark" title={`${e.finishes} of ${e.plays} reached the end`}>
                         {Math.round(e.share * 100)}%
                       </span>

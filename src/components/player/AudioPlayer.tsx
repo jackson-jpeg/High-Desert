@@ -339,11 +339,11 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
           </button>
           <MirrorBadge />
           {/* Play/Pause */}
-          <Button variant="dark" size="sm" onClick={togglePlay} aria-label={buffering ? "Buffering" : playing ? "Pause" : "Play"}>
+          <Button variant="dark" size="sm" onClick={togglePlay} aria-label={buffering ? "Buffering" : playing ? "Pause" : "Play"} className="min-w-touch min-h-touch">
             {buffering ? "\u29D7" : playing ? "\u275A\u275A" : "\u25B6"}
           </Button>
           {/* Next */}
-          <Button variant="dark" size="sm" onClick={playNext} disabled={!hasNext} aria-label="Next track">
+          <Button variant="dark" size="sm" onClick={playNext} disabled={!hasNext} aria-label="Next track" className="min-w-touch min-h-touch">
             {"\u00BB|"}
           </Button>
         </div>
