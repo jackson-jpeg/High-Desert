@@ -16,4 +16,8 @@ describe("a Win98 dialog fits the screen", () => {
   it("lets the window shrink so its body scrolls", () => {
     expect(dialog).toContain('className="hd-dialog-window min-h-0"');
   });
+  it("Night's Display sheet scrolls rather than run off a phone on its side", () => {
+    const night = readFileSync(join(process.cwd(), "src/components/looks/NightDisplay.tsx"), "utf8");
+    expect(night).toContain("hd-night-display-fit max-h-[calc(100dvh-var(--safe-top,0px)-8px)] overflow-y-auto");
+  });
 });

@@ -84,6 +84,21 @@ async function check(page: Page, info: { project: { name: string } }, look: Look
   }
   // A phone on its side is a phone (DESKTOP_QUERY): the touch emulation
   // gives it a coarse pointer, so the page answers for itself.
+  // Measure what stays on screen, not a sheet still sliding in: wait out
+  // every finite animation running now (a busy box ran 380 ms past 400).
+  await page
+    .evaluate(() =>
+      Promise.race([
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a.playState === "running" && Number.isFinite(a.effect?.getTiming().iterations ?? Infinity))
+            .map((a) => a.finished.catch(() => undefined)),
+        ),
+        new Promise((r) => setTimeout(r, 3_000)),
+      ]),
+    )
+    .catch(() => undefined);
   const phone = await page.evaluate((q) => !matchMedia(q).matches, DESKTOP_QUERY);
   const problems = await page.evaluate(auditLayout, { phone, scope });
   return problems.length ? [`${state} at ${vp.width}x${vp.height} (${look}):\n${format(problems)}`] : [];

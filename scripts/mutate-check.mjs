@@ -580,6 +580,14 @@ export const MUTATIONS = [
     why: "a capped dialog whose window cannot shrink overflows instead of scrolling",
   },
   {
+    id: "dialog-fits-night-display",
+    test: "src/components/win98/__tests__/dialog-fits.test.ts",
+    file: "src/components/looks/NightDisplay.tsx",
+    find: "hd-night-display-fit max-h-[calc(100dvh-var(--safe-top,0px)-8px)] overflow-y-auto ",
+    replace: "hd-night-display-fit ",
+    why: "Night's Display sheet at 844 x 390 ran 112 px off the top of the screen",
+  },
+  {
     id: "targets-outage-dismiss",
     test: "src/lib/__tests__/phone-targets-sweep.test.ts",
     file: "src/components/OfflineIndicator.tsx",

@@ -43,6 +43,8 @@ export function NightDisplay({ onClose }: { onClose: () => void }) {
         data-testid="night-display"
         className={cn(
           "fixed z-[111] glass-heavy text-desktop-gray outline-none",
+          // Never taller than the screen (a phone on its side is 390 px): the sheet scrolls.
+          "hd-night-display-fit max-h-[calc(100dvh-var(--safe-top,0px)-8px)] overflow-y-auto md:max-h-[calc(100dvh-32px)]",
           "inset-x-0 bottom-0 rounded-t-2xl pb-[calc(16px+var(--safe-bottom))] pl-[var(--safe-left)] pr-[var(--safe-right)] animate-glass-sheet",
           "md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-[440px] md:rounded-xl md:pb-4 md:animate-dialog",
         )}
