@@ -73,7 +73,7 @@ function GuestNames({ show, catalog }: { show: Show; catalog: ShowCatalog }) {
           <Fragment key={p}>
             {sep}
             {slug ? (
-              <Link href={guestPath(slug)} className={`hd-show-guest-link ${link}`}>
+              <Link href={guestPath(slug)} className={`hd-show-guest-link hd-hit-inline ${link}`}>
                 {p}
               </Link>
             ) : (
@@ -139,7 +139,7 @@ function NextCard({ next }: { next: NextShow }) {
         Next · {why}
       </h2>
       <p className="text-hd-body text-desktop-gray">
-        <Link href={showPath(slug)} className={`hd-show-next-link ${link}`}>
+        <Link href={showPath(slug)} className={`hd-show-next-link hd-hit-inline ${link}`}>
           {showSubject(row)}
         </Link>
         {guest || year ? (

@@ -143,7 +143,7 @@ export function NoSearchMatches({
       {!isAdmin && (
         <button
           onClick={onClearSearch}
-          className="text-hd-11 text-signal-blue cursor-pointer transition-colors-fast px-3 py-1.5 w98-raised-dark bg-raised-surface"
+          className="inline-flex items-center min-h-touch md:min-h-0 text-hd-11 text-signal-blue cursor-pointer transition-colors-fast px-3 py-1.5 w98-raised-dark bg-raised-surface"
         >
           Clear search
         </button>

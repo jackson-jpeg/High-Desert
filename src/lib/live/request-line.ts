@@ -41,6 +41,8 @@ export function tonightsRequest(guide: readonly ProgramSlot[], day: string, now:
 /** The phone note's button, and the menus' name for the page. */
 export const REQUEST_LINE_LABEL = "Request Line";
 export const PICK_A_SHOW = "Pick a show";
+/** The card's calendar reminder for the request hour (src/lib/live/reminder.ts). */
+export const REMIND_ME = "Remind me";
 
 /**
  * One line for the Live note. No em dashes: periods and commas. `picks` is

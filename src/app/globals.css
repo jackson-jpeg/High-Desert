@@ -480,8 +480,15 @@ html .hd-focus-host:focus-visible {
 }
 
 /* A control drawn small that still answers a 44 px touch: the slim install
-   banner's buttons. The element must be position: relative. */
-.hd-hit::after {
+   banner's buttons. The element must be position: relative. `hd-hit-inline`
+   is the same for a link inside a line of text (show pages, Tonight, the
+   Request Line): it brings its own position (2026-12-21, the lead: no
+   target under 44 px on a phone, links in a sentence included). */
+.hd-hit-inline {
+  position: relative;
+}
+.hd-hit::after,
+.hd-hit-inline::after {
   content: "";
   position: absolute;
   left: 50%;

@@ -14,8 +14,8 @@
  *    `data-truncate-ok` opts a long show title out, and only one that has
  *    been given two lines first;
  *  - every control on a phone is at least 44 x 44 (its own box or the 44 px
- *    `::after` target the app draws for small text actions); a link inside a
- *    sentence is exempt, as WCAG 2.5.8 exempts it;
+ *    `::after` target the app draws for small text actions), a link inside a
+ *    sentence included (`hd-hit-inline`);
  *  - nothing fixed sits over the page but the tab bar and the mini player
  *    (a sheet, dialog or menu that is open is the page while it is open);
  *  - nothing on a phone draws a scrollbar that takes room (a desktop
@@ -203,12 +203,8 @@ export function auditLayout(opts: AuditOptions): LayoutProblem[] {
       // A scrub track (the Library's year rail) is one drag surface: a finger
       // slides along it, and its stops are as tall as the screen allows.
       if (el.closest("[data-scrub-track]")) continue;
-      if (el.tagName === "A") {
-        const cs = getComputedStyle(el);
-        const parent = el.parentElement;
-        const inSentence = cs.display === "inline" && parent && /^(P|LI|SPAN|DD|TD|EM|STRONG|SMALL)$/.test(parent.tagName);
-        if (inSentence) continue;
-      }
+      // A link inside a sentence counts too (the lead, 2026-12-21: WCAG
+      // 2.5.8 exempts it, a thumb does not); it carries `hd-hit-inline`.
       if (el instanceof HTMLInputElement && (el.type === "range" || el.type === "checkbox" || el.type === "radio")) {
         // Judged by their labels or their track's row.
         if (el.closest("label")) continue;

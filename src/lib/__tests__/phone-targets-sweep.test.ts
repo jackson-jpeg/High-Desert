@@ -23,4 +23,23 @@ describe("phone targets, the sweep's last few", () => {
     expect(at).toBeGreaterThan(-1);
     expect(css.slice(at, css.indexOf("}", at))).toContain("min-height: 44px;");
   });
+
+  it("links inside a line of text carry a 44 px hit area (the lead, 2026-12-21: zero under 44 px)", () => {
+    const css = read("src/app/globals.css");
+    const own = css.slice(css.indexOf(".hd-hit-inline {"), css.indexOf("}", css.indexOf(".hd-hit-inline {")));
+    expect(own).toContain("position: relative;");
+    const after = css.slice(css.indexOf(".hd-hit-inline::after {"), css.indexOf("}", css.indexOf(".hd-hit-inline::after {")));
+    expect(after).toContain("position: absolute;");
+    expect(after).toContain("height: max(100%, 44px);");
+    const show = read("src/components/shows/ShowView.tsx");
+    expect(show).toContain("hd-show-guest-link hd-hit-inline");
+    expect(show).toContain("hd-show-next-link hd-hit-inline");
+    expect(read("src/components/tonight/TonightView.tsx")).toMatch(/href="\/request-line" className=\{`hd-hit-inline /);
+    expect(read("src/components/request-line/RequestLineView.tsx")).toMatch(/href="\/library" className=\{`hd-hit-inline /);
+  });
+
+  it("Clear search and Explore's On this date rows are 44 px on a phone", () => {
+    expect(read("src/components/library/LibraryListStates.tsx")).toMatch(/inline-flex items-center min-h-touch md:min-h-0 text-hd-11 text-signal-blue/);
+    expect(read("src/components/library/OnThisDay.tsx")).toMatch(/flex items-center gap-1\.5 min-h-touch md:min-h-0 text-left/);
+  });
 });
