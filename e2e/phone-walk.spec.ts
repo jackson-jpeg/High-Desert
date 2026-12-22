@@ -310,6 +310,7 @@ class Walk {
       ]).finally(() => clearTimeout(timer));
     } catch (e) {
       this.missed.push(`${state}: ${String((e as Error).message).split("\n")[0].slice(0, 160)}`);
+      await this.page.screenshot({ path: `${OUT}/${this.prefix}-MISSED-${state}.png` }).catch(() => undefined);
       await this.page.keyboard.press("Escape").catch(() => undefined);
     }
   }
