@@ -77,9 +77,17 @@ export function SleepTimer({ variant = "desktop" }: SleepTimerProps) {
 
   // Open — show presets
   return (
-    <div className={cn(
+    <div
+      // On a phone the presets open below the fold of a short screen:
+      // bring the whole row into view (2026-12-22, 375 x 667).
+      ref={(el) => {
+        if (el && isMobile) el.scrollIntoView?.({ block: "nearest" });
+      }}
+      className={cn(
       "flex items-center gap-1",
-      isMobile ? "gap-2" : "",
+      // On a phone the presets take a line of their own and wrap: in the
+      // player's row beside shuffle, repeat and speed they ran off a phone.
+      isMobile ? "gap-2 basis-full flex-wrap justify-center" : "",
     )}>
       {PRESETS.map(({ label, minutes }) => (
         <button
@@ -120,13 +128,14 @@ export function SleepTimer({ variant = "desktop" }: SleepTimerProps) {
         className={cn(
           "bg-inset-well w98-inset-dark text-desktop-gray text-center outline-none tabular-nums",
           isMobile
-            ? "w-[52px] h-[44px] text-hd-16 px-1"
+            ? "w-[64px] h-[44px] text-hd-16 px-1"
             : "w-[36px] h-[18px] text-hd-9 px-0.5",
         )}
         aria-label="Custom sleep timer minutes"
       />
       <button
         onClick={() => { setOpen(false); setCustomMin(""); }}
+        aria-label="Close sleep timer"
         className={cn(
           "cursor-pointer transition-colors-fast",
           isMobile

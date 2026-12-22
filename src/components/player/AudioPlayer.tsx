@@ -144,10 +144,12 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Now playing"
+        // It sits inside the phone player's layer, under the tab bar: its
+        // foot stops above the bar, or the bar covers the last row.
         data-player="mobile-expanded"
         tabIndex={-1}
         onKeyDown={mobileTrapKeyDown}
-        className="outline-none fixed inset-0 z-50 bg-midnight/90 backdrop-blur-md flex flex-col pt-[var(--safe-top)] pb-[var(--safe-bottom)]">
+        className="outline-none fixed inset-0 z-50 bg-midnight/90 backdrop-blur-md flex flex-col pt-[var(--safe-top)] pb-[calc(var(--hd-phone-bar)+var(--safe-bottom))]">
         {errorBanner}
 
         {/* Drag handle for swipe-down-to-dismiss */}
@@ -193,10 +195,14 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
             <QueuePanel />
           </div>
         ) : (
-          /* Player content — cinematic layout with generous whitespace */
-          <div className="flex-1 flex flex-col justify-center px-6 gap-6">
-            {/* Oscilloscope — larger for cinematic feel */}
-            <Oscilloscope className="w-full h-[200px] rounded" />
+          /* Player content. It scrolls, and centres only while it fits
+             (justify-center-safe): centred and taller than the screen, its
+             top and bottom were cut off with no way to reach them, the
+             sleep timer's row among them (2026-12-22, "What happened to
+             sleep timer feature on playback!?"). */
+          <div data-testid="mobile-player-body" className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col justify-center-safe px-6 py-3 gap-6">
+            {/* Oscilloscope: shorter on a short screen, so the controls fit */}
+            <Oscilloscope className="w-full h-[min(200px,22dvh)] shrink-0 rounded" />
 
             {/* Now Playing metadata */}
             <div className="text-center px-4">
@@ -259,6 +265,18 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
               </Button>
             </div>
 
+            {/* Shuffle, repeat, speed and the sleep timer, right under the
+                transport: at the foot of the sheet, under Level, they fell
+                off the bottom of a phone (2026-12-21 to 12-22). */}
+            <PlaybackControls
+              onTogglePlay={togglePlay}
+              onSeek={seek}
+              onStop={stopPlayback}
+              onPrevious={playPrevious}
+              onNext={playNext}
+              mobileVolumeOnly
+            />
+
             <div className="flex justify-center gap-2">
               <ShareMomentButton className="text-hd-13 text-bevel-dark active:text-desktop-gray min-h-touch px-3 cursor-pointer" />
               {/* Where the floating "now playing" dot over the list used to
@@ -281,15 +299,6 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
                 Level read "LevelEvens out quiet guests..." as one line. */}
             <ProcessingSwitches look={look} layout="rows" />
 
-            {/* Volume + extras */}
-            <PlaybackControls
-              onTogglePlay={togglePlay}
-              onSeek={seek}
-              onStop={stopPlayback}
-              onPrevious={playPrevious}
-              onNext={playNext}
-              mobileVolumeOnly
-            />
           </div>
         )}
       </div>

@@ -116,7 +116,7 @@ export function PlaybackControls({
   if (mobileVolumeOnly) {
     return (
       <div className={cn("flex flex-col gap-3", className)}>
-        <div className="flex items-center justify-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <button
             onClick={toggleShuffle}
             className={cn(
