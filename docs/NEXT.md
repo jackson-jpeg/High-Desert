@@ -16,6 +16,7 @@ High Desert is finished. No new features and no new background jobs.
 
 ## Dated (not before the date; the foreman skips this section)
 
+- [ ] **Not before 2026-12-22 20:00 UTC (when release-1300's mutation run ends; the session is notified): release-1300, step 2.** If every mutation is red: the chat warning, `bash scripts/deploy.sh` of release-1300 merged into main, the apology if it dropped, read back at 375/390/430 in both looks, light and dark; one line to the lead. If one survived: fix it on the branch and run it again first.
 - [ ] **2026-12-23: Check Christmas Eve:** `/tonight/2026-12-24` lists Ramona Bell's Christmas Eve (1997) once the day freezes, a day ahead.
   - **Dated, not blocked: nothing to do before 2026-12-23.** The station freezes a day only a day ahead (`frozenDay()`), so before 23 December `/tonight/2026-12-24` shows the date's broadcasts, not the frozen program; checked 2026-12-08: the item cannot be done early. Foreman: skip it until 2026-12-23 UTC.
 
@@ -28,8 +29,7 @@ High Desert is finished. No new features and no new background jobs.
 
 ## Queue
 
-- [ ] **release-1300: Jackson APPROVED fd905f15 (16:0x UTC); waits on a full mutation run** (the lead, 14:51 UTC: the release rule stands). Starts by itself at 19:00 UTC in worktree `/root/hd-mut1300` (d76e854) with the unit's kept verdicts copied (`/root/scratch/hd-1300/`). Once it passes: chat warning, deploy, apology, read back at 375/390/430 in both looks.
-  - RUNNING, not blocked (00:46 UTC 12-22): started 17:4x UTC 12-21 when the peak hold lifted; 423 of 1,704 red, none survived. Kept verdicts skip nothing (the release touches a file every test runs on), so all 1,704 run: ETA about 20:00 UTC 2026-12-22. The session is notified when it ends; nothing to do before then. Foreman: skip it until then.
+- [x] **release-1300, step 1: the full mutation run** (Jackson APPROVED fd905f15; the lead, 14:51 UTC: the release rule stands). Started 17:4x UTC 2026-12-21 in `/root/hd-mut1300` (d76e854), `/root/scratch/hd-1300/`; running (423 of 1,704 red at 00:46, none survived). Step 2 is under Dated.
 - [x] **After 19:00 UTC (peak), on `tap-targets`:** (1) the outage banner's Dismiss is 12x21 on a phone (`OfflineIndicator.tsx`): 44 px; (2) Win98 dialogs taller than a landscape phone (Display Properties at 844x390 cuts its title and OK): cap at the screen and scroll the body; make phone-layout fail on a dialog cut top and bottom; (3) e2e still sets the old swipe key (`hd-swipe-tip`, now `hd-swipe-tip-seen`); (4) rerun phone-layout in full, then the show-page More goes in the next Approve item.
   - Progress 00:46 UTC: (1) (2) (3) done on `tap-targets` (0ab1f7b + the Night Display sheet, which the new "cut" rule also caught); 5 new mutations red; lint, typecheck, build green; (4) full phone-layout rerun on a local build: 24/24 Chromium, 24/24 WebKit (01:4x UTC 12-22). `tap-targets` at 28c4dc9 is pushed and ready for the lead's next Approve item (show-page More + these fixes); it needs its own full mutation run before it ships. Approve item fd905f15 (release-1300) is waiting on Jackson.
 
