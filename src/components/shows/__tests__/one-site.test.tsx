@@ -52,9 +52,11 @@ describe("one site: the server pages over the app's taskbar", () => {
     expect(start?.parentElement?.tagName).toBe("DETAILS");
     const items = [...doc.querySelectorAll<HTMLAnchorElement>('[data-testid="show-start-menu"] a')];
     expect(items.map((a) => [a.textContent, a.getAttribute("href")])).toEqual(SHOW_START_LINKS.map((l) => [l.label, l.href]));
-    // The header's links all live on in the bar, so hiding the header loses none.
+    // The header's links all live on in Start (or the four tasks), so hiding the header loses none.
+    // Not "anywhere in the bar": More is a phone's only, and a desktop must keep every way in.
     const header = [...doc.querySelectorAll<HTMLAnchorElement>(".hd-show-nav a")].map((a) => a.getAttribute("href"));
-    const bar = new Set([...doc.querySelectorAll<HTMLAnchorElement>('[data-testid="show-taskbar"] a')].map((a) => a.getAttribute("href")));
+    const desktopBar = '[data-testid="show-start-menu"] a, [data-testid="show-taskbar"] [role="group"] > a';
+    const bar = new Set([...doc.querySelectorAll<HTMLAnchorElement>(desktopBar)].map((a) => a.getAttribute("href")));
     expect(header.length).toBeGreaterThan(0);
     for (const h of header) expect(bar.has(h), h!).toBe(true);
   });
