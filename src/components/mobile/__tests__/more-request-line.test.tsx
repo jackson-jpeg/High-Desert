@@ -40,11 +40,12 @@ describe("More > Request Line", () => {
     act(() => root.render(createElement(MobileMenuSheet, { open: true, onClose: () => {}, isAdmin: false, onAbout: () => {} })));
     const item = host.querySelector<HTMLButtonElement>('[data-testid="more-request-line"]');
     expect(item?.textContent).toContain("Request Line");
-    // Above the sorts, not below them.
+    // Above Navigate (the sorts left More on 2026-12-22: the Library's menu is the one sort control).
     const all = Array.from(host.querySelectorAll("button, span")).map((el) => el.textContent?.trim());
     expect(all.indexOf("Quick Actions")).toBeGreaterThan(-1);
     expect(all.indexOf("Quick Actions")).toBeLessThan(all.indexOf("Request Line"));
-    expect(all.indexOf("Request Line")).toBeLessThan(all.indexOf("Sort Episodes"));
+    expect(all.indexOf("Request Line")).toBeLessThan(all.indexOf("Navigate"));
+    expect(all).not.toContain("Sort Episodes");
     act(() => item!.click());
     expect(push).toHaveBeenCalledWith("/request-line");
   });

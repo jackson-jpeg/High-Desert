@@ -1210,3 +1210,19 @@ html[data-look="night"] .hd-lines-sheet {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+/* Every phone sheet and overlay is solid (2026-12-22). Jackson's iPhone drew
+   the Now Playing sheet with the Live page reading straight through it: a
+   translucent fill that depends on the blur behind it is not a sheet. The
+   glass utilities are phone-only (win98.css); here they keep their edge and
+   shadow and lose the see-through. Win98's phone does the same with its gray
+   face (look-win98.css, "The phone's glass becomes gray chrome"). */
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
+  html[data-look="night"] .glass-heavy,
+  html[data-look="night"] .glass-medium,
+  html[data-look="night"] .glass-light {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--hd-raised);
+  }
+}

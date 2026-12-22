@@ -9,7 +9,6 @@ import { lockScroll, unlockScroll } from "@/lib/utils/scroll-lock";
 import { useOpenLibraryIntent } from "@/hooks/useOpenLibraryIntent";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { presenceAttrs, type LivePresence } from "@/services/stats/now-feed";
-import { sortLabel } from "@/lib/library/sort-keys";
 import { DIAL_LABEL } from "@/lib/look/nav";
 import { REQUEST_LINE_LABEL, REQUEST_LINE_PATH } from "@/lib/live/request-line";
 import { useUiSounds } from "@/hooks/useUiSounds";
@@ -133,9 +132,19 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
           closing ? "animate-glass-sheet-out" : "animate-glass-sheet",
         )}
       >
-        {/* Grab handle */}
-        <div className="flex justify-center pt-3 pb-2">
+        {/* Grab handle, and a Close a listener can see (2026-12-22: the
+            handle alone did not say how to leave), as on the Phone Lines sheet. */}
+        <div className="relative flex justify-center items-center pt-1 min-h-touch">
           <div className="w-10 h-[4px] rounded-full bg-white/12" />
+          <button
+            type="button"
+            onClick={hide}
+            className="absolute right-1 top-0 min-h-touch min-w-touch px-3 flex items-center justify-center text-hd-body text-bevel-dark active:text-desktop-gray cursor-pointer"
+            aria-label="Close menu"
+            data-testid="menu-close"
+          >
+            Close
+          </button>
         </div>
         <div className="flex flex-col max-h-[60dvh] overflow-y-auto overscroll-contain px-1">
           {/* Live presence. The desktop status bar shows this permanently;
@@ -193,40 +202,8 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
             <span>{REQUEST_LINE_LABEL}</span>
           </button>
 
-          {/* Sort group.
-              Mobile had no way to sort at all: the sort pills in the library
-              only render once sortMode !== "date" — a control that appears only
-              after you have already used it — and the menu bar carrying
-              View > Sort by is `hidden md:flex`. Once a sort is picked here
-              those pills appear and take over as the quick switcher. */}
-          <div className="h-[1px] bg-white/[0.06] mx-3 my-2" />
-          <div className="px-3 pb-1">
-            <span className="text-hd-11 text-bevel-dark/85 uppercase tracking-wider font-sans">Sort Episodes</span>
-          </div>
-          {([
-            ["date", "Date, newest first", "\u2193"],
-            ["date-asc", "Date, oldest first", "\u2191"],
-            ["recent", "Recently played", "\u25F7"],
-            ["progress", "In progress", "◑"],
-            ["played", sortLabel("played"), "▶"],
-            ["rated", sortLabel("rated"), "★"],
-            ["my-plays", sortLabel("my-plays"), "▶"],
-            ["my-rating", sortLabel("my-rating"), "★"],
-            // One icon style (2026-12-21): text glyphs only, never a colour
-            // emoji beside them (menu-icons.test.ts).
-          ] as const).map(([mode, label, icon]) => (
-            <button
-              key={mode}
-              onClick={() => {
-                openLibrary({ sort: mode });
-                hide();
-              }}
-              className="w-full text-left px-4 py-3 text-hd-14 min-h-[48px] text-desktop-gray cursor-pointer active:bg-white/[0.06] transition-colors-fast flex items-center gap-3 rounded-lg"
-            >
-              <span className="w-[24px] text-center text-hd-14 text-bevel-dark/85">{icon}</span>
-              <span>{label}</span>
-            </button>
-          ))}
+          {/* No Sort group here (2026-12-22): the Library's own sort menu
+              is the one sort control, on every screen size. */}
 
           {/* Navigation group */}
           <div className="h-[1px] bg-white/[0.06] mx-3 my-2" />
