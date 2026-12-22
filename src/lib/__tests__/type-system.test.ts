@@ -127,6 +127,6 @@ describe("one type system", () => {
   it("Stats speaks the semantic steps: no legacy hd-8 hint, nothing small at /85 (2026-12-21)", () => {
     const stats = read("src/app/[look]/(desktop)/stats/page.tsx");
     expect(stats).not.toMatch(/text-hd-8\b/);
-    expect(stats).toContain('"text-hd-caption md:text-hd-micro text-bevel-dark truncate max-w-full text-center"');
+    expect(stats).toContain('"text-hd-caption md:text-hd-micro text-bevel-dark max-w-full text-center leading-snug text-balance"');
   });
 });

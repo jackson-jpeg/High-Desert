@@ -157,7 +157,7 @@ export function AboutDialog({
               <Link
                 href="/privacy"
                 data-testid="about-privacy-link"
-                className="text-desert-amber/85 hover:text-desert-amber underline underline-offset-2"
+                className="hd-hit-inline text-desert-amber/85 hover:text-desert-amber underline underline-offset-2"
               >
                 Read the privacy page
               </Link>

@@ -54,7 +54,7 @@ export function ShowShell({ children }: { children: ReactNode }) {
           >
             HIGH DESERT
           </Link>
-          <nav aria-label="Site" className="hd-show-nav flex items-center gap-1">
+          <nav aria-label="Site" className="hd-show-nav flex flex-wrap justify-end items-center gap-x-1 min-w-0">
             <Link href="/live" className={navLink}>
               Live
             </Link>
