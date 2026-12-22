@@ -2,7 +2,7 @@
 
 Kept by the working session. Times are UTC. `## Queue` is the work, top
 - [x] **Sleep timer + iPhone player (Inbox d3f3ba0e): live 2026-12-22 16:10 UTC as 22484e2**, read back in WebKit + Chromium at 375/390/430, the station reply posted.
-- [ ] **Phone walk fixes + one listener count (Inbox d958ef89, after release-1300):** branch `phone-walk` (070700c: walk fixes, and "N listening now" on every surface, the lead's option A). Full mutation run going in `/root/hd-mut1300` (log `/root/scratch/hd-walk/full-mut-phonewalk.log`); deploy only on Jackson's approval, after it is all red. Read back with `e2e/listening-now.spec.ts` too (iphone, mobile, desktop).
+- [ ] **Phone walk fixes + one listener count (Inbox d958ef89, release-1300 is live):** branch `phone-walk` (070700c: walk fixes, and "N listening now" on every surface, the lead's option A). Full mutation run going in `/root/hd-mut1300` (log `/root/scratch/hd-walk/full-mut-phonewalk.log`); deploy only on Jackson's approval, after it is all red. Read back with `e2e/listening-now.spec.ts` too (iphone, mobile, desktop).
 first, one line per item (the foreman's format); the dated notes below it are
 the log, newest first. **No deploy window since 2026-11-17 (Jackson): each
 item deploys as soon as its checks pass.**
@@ -18,7 +18,7 @@ High Desert is finished. No new features and no new background jobs.
 
 ## Dated (not before the date; the foreman skips this section)
 
-- [ ] **Not before 2026-12-22 20:00 UTC (the lead's slot): release-1300, step 2.** The mutation run PASSED at 07:46 UTC 12-22 (all 1,704 red). Run `/root/scratch/hd-1300/deploy-kit.sh merge`, `deploy` (deploy.sh posts the warning and apology), `readback`; one line to the lead. Rollback: `deploy-kit.sh rollback`. (The sleep timer and iPhone player fixes shipped on their own, 22484e2.)
+- [x] **release-1300, step 2: deployed** 2bb9f4e at 20:05 UTC 2026-12-22 (warning and apology posted, returning visitor ok in Chromium and WebKit). Read back phone-walk.spec.ts at 375/390/430, both looks, light and dark: 12/12 Chromium, 12/12 WebKit; check:seo and check:csp on production pass.
 - [ ] **2026-12-23: Check Christmas Eve:** `/tonight/2026-12-24` lists Ramona Bell's Christmas Eve (1997) once the day freezes, a day ahead.
   - **Dated, not blocked: nothing to do before 2026-12-23.** The station freezes a day only a day ahead (`frozenDay()`), so before 23 December `/tonight/2026-12-24` shows the date's broadcasts, not the frozen program; checked 2026-12-08: the item cannot be done early. Foreman: skip it until 2026-12-23 UTC.
 
