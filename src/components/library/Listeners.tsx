@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { Window } from "@/components/win98";
 import { cn } from "@/lib/utils/cn";
 import { useCommunityNow } from "@/hooks/useCommunityNow";
-import { presenceAttrs } from "@/services/stats/now-feed";
+import { presenceAttrs, listeningNow } from "@/services/stats/now-feed";
 import { TrafficStat } from "@/components/library/TrafficSummary";
 import { useListeners } from "@/components/library/useListeners";
 import type { PlaceBreakdown, StationRecords, TuneInEntry } from "@/services/stats/client";
@@ -239,7 +239,7 @@ export function Listeners() {
           <p className="text-hd-caption text-bevel-dark flex flex-wrap gap-x-3">
             {!now.loading && (
               <span {...presenceAttrs("listeners", now)}>
-                <strong className="text-static-green font-normal tabular-nums">{n(now.online)}</strong> here now
+                {listeningNow(now)}
               </span>
             )}
             <span>

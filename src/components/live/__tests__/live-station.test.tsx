@@ -310,9 +310,9 @@ describe("Live screen", () => {
     await mount();
     const el = q("live-listeners");
     expect(el.getAttribute("data-presence")).toBe("live");
-    expect(el.getAttribute("data-live")).toBe("5");
-    expect(el.getAttribute("data-online")).toBe("8");
-    expect(el.textContent?.match(/\d+/g)?.map(Number)).toEqual([5, 8]);
+    expect(el.getAttribute("data-listening")).toBe("3");
+    // The one count (2026-12-22): listening (3), not live (5) or online (8).
+    expect(el.textContent?.match(/\d+/g)?.map(Number)).toEqual([3]);
   });
 
   it("being on screen is the funnel's Live step", async () => {
@@ -454,7 +454,7 @@ describe("Live screen", () => {
         expect(q("live-now-meta").textContent).toBe("with Guest 2 · 1992");
         expect(q("live-time-left").textContent).toBe("−1:59:59");
         const count = q("listen-count");
-        expect(count.textContent).toBe("5 listening live");
+        expect(count.textContent).toBe("3 listening now");
         expect(count.getAttribute("data-presence")).toBe("live");
         expect(hero.textContent).not.toMatch(/\u2014/);
 

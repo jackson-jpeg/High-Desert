@@ -325,22 +325,19 @@ describe("LiveChat (desktop)", () => {
     done();
   });
 
-  it("the listener count is the presence feed's `live` number, not a count of chat connections", () => {
-    const { host, es, done } = render();
-    act(() => es().emit("hello", { you, slowMode: slowOff, recent: [], resumed: false, hidden: [] }));
-    // Not there yet (the field is undefined): no number at all, rather than a guess.
-    expect(q(host, "live-listeners")).toBeNull();
-    done();
-    presence.live = 7;
+  it("the listener count is the presence feed's listening number, not a count of chat connections", () => {
+    // The one count (2026-12-22): everyone playing any show, "N listening now".
+    presence.listening = 7;
+    presence.live = 2;
     const second = render();
     act(() => second.es().emit("hello", { you, slowMode: slowOff, recent: [], resumed: false, hidden: [] }));
-    expect(q(second.host, "live-listeners")!.dataset.live).toBe("7");
-    expect(q(second.host, "live-listeners")!.textContent).toBe("7 listening live");
+    expect(q(second.host, "live-listeners")!.dataset.listening).toBe("7");
+    expect(q(second.host, "live-listeners")!.textContent).toBe("7 listening now");
 
-    // Before the feed's first answer it holds zeros: no count, never "0 listening live"
+    // Before the feed's first answer it holds zeros: no count, never "0 listening now"
     // (2026-12-05, Jackson saw 0 with people on the station).
     presence.loading = true;
-    presence.live = 0;
+    presence.listening = 0;
     const third = render();
     act(() => third.es().emit("hello", { you, slowMode: slowOff, recent: [], resumed: false, hidden: [] }));
     expect(q(third.host, "live-listeners")).toBeNull();
@@ -350,8 +347,9 @@ describe("LiveChat (desktop)", () => {
     // Control: the same zero, answered, is shown.
     const fourth = render();
     act(() => fourth.es().emit("hello", { you, slowMode: slowOff, recent: [], resumed: false, hidden: [] }));
-    expect(q(fourth.host, "live-listeners")!.textContent).toBe("0 listening live");
+    expect(q(fourth.host, "live-listeners")!.textContent).toBe("0 listening now");
     fourth.done();
+    presence.listening = 3;
     // The chat service is never asked how many people are listening.
     expect(fetchMock.mock.calls.filter(([u]) => String(u).includes("health"))).toEqual([]);
     second.done();
@@ -655,16 +653,16 @@ describe("who you are, in one line (2026-10-13)", () => {
 describe("the room, where people decide to speak", () => {
   beforeEach(() => localStorage.clear());
 
-  it("beside the call box: how many are tuned in now, from the one presence feed", () => {
-    // Distinct from online (5) and listening (3), so the right one is read.
+  it("beside the call box: how many are listening now, from the one presence feed", () => {
+    // Distinct from online (5) and live (6), so the right one (listening, 3) is read.
     presence.live = 6;
     const { host, es, done } = render();
     act(() => es().emit("hello", { you, slowMode: slowOff, recent: [], resumed: false, hidden: [] }));
     const count = q(host, "call-box-listeners")!;
     expect(q(host, "composer")!.contains(count)).toBe(true);
-    expect(count.textContent).toBe("6 listening live");
+    expect(count.textContent).toBe("3 listening now");
     expect(count.dataset.presence).toBe("live");
-    expect(count.dataset.live).toBe("6");
+    expect(count.dataset.listening).toBe("3");
     // Said once on a phone: the sheet's header already says it (2026-12-21,
     // "5 listening live" twice in the footer).
     expect(count.className).toMatch(/(^|\s)hidden(\s|$)/);

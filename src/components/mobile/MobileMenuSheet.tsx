@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils/cn";
 import { lockScroll, unlockScroll } from "@/lib/utils/scroll-lock";
 import { useOpenLibraryIntent } from "@/hooks/useOpenLibraryIntent";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
-import { presenceAttrs, type LivePresence } from "@/services/stats/now-feed";
+import { presenceAttrs, listeningNow, type LivePresence } from "@/services/stats/now-feed";
 import { DIAL_LABEL } from "@/lib/look/nav";
 import { REQUEST_LINE_LABEL, REQUEST_LINE_PATH } from "@/lib/live/request-line";
 import { useUiSounds } from "@/hooks/useUiSounds";
@@ -163,12 +163,7 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
                 <span className="w-[24px] flex items-center justify-center">
                   <span className="w-[8px] h-[8px] rounded-full bg-static-green animate-on-air" />
                 </span>
-                <span className="text-static-green">
-                  {presence.online} online
-                  {presence.listening > 0 && (
-                    <span className="text-desert-amber/85"> · {presence.listening} listening</span>
-                  )}
-                </span>
+                <span className="text-static-green">{listeningNow(presence)}</span>
               </button>
               <div className="h-[1px] bg-white/[0.06] mx-3 my-2" />
             </>

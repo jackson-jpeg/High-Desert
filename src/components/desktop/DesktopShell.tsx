@@ -78,7 +78,7 @@ import { moreIntent, withoutMore } from "@/lib/look/more-intent";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { useLiveQuery } from "dexie-react-hooks";
 import { usePresence } from "@/hooks/usePresence";
-import { presenceAttrs } from "@/services/stats/now-feed";
+import { presenceAttrs, listeningNow } from "@/services/stats/now-feed";
 import { useShellMenus } from "@/hooks/useShellMenus";
 import { useTextScalePreference } from "@/hooks/useTextScalePreference";
 import { useUserDataTransfer } from "@/hooks/useUserDataTransfer";
@@ -362,7 +362,7 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
           // because you are looking at it is noise. It shows the same number
           // as every other presence surface — it used to show online − 1,
           // which put a 7 on the tab next to an 8 in the status bar.
-          const showPresence = path === "/stats" && presence.online > 1 && !isActive;
+          const showPresence = path === "/stats" && presence.listening > 0 && !isActive;
           return (
             <button
               key={path}
@@ -394,11 +394,11 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
                   // Beside the icon's top right, never on it (the lead,
                   // 2026-12-21: the "23" sat on the Stats icon).
                   className="hd-tab-badge absolute top-0.5 left-[calc(50%+12px)] md:top-0.5 md:left-auto md:right-1 flex items-center gap-[3px] text-hd-micro text-static-green tabular-nums pointer-events-none"
-                  title={`${presence.online} people online right now`}
+                  title={listeningNow(presence)}
                   {...presenceAttrs("badge", presence)}
                 >
                   <span className="w-[5px] h-[5px] rounded-full bg-static-green animate-on-air" />
-                  {presence.online}
+                  {presence.listening}
                 </span>
               )}
             </button>

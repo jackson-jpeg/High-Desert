@@ -8,7 +8,7 @@ import { StatusBar as Win98StatusBar } from "@/components/win98";
 import { usePlayerStore } from "@/stores/player-store";
 import { db } from "@/db";
 import { listeningStreak } from "@/lib/stats/listens";
-import { presenceAttrs, type LivePresence } from "@/services/stats/now-feed";
+import { presenceAttrs, listeningNow, type LivePresence } from "@/services/stats/now-feed";
 import { MirrorBadge } from "@/components/player/MirrorBadge";
 import { emit, useHdEvent } from "@/lib/events";
 import { useOpenLibraryIntent } from "@/hooks/useOpenLibraryIntent";
@@ -237,20 +237,11 @@ export function StatusBar({ episodeCount, presence, countTimedOut = false, onRet
             <button
               onClick={() => router.push("/stats#on-air")}
               className="flex items-center gap-1.5 cursor-pointer text-hd-10 text-static-green/85 hover:text-static-green transition-colors-fast w-full"
-              title={
-                `${presence.online} ${presence.online === 1 ? "person" : "people"} on the site` +
-                (presence.listening > 0 ? `, ${presence.listening} listening` : "") +
-                ": click to see what they have on"
-              }
+              title={`${listeningNow(presence)}: click to see what they have on`}
               {...presenceAttrs("status-bar", presence)}
             >
               <span className="w-[6px] h-[6px] rounded-full bg-static-green animate-on-air flex-shrink-0" />
-              <span className="tabular-nums">{presence.online} online</span>
-              {presence.listening > 0 && (
-                <span className="text-desert-amber/85 tabular-nums">
-                  · {presence.listening} ▶
-                </span>
-              )}
+              <span className="tabular-nums">{listeningNow(presence)}</span>
             </button>
           ),
           width: "150px",

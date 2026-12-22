@@ -244,7 +244,8 @@ describe("the route mark", () => {
 describe("the tray", () => {
   it("shows the shared presence figure, tagged as a presence surface", () => {
     const tray = q("w98-tray-online")!;
-    expect(tray.textContent).toContain("3");
+    // The one count (2026-12-22): listening, not online.
+    expect(tray.textContent).toBe("1 listening now");
     expect(document.querySelector('[data-presence="taskbar"]')).not.toBeNull();
   });
 });

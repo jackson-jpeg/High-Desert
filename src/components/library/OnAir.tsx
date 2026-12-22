@@ -6,7 +6,7 @@ import { Window } from "@/components/win98";
 import { cn } from "@/lib/utils/cn";
 import { formatAirDate, formatRelativeTime, getShowLabel } from "@/lib/utils/format";
 import { useCommunityNow } from "@/hooks/useCommunityNow";
-import { presenceAttrs } from "@/services/stats/now-feed";
+import { presenceAttrs, listeningNow } from "@/services/stats/now-feed";
 import { useCommunityKeyIndex } from "@/hooks/useCommunityKeyIndex";
 import type { OnAirEntry, RecentPlay } from "@/services/stats/client";
 import { emit } from "@/lib/events";
@@ -165,17 +165,7 @@ export function OnAir() {
             aria-hidden="true"
           />
           <span className="text-hd-caption text-desktop-gray" {...presenceAttrs("on-air", now)}>
-            <strong className="text-static-green tabular-nums font-normal">{online}</strong>
-            {online === 1 ? " person is" : " people are"} in the desert
-            {listening > 0 && (
-              <>
-                {" · "}
-                <strong className="text-desert-amber tabular-nums font-normal">
-                  {listening}
-                </strong>
-                {listening === 1 ? " has" : " have"} the radio on
-              </>
-            )}
+            {listeningNow(now)}
           </span>
         </div>
 

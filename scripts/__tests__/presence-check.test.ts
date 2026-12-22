@@ -12,7 +12,8 @@ const s = (surface: string, online: number, listening: number, poll = "4", shown
   online,
   listening,
   poll,
-  shown: shown ?? (surface === "badge" || surface === "taskbar" ? [online] : [online, listening]),
+  // One count on every surface, "N listening now" (2026-12-22).
+  shown: shown ?? [listening],
 });
 
 describe("judgeSurfaces", () => {
@@ -22,14 +23,14 @@ describe("judgeSurfaces", () => {
   });
 
   it("the screenshot that started this: 8, 10 and a badge of 7 disagree", () => {
-    const r = judgeSurfaces([s("badge", 8, 3, "4", [7]), s("status-bar", 8, 3), s("on-air", 10, 5)]);
+    const r = judgeSurfaces([s("badge", 8, 3, "4", [2]), s("status-bar", 8, 3), s("on-air", 10, 5)]);
     expect(r.verdict).toBe("disagree");
     expect(r.detail).toContain("on-air says 10/5");
-    expect(r.detail).toContain("badge displays [7]");
+    expect(r.detail).toContain("badge displays [2]");
   });
 
   it("a surface whose text differs from its tag is a disagreement", () => {
-    const r = judgeSurfaces([s("status-bar", 8, 3), s("signal-traffic", 8, 3, "4", [10, 5])]);
+    const r = judgeSurfaces([s("status-bar", 8, 3), s("signal-traffic", 8, 3, "4", [8])]);
     expect(r.verdict).toBe("disagree");
   });
 
@@ -37,29 +38,25 @@ describe("judgeSurfaces", () => {
     expect(judgeSurfaces([s("status-bar", 8, 3, "4"), s("on-air", 9, 3, "5")]).verdict).toBe("mid-update");
   });
 
-  it("Win98's taskbar tray shows online alone, as the badge does", () => {
-    expect(judgeSurfaces([s("taskbar", 17, 7), s("status-bar", 17, 7)]).verdict).toBe("agree");
-    // ...and a tray whose number is not the online count still disagrees.
-    expect(judgeSurfaces([s("taskbar", 17, 7, "4", [7]), s("status-bar", 17, 7)]).verdict).toBe("disagree");
+  it("every surface shows the listening count alone, the Live screen included (2026-12-22)", () => {
+    for (const name of ["taskbar", "badge", "listeners", "mobile-sheet", "on-air", "live"]) {
+      expect(judgeSurfaces([s(name, 17, 7), s("status-bar", 17, 7)]).verdict, name).toBe("agree");
+      // ...and one showing the online count instead disagrees.
+      expect(judgeSurfaces([s(name, 17, 7, "4", [17]), s("status-bar", 17, 7)]).verdict, name).toBe("disagree");
+    }
   });
 
-  it("the Listeners panel's \"here now\" is online alone, as the badge is", () => {
-    expect(judgeSurfaces([s("listeners", 18, 9, "4", [18]), s("status-bar", 18, 9)]).verdict).toBe("agree");
-    // ...and a "here now" that is not the online count still disagrees.
-    expect(judgeSurfaces([s("listeners", 18, 9, "4", [9]), s("status-bar", 18, 9)]).verdict).toBe("disagree");
-  });
-
-  it("a live surface (\"6 listening live\") shows its live count, not online/listening", () => {
-    // desktop /library since the On the air now window (2026-11-18): status
-    // FAILed with "live displays [6] but is tagged 20/10".
-    const live = { ...s("live", 20, 10, "4", [6]), live: 6 };
+  it("the Live screen is held to listening, not its station-only tag", () => {
+    // Desktop /library and /live: the station figure (data-live 6) is no longer what it shows.
+    const live = { ...s("live", 20, 10), live: 6 };
     expect(judgeSurfaces([live, s("status-bar", 20, 10)]).verdict).toBe("agree");
-    // ...a live count that is not the tag still disagrees...
-    expect(judgeSurfaces([{ ...live, shown: [7] }, s("status-bar", 20, 10)]).verdict).toBe("disagree");
-    // ...and so does a live surface with no data-live tag at all.
-    expect(judgeSurfaces([{ ...live, live: undefined }, s("status-bar", 20, 10)]).verdict).toBe("disagree");
-    // A live surface still has to agree with the others on online/listening.
+    expect(judgeSurfaces([{ ...live, shown: [6] }, s("status-bar", 20, 10)]).verdict).toBe("disagree");
+    // It still has to agree with the others on the tags.
     expect(judgeSurfaces([{ ...live, online: 21 }, s("status-bar", 20, 10)]).verdict).toBe("disagree");
+  });
+
+  it("zero listening reads as 0, and agrees", () => {
+    expect(judgeSurfaces([s("status-bar", 3, 0), s("badge", 3, 0)]).verdict).toBe("agree");
   });
 
   it("no surfaces is empty, not agreement", () => {

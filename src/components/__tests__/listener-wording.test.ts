@@ -4,9 +4,10 @@ import path from "node:path";
 
 /**
  * One listener number, one name (views plan item 6; the lead for Jackson,
- * 2026-12-17): "listening" is the word for people playing audio, and the
- * station's own count is "N listening live". The old "tuned in now" and
- * "tuned in live" counts are gone from every surface.
+ * 2026-12-17 and 2026-12-22): every surface shows one count, everyone playing
+ * any show, as "N listening now" (listeningNow in now-feed.ts). The station's
+ * own "N listening live", the "online" counts and the old "tuned in" ones are
+ * gone: one visit read 3, 5 and 15 on three screens.
  */
 function sources(dir: string, out: string[] = []): string[] {
   for (const n of readdirSync(dir)) {
@@ -24,8 +25,18 @@ describe("the listener count's wording", () => {
     expect(hits).toEqual([]);
   });
 
-  it("control: the station's count is 'listening live' where it is drawn", () => {
+  it("no component prints a count as 'listening live' or 'N online'", () => {
+    // The traffic chart is history (peaks and averages per hour), not a count of now.
+    const hits = sources("src/components")
+      .filter((p) => !p.endsWith("TrafficChart.tsx"))
+      .filter((p) => /\}(<\/span>)? (listening live|online)\b/.test(readFileSync(p, "utf8")));
+    expect(hits).toEqual([]);
+  });
+
+  it("control: the Live screen's count is listeningNow, the one wording", () => {
     const station = readFileSync("src/components/live/LiveStation.tsx", "utf8");
-    expect(station).toContain("presence.live} listening live");
+    expect(station).toContain("{listeningNow(presence)}");
+    const feed = readFileSync("src/services/stats/now-feed.ts", "utf8");
+    expect(feed).toContain("listening now`");
   });
 });

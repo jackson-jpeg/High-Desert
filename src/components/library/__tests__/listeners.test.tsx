@@ -109,7 +109,7 @@ describe("Listeners panel", () => {
     expect(host.textContent).toContain("listeners since 27 Sep 2026");
     expect(host.textContent).toContain("150 this week");
     expect(host.textContent).toContain("114 came back another day");
-    expect(host.querySelector('[data-presence="listeners"]')?.textContent).toContain("4 here now");
+    expect(host.querySelector('[data-presence="listeners"]')?.textContent).toContain("2 listening now");
   });
 
   it("all time: states on the map by count, the unplaced said once, countries ranked", async () => {

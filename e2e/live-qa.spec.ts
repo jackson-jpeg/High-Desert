@@ -314,10 +314,10 @@ test.describe("tuned in", () => {
     await expect.poll(() => ownLiveState(beats, reloadedAt), { timeout: 30_000 }).toBe("live");
     expect(new Set(beats.slice(reloadedAt).map((b) => b.sessionId)).size).toBe(1);
     expect(beats.slice(reloadedAt)[0].sessionId).not.toBe(beats[0].sessionId);
-    // And the count on screen includes this page too.
+    // And the count on screen includes this page too (the one count, listening, 2026-12-22).
     await expect
       // A phone's one count is the hero's (the Studio box and its count are desktop only, 2026-10-12).
-      .poll(async () => Number(await page.getByTestId(info.project.use.isMobile ? "listen-count" : "live-listeners").first().getAttribute("data-live")), { timeout: 30_000 })
+      .poll(async () => Number(await page.getByTestId(info.project.use.isMobile ? "listen-count" : "live-listeners").first().getAttribute("data-listening")), { timeout: 30_000 })
       .toBeGreaterThanOrEqual(1);
 
     // Leave: said at once by its own beat, not at the next minute's.
@@ -355,7 +355,7 @@ test.describe("tuned in", () => {
     await expect(listen).toContainText("Listen live");
     const hero = page.getByTestId("live-hero");
     await expect(hero.getByTestId("live-now-title").or(hero.getByText("Station break"))).toBeVisible();
-    await expect(page.getByTestId("listen-count")).toHaveText(/^\d+ listening live$/);
+    await expect(page.getByTestId("listen-count")).toHaveText(/^\d+ listening now$/);
     await listen.tap();
     await expect.poll(async () => (await element(page))?.paused === false && ((await element(page))?.currentTime ?? 0) > 0, { timeout: 60_000 }).toBe(true);
     await expect(listen).toHaveCount(0);

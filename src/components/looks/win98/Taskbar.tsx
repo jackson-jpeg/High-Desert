@@ -8,7 +8,7 @@ import { useAppPathname } from "@/hooks/useAppPathname";
 import { cn } from "@/lib/utils/cn";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { usePlayerStore } from "@/stores/player-store";
-import { presenceAttrs, type LivePresence } from "@/services/stats/now-feed";
+import { presenceAttrs, listeningNow, type LivePresence } from "@/services/stats/now-feed";
 import { formatClock, STATUS_TICK_MS } from "@/components/desktop/StatusBar";
 import { isKeyOwnedByTarget } from "@/lib/utils/key-ownership";
 import { StartMenu } from "./StartMenu";
@@ -277,13 +277,13 @@ function Tray({ presence, compact }: { presence: LivePresence; compact: boolean 
     >
       <span
         className="flex items-center gap-1 tabular-nums"
-        title={`${presence.online} online, ${presence.listening} listening`}
+        title={listeningNow(presence)}
         data-testid="w98-tray-online"
         {...presenceAttrs("taskbar", presence)}
       >
         <span className={cn("hd-w98-tray-dot", playing && "hd-w98-tray-dot-on")} aria-hidden="true" />
-        {presence.online}
-        <span className="sr-only"> online</span>
+        {presence.listening}
+        <span className="sr-only"> listening now</span>
       </span>
       {!compact && (
         <button

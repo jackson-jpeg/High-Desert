@@ -126,6 +126,17 @@ export type PresenceSurface = "badge" | "status-bar" | "mobile-sheet" | "on-air"
  * number. `highdesert-status` reads them from the live site and FAILs if two
  * surfaces on one page show different numbers for the same poll.
  */
+/**
+ * The one count a listener sees, on every surface (the lead for Jackson,
+ * 2026-12-22): everyone playing any show right now, worded "N listening
+ * now". Live used to show the station-only figure ("3 listening live") while
+ * More and Stats showed online and listening ("15 online · 5 listening"), and
+ * one visit read three different numbers.
+ */
+export function listeningNow(p: { listening: number; loading?: boolean }): string {
+  return `${p.loading ? "…" : p.listening} listening now`;
+}
+
 export function presenceAttrs(surface: PresenceSurface, p: LivePresence & { live?: number }) {
   return {
     "data-presence": surface,

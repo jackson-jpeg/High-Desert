@@ -164,12 +164,12 @@ describe("presence: one truth on every surface", () => {
       expect(s.getAttribute("data-online"), name!).toBe("8");
       expect(s.getAttribute("data-listening"), name!).toBe("3");
       const shown = numbersIn(s);
-      // The badge and Listeners show online only; every other surface shows both.
-      expect(shown, name!).toEqual(name === "badge" || name === "listeners" ? [8] : [8, 3]);
+      // One count everywhere, "N listening now" (2026-12-22): the feed's listening.
+      expect(shown, name!).toEqual([3]);
     }
   });
 
-  it("the Live screen's count is the same snapshot, on the same poll, with its own live figure", async () => {
+  it("the Live screen's count is the same snapshot, on the same poll, the same listening figure", async () => {
     const at = Date.now();
     const slot = {
       fileHash: "archive:coll:show.mp3", episodeId: "coll--show", title: "Show", airDate: "1997-07-28",
@@ -199,24 +199,24 @@ describe("presence: one truth on every surface", () => {
       expect(live!.getAttribute("data-online")).toBe("8");
       expect(live!.getAttribute("data-listening")).toBe("3");
       expect(live!.getAttribute("data-live")).toBe("2");
-      // What a listener reads: 2 listening live, 8 online.
-      expect(numbersIn(live!)).toEqual([2, 8]);
+      // What a listener reads: 3 listening now, the same count as the status bar.
+      expect(numbersIn(live!)).toEqual([3]);
     } finally {
       useLiveStore.setState({ schedule: null });
     }
   });
 
-  it("the badge stays hidden when the only person here is you", async () => {
-    NOW.online = 1;
+  it("the badge stays hidden while nobody is listening", async () => {
+    NOW.listening = 0;
     try {
       act(() => {
         root.render(<DesktopShell episodeCount={1312}>{null}</DesktopShell>);
       });
       await flush();
-      expect(host.querySelector('[data-presence="status-bar"]')?.getAttribute("data-online")).toBe("1");
+      expect(host.querySelector('[data-presence="status-bar"]')?.getAttribute("data-listening")).toBe("0");
       expect(host.querySelector('[data-presence="badge"]')).toBeNull();
     } finally {
-      NOW.online = 8;
+      NOW.listening = 3;
     }
   });
 });

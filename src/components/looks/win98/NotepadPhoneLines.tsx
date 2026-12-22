@@ -62,7 +62,8 @@ function Notepad({ onClose, chat }: { onClose?: () => void; chat: Chat }) {
   const isMobile = useIsMobile();
   const now = useCommunityNow() as Presence;
   // Before the first answer the feed holds zeros: show no count, never "0".
-  const live = !now.loading && typeof now.live === "number" ? now.live : undefined;
+  // The one count (listeningNow): everyone playing any show, not the station only.
+  const live = !now.loading ? now.listening : undefined;
   const [hideTuneins, toggleTuneins] = useHideTuneins();
   const [wrap, setWrap] = useState(true);
   const [dialog, setDialog] = useState<"name" | "place" | "about" | null>(null);
@@ -224,8 +225,8 @@ function Notepad({ onClose, chat }: { onClose?: () => void; chat: Chat }) {
           </span>
         )}
         {live !== undefined && (
-          <span className="w98-statusbar-panel-dark tabular-nums" data-testid="live-listeners" data-live={live} {...presenceAttrs("live", now)}>
-            {live} listening live
+          <span className="w98-statusbar-panel-dark tabular-nums" data-testid="live-listeners" {...presenceAttrs("live", now)}>
+            {live} listening now
           </span>
         )}
       </div>

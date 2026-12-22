@@ -306,7 +306,8 @@ describe("Phone Lines - Notepad", () => {
   it("shows the shared live count, and Exit only when it can close", () => {
     const onClose = vi.fn();
     mount(onClose);
-    expect(one("live-listeners")!.textContent).toContain("4");
+    // The one count (2026-12-22): listening (2), not live (4).
+    expect(one("live-listeners")!.textContent).toBe("2 listening now");
     act(() => one("notepad-menu-file")!.click());
     const exit = [...container.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((b) => b.textContent?.includes("Exit"));
     act(() => exit!.click());

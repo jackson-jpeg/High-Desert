@@ -26,7 +26,7 @@ import { chatRows, isOwnCall, listRows, shownLine } from "@/lib/live/chat-rows";
 import { followKeys, useFollowLog } from "@/hooks/useFollowLog";
 import { useOpenLibraryIntent } from "@/hooks/useOpenLibraryIntent";
 import { formatAirDate } from "@/lib/utils/format";
-import { presenceAttrs } from "@/services/stats/now-feed";
+import { presenceAttrs, listeningNow } from "@/services/stats/now-feed";
 import { HIDE_TUNEINS_KEY, FIRST_CALL_HINT_KEY, placeProblem, useCallBox, useHideTuneins } from "@/hooks/useCallBox";
 
 // The call box's logic lives in useCallBox (shared with the Win98 look's Notepad).
@@ -91,7 +91,8 @@ function LiveChatView({ chat }: { chat: Chat }) {
   const variant: Variant = isMobile ? "glass" : "w98";
   const now = useCommunityNow() as Presence;
   // Before the first answer the feed holds zeros: show no count, never "0".
-  const live = !now.loading && typeof now.live === "number" ? now.live : undefined;
+  // The one count (listeningNow): everyone playing any show, not the station only.
+  const live = !now.loading ? now.listening : undefined;
   const [hideTuneins, toggleTuneins] = useHideTuneins();
   const inset = useKeyboardInset(isMobile);
   const composerRef = useRef<HTMLFormElement>(null);
@@ -126,9 +127,9 @@ function LiveChatView({ chat }: { chat: Chat }) {
 function ListenerCount({ live }: { live?: number }) {
   if (live === undefined) return null;
   return (
-    <span className="flex items-center gap-1 text-hd-caption text-static-green" data-testid="live-listeners" data-live={live}>
+    <span className="flex items-center gap-1 text-hd-caption text-static-green" data-testid="live-listeners" data-listening={live}>
       <span className="inline-block h-[8px] w-[8px] rounded-full bg-static-green animate-on-air" aria-hidden="true" />
-      {live} listening live
+      {live} listening now
     </span>
   );
 }
@@ -699,7 +700,7 @@ function Composer({
             {...presenceAttrs("live", presence)}
           >
             <span className="inline-block h-[6px] w-[6px] rounded-full bg-static-green animate-on-air" aria-hidden="true" />
-            {presence.live} listening live
+            {listeningNow(presence)}
           </span>
         )}
       </div>

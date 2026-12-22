@@ -233,10 +233,9 @@ describe("Tonight, the logbook, the lost signal", () => {
   });
 
   it("the logbook says the room in a sentence", () => {
-    const say = (a: number, b: number) => logbookLine(a, b).join("");
-    expect(say(15, 5)).toBe("15 people are in the desert, 5 have the radio on");
-    expect(say(1, 1)).toBe("1 person is in the desert, 1 has the radio on");
-    expect(say(3, 0)).toBe("3 people are in the desert, nobody has the radio on");
+    const say = (n: number) => logbookLine(n).join("");
+    expect(say(5)).toBe("5 listening now");
+    expect(say(0)).toBe("0 listening now");
   });
 
   it("the 404 shows the dial sweeping for a station, and both ways back", () => {
@@ -252,6 +251,6 @@ describe("Tonight, the logbook, the lost signal", () => {
     const gate = css.indexOf("@media (prefers-reduced-motion: no-preference)");
     expect(css.slice(0, gate)).not.toMatch(/animation:/);
     for (const m of css.matchAll(/animation:[^;]*?(\d+(?:\.\d+)?)s/g)) expect(Number(m[1])).toBeGreaterThanOrEqual(1);
-    expect(renderToStaticMarkup(createElement("span", null, logbookLine(2, 1).join("")))).not.toContain("—");
+    expect(renderToStaticMarkup(createElement("span", null, logbookLine(1).join("")))).not.toContain("—");
   });
 });

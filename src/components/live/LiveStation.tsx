@@ -22,7 +22,7 @@ import { useIsMobile } from "@/hooks/useMediaQuery";
 import { onAirAt, useLiveSchedule, useStationClock } from "@/hooks/useLiveStation";
 import { useCommunityNow } from "@/hooks/useCommunityNow";
 import { useLiveChat } from "@/hooks/useLiveChat";
-import { presenceAttrs } from "@/services/stats/now-feed";
+import { presenceAttrs, listeningNow } from "@/services/stats/now-feed";
 import { db } from "@/db";
 import { OnAirLamp } from "./OnAirLamp";
 import { KIND_LABEL, ProgramGuide } from "./ProgramGuide";
@@ -299,7 +299,7 @@ function LiveHero({ schedule, look }: { schedule: LiveSchedule; look: Look }) {
   );
 }
 
-/** "12 listening live", from the one presence feed. */
+/** "12 listening now", from the one presence feed (listeningNow). */
 export function HeroCount() {
   const presence = useCommunityNow();
   return (
@@ -309,7 +309,7 @@ export function HeroCount() {
       {...presenceAttrs("live", presence)}
     >
       <span className="w-2 h-2 rounded-full bg-static-green animate-on-air" aria-hidden="true" />
-      {presence.loading ? "…" : presence.live} listening live
+      {listeningNow(presence)}
     </span>
   );
 }
@@ -716,11 +716,7 @@ function Listeners() {
       {...presenceAttrs("live", now)}
     >
       <span className="w-2 h-2 rounded-full bg-static-green animate-on-air" aria-hidden="true" />
-      <span>
-        <span className="text-static-green">{now.loading ? "…" : now.live}</span> listening live
-      </span>
-      <span aria-hidden="true">·</span>
-      <span>{now.loading ? "…" : now.online} online</span>
+      <span>{listeningNow(now)}</span>
     </span>
   );
 }

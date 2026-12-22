@@ -91,7 +91,7 @@ export function SignalTraffic() {
           // sentence, set big in phosphor with a live dot.
           <p className="hd-logbook-now hd-phosphor w98-font text-hd-h3 leading-snug" {...presenceAttrs("signal-traffic", now)}>
             <span className="hd-logbook-dot" aria-hidden="true" />
-            {logbookLine(now.online, now.listening).map((part, i) =>
+            {logbookLine(now.listening).map((part, i) =>
               typeof part === "number" ? (
                 <strong key={i} className="font-bold tabular-nums">
                   {part}
@@ -160,12 +160,10 @@ export function SignalTraffic() {
 }
 
 /**
- * The room in a sentence for the logbook: "15 people are in the desert, 5
- * have the radio on". The numbers stay numbers so they can be set bold.
+ * The room in a sentence for the logbook: "5 listening now", the one count
+ * every surface shows (listeningNow, 2026-12-22). The number stays a number
+ * so it can be set bold.
  */
-export function logbookLine(online: number, listening: number): (string | number)[] {
-  const people: (string | number)[] = online === 1 ? [1, " person is in the desert"] : [online, " people are in the desert"];
-  const radio: (string | number)[] =
-    listening === 0 ? [", nobody has the radio on"] : listening === 1 ? [", ", 1, " has the radio on"] : [", ", listening, " have the radio on"];
-  return [...people, ...radio];
+export function logbookLine(listening: number): (string | number)[] {
+  return [listening, " listening now"];
 }

@@ -38,9 +38,6 @@ const REREADS = 6;
  * @param {{surface: string, online: number, listening: number, live?: number, poll: string, shown: number[]}[]} surfaces
  * @returns {{verdict: "agree" | "disagree" | "mid-update" | "empty", detail: string}}
  */
-/** Surfaces that display the online count alone (Taskbar.tsx's tray, the Stats badge, the Listeners panel's "here now"). */
-const ONLINE_ONLY = new Set(["badge", "taskbar", "listeners"]);
-
 export function judgeSurfaces(surfaces) {
   if (surfaces.length === 0) return { verdict: "empty", detail: "no presence surfaces rendered" };
   const polls = new Set(surfaces.map((s) => s.poll));
@@ -52,13 +49,10 @@ export function judgeSurfaces(surfaces) {
     if (s.online !== first.online || s.listening !== first.listening) {
       problems.push(`${s.surface} says ${s.online}/${s.listening}, ${first.surface} says ${first.online}/${first.listening}`);
     }
-    // What a listener reads: the badge, Win98's taskbar tray and the
-    // Listeners panel show online only; the rest show both.
-    // A "live" surface ("12 listening live": the Live screen, and since
-    // 2026-11-18 the desktop Library's On the air now window) shows its
-    // data-live count alone. One without a data-live tag is a disagreement.
-    const expected =
-      s.surface === "live" ? [s.live ?? NaN] : ONLINE_ONLY.has(s.surface) ? [s.online] : [s.online, s.listening];
+    // What a listener reads: one count on every surface, "N listening now"
+    // (listeningNow, the lead for Jackson, 2026-12-22). The Live screen too:
+    // it no longer shows the station-only figure (data-live).
+    const expected = [s.listening];
     const shown = s.shown.slice(0, expected.length);
     if (shown.length !== expected.length || shown.some((n, i) => n !== expected[i])) {
       problems.push(`${s.surface} displays ${JSON.stringify(s.shown)} but is tagged ${s.online}/${s.listening}`);
@@ -77,8 +71,7 @@ async function readSurfaces(page) {
       const online = Number(el.getAttribute("data-online"));
       const listening = Number(el.getAttribute("data-listening"));
       const liveTag = el.getAttribute("data-live");
-      // Only the numbers the listener reads; "listening" alone is omitted when
-      // zero on some surfaces, which the judge accounts for below.
+      // Only the numbers the listener reads ("0 listening now" included).
       const shown = (el.textContent ?? "").match(/\d+/g)?.map(Number) ?? [];
       return {
         surface: el.getAttribute("data-presence") ?? "?",
@@ -86,8 +79,7 @@ async function readSurfaces(page) {
         listening,
         live: liveTag === null ? undefined : Number(liveTag),
         poll: el.getAttribute("data-presence-poll") ?? "?",
-        shown:
-          el.getAttribute("data-presence") !== "live" && listening === 0 && shown.length === 1 ? [...shown, 0] : shown,
+        shown,
       };
     }),
   );
