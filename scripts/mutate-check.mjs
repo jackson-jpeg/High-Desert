@@ -543,8 +543,8 @@ export const MUTATIONS = [
     id: "more-icons-one-style",
     test: "src/components/mobile/__tests__/menu-icons.test.ts",
     file: "src/components/mobile/MobileMenuSheet.tsx",
-    find: "[\"recent\", \"Recently played\", \"\\u25F7\"]",
-    replace: "[\"recent\", \"Recently played\", \"\\u{1F553}\"]",
+    find: "{\"\\u25CE\"}",
+    replace: "{\"\\u{1F553}\"}",
     why: "More mixed colour emoji calendars and clocks with text glyphs",
   },
   {
@@ -863,8 +863,8 @@ export const MUTATIONS = [
     id: "one-site-start-links",
     test: "src/components/shows/__tests__/one-site.test.tsx",
     file: "src/components/shows/ShowTaskbar.tsx",
-    find: "  { label: \"Topics\", href: \"/topics\", icon: \"help\" },\n",
-    replace: "",
+    find: "  { label: \"Topics\", href: \"/topics\", icon: \"help\" },\n  { label: \"Stats\", href: \"/stats\", icon: \"stats\" },\n",
+    replace: "  { label: \"Stats\", href: \"/stats\", icon: \"stats\" },\n",
     why: "Start lost Topics, which the hidden header linked to: hiding the header lost a way in",
   },
   {
