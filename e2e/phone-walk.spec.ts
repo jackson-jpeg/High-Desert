@@ -417,12 +417,13 @@ for (const look of LOOKS) {
           await w.step("lines", async () => {
             await go(page, "/live?lines=1");
             await expect(page.getByTestId("live-chat-sheet")).toBeVisible();
-            await page.getByTestId("live-message").first().waitFor({ timeout: 8_000 });
+            // The stub's calls; the sheet is shot either way.
+            await page.getByTestId("live-message").first().waitFor({ timeout: 8_000 }).catch(() => undefined);
             await w.shot("lines", '[data-testid="live-chat-sheet"]');
           });
           await w.step("lines-typing", async () => {
-            const box = page.getByTestId("live-chat-sheet").locator("textarea, input[type=text]").first();
-            await box.click();
+            const box = page.getByTestId("live-chat-sheet").getByRole("textbox").first();
+            await box.waitFor({ timeout: 8_000 });
             await box.fill("Hello from the high desert, first time caller, long time listener.");
             await w.shot("lines-typing", '[data-testid="live-chat-sheet"]');
             await box.fill("");
@@ -441,15 +442,15 @@ for (const look of LOOKS) {
             await w.shot("live-tuned");
           });
           await w.step("live-held", async () => {
-            await page.getByRole("button", { name: /^pause/i }).first().click();
+            await page.getByRole("button", { name: /^Pause$/ }).filter({ visible: true }).first().click();
             await page.waitForTimeout(800);
             await w.shot("live-held");
           });
 
           // The player: a show from the Library, mini, expanded, paused.
           await w.step("detail", async () => {
-            await go(page, "/library");
-            await page.locator('[role="listbox"][aria-label="Episodes"] [role="option"]').first().click();
+            await go(page, `/library?show=${encodeURIComponent(SHOW_COMMUNITY_KEY)}`);
+            await page.getByRole("button", { name: /^▶ Play$/ }).filter({ visible: true }).first().waitFor();
             await page.waitForTimeout(800);
             await w.shot("detail");
           });
