@@ -67,7 +67,7 @@ export function TonightView({
         <div className="hd-show-player w98-inset-dark bg-inset-well p-3 mt-4 flex flex-col md:flex-row md:items-center gap-3">
           <Link
             href="/live"
-            className="hd-tonight-tune w98-raised-dark bg-raised-surface w98-font text-hd-h3 text-desert-amber px-5 min-h-[56px] inline-flex items-center justify-center gap-3"
+            className="hd-tonight-tune w98-raised-dark bg-raised-surface w98-font text-hd-title md:text-hd-h3 text-desert-amber px-5 min-h-[56px] w-full md:w-auto whitespace-nowrap inline-flex items-center justify-center gap-3"
           >
             <span aria-hidden="true">▶</span>
             <span>Tune in to the station now</span>

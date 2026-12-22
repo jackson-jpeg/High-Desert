@@ -439,9 +439,11 @@ html[data-look="night"] .hd-tonight-slot {
 /* Tonight's shows are the page's targets on a phone: a whole 44 px row each,
    not a line of text (2026-12-21: 37 and 16 px). */
 @media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
+  /* A block, not a flex box: as flex items the subject, "with Guest" and
+     the date stood in three squeezed columns (2026-12-22 walk). */
   .hd-tonight-show {
-    display: inline-flex;
-    align-items: center;
+    display: block;
     min-height: 44px;
+    padding-block: 12px;
   }
 }

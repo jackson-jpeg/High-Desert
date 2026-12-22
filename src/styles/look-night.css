@@ -850,7 +850,8 @@ html[data-look="night"] {
     border: 0;
     border-bottom: 1px solid var(--cl-line);
     border-radius: 0;
-    background: color-mix(in srgb, var(--hd-midnight) 88%, transparent);
+    /* Near opaque: at 88% the page's text read through it on a phone. */
+    background: color-mix(in srgb, var(--hd-midnight) 97%, transparent);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     position: sticky;

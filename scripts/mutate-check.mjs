@@ -727,8 +727,8 @@ export const MUTATIONS = [
     id: "targets-tonight-shows",
     test: "src/lib/__tests__/phone-targets-sweep.test.ts",
     file: "src/styles/show-pages.css",
-    find: "  .hd-tonight-show {\n    display: inline-flex;\n    align-items: center;\n    min-height: 44px;",
-    replace: "  .hd-tonight-show {\n    display: inline-flex;\n    align-items: center;",
+    find: "  .hd-tonight-show {\n    display: block;\n    min-height: 44px;",
+    replace: "  .hd-tonight-show {\n    display: block;",
     why: "Tonight's show links were 16 to 37 px targets on a phone",
   },
   {

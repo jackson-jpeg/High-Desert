@@ -22,6 +22,8 @@ describe("phone targets, the sweep's last few", () => {
     const at = css.lastIndexOf(".hd-tonight-show {");
     expect(at).toBeGreaterThan(-1);
     expect(css.slice(at, css.indexOf("}", at))).toContain("min-height: 44px;");
+    // A block: as a flex box its subject, guest and date stood in three columns.
+    expect(css.slice(at, css.indexOf("}", at))).toContain("display: block;");
   });
 
   it("links inside a line of text carry a 44 px hit area (the lead, 2026-12-21: zero under 44 px)", () => {
