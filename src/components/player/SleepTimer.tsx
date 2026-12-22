@@ -128,7 +128,7 @@ export function SleepTimer({ variant = "desktop" }: SleepTimerProps) {
         className={cn(
           "bg-inset-well w98-inset-dark text-desktop-gray text-center outline-none tabular-nums",
           isMobile
-            ? "w-[52px] h-[44px] text-hd-16 px-1"
+            ? "w-[64px] h-[44px] text-hd-16 px-1"
             : "w-[36px] h-[18px] text-hd-9 px-0.5",
         )}
         aria-label="Custom sleep timer minutes"
