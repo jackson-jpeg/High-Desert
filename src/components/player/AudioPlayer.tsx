@@ -144,10 +144,12 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Now playing"
+        // It sits inside the phone player's layer, under the tab bar: its
+        // foot stops above the bar, or the bar covers the last row.
         data-player="mobile-expanded"
         tabIndex={-1}
         onKeyDown={mobileTrapKeyDown}
-        className="outline-none fixed inset-0 z-50 bg-midnight/90 backdrop-blur-md flex flex-col pt-[var(--safe-top)] pb-[var(--safe-bottom)]">
+        className="outline-none fixed inset-0 z-50 bg-midnight/90 backdrop-blur-md flex flex-col pt-[var(--safe-top)] pb-[calc(var(--hd-phone-bar)+var(--safe-bottom))]">
         {errorBanner}
 
         {/* Drag handle for swipe-down-to-dismiss */}

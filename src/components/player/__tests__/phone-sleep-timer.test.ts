@@ -43,4 +43,13 @@ describe("the phone player's sleep timer", () => {
     const controls = readFileSync(join(process.cwd(), "src/components/player/PlaybackControls.tsx"), "utf8");
     expect(controls).toContain('<div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">');
   });
+
+  it("the sheet stops above the tab bar, which is drawn over the player's layer", () => {
+    expect(sheet).toContain("pb-[calc(var(--hd-phone-bar)+var(--safe-bottom))]");
+  });
+
+  it("the open presets are brought into view on a phone", () => {
+    const timer = readFileSync(join(process.cwd(), "src/components/player/SleepTimer.tsx"), "utf8");
+    expect(timer).toContain('if (el && isMobile) el.scrollIntoView?.({ block: "nearest" });');
+  });
 });

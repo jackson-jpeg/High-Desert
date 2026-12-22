@@ -77,7 +77,13 @@ export function SleepTimer({ variant = "desktop" }: SleepTimerProps) {
 
   // Open — show presets
   return (
-    <div className={cn(
+    <div
+      // On a phone the presets open below the fold of a short screen:
+      // bring the whole row into view (2026-12-22, 375 x 667).
+      ref={(el) => {
+        if (el && isMobile) el.scrollIntoView?.({ block: "nearest" });
+      }}
+      className={cn(
       "flex items-center gap-1",
       // On a phone the presets take a line of their own and wrap: in the
       // player's row beside shuffle, repeat and speed they ran off a phone.

@@ -580,6 +580,14 @@ export const MUTATIONS = [
     why: "the phone player without its shuffle, repeat, speed and sleep timer row",
   },
   {
+    id: "sleep-timer-sheet-above-bar",
+    test: "src/components/player/__tests__/phone-sleep-timer.test.ts",
+    file: "src/components/player/AudioPlayer.tsx",
+    find: "pb-[calc(var(--hd-phone-bar)+var(--safe-bottom))]",
+    replace: "pb-[var(--safe-bottom)]",
+    why: "the tab bar covered the foot of the phone player, the sleep timer's Close among it",
+  },
+  {
     id: "sleep-timer-presets-wrap",
     test: "src/components/player/__tests__/phone-sleep-timer.test.ts",
     file: "src/components/player/SleepTimer.tsx",
