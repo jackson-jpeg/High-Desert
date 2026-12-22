@@ -1,6 +1,8 @@
 # High Desert: what is next
 
 Kept by the working session. Times are UTC. `## Queue` is the work, top
+- [ ] **Sleep timer (Inbox b684b0a8, waiting on Jackson's tap):** on the tap run `/root/scratch/hd-walk/sleep-deploy.sh` (merge `sleep-timer`, deploy, read back at 390), then `node /root/scratch/hd-walk/chat-reply.mjs` once, then 3 lines to the lead.
+- [ ] **Phone walk fixes (Inbox d958ef89, after release-1300):** branch `phone-walk` (tap-targets + sleep-timer + walk fixes). On approval: full mutation run, then deploy at a quiet hour. Survey: `e2e/phone-walk.spec.ts`; shots in `/root/scratch/hd-walk/{before,after}`.
 first, one line per item (the foreman's format); the dated notes below it are
 the log, newest first. **No deploy window since 2026-11-17 (Jackson): each
 item deploys as soon as its checks pass.**
