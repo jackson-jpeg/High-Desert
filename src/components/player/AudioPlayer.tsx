@@ -29,6 +29,7 @@ import { retryWithPlaySurface } from "@/audio/play-surface";
 import { useLook } from "@/hooks/useLook";
 import { PlayerEmptyState } from "./PlayerEmptyState";
 import { ProcessingSwitches } from "./ProcessingSwitches";
+import { isIOSDevice } from "@/lib/utils/platform";
 
 // Win98's Winamp window (docs/looks.md).
 import { WinampPlayer } from "@/components/looks/win98/WinampPlayer";
@@ -138,6 +139,8 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
 
   // ─── Mobile expanded overlay ───
   if (isMobile && mobileExpanded) {
+    // Client only: the expanded sheet never renders on the server.
+    const ios = isIOSDevice();
     return (
       <div
         ref={mobileExpandedRef}
@@ -149,7 +152,7 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
         data-player="mobile-expanded"
         tabIndex={-1}
         onKeyDown={mobileTrapKeyDown}
-        className="outline-none fixed inset-0 z-50 bg-midnight/90 backdrop-blur-md flex flex-col pt-[var(--safe-top)] pb-[calc(var(--hd-phone-bar)+var(--safe-bottom))]">
+        className="outline-none fixed inset-0 z-50 bg-midnight flex flex-col pt-[var(--safe-top)] pb-[calc(var(--hd-phone-bar)+var(--safe-bottom))]">
         {errorBanner}
 
         {/* Drag handle for swipe-down-to-dismiss */}
@@ -201,8 +204,11 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
              sleep timer's row among them (2026-12-22, "What happened to
              sleep timer feature on playback!?"). */
           <div data-testid="mobile-player-body" className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col justify-center-safe px-6 py-3 gap-6">
-            {/* Oscilloscope: shorter on a short screen, so the controls fit */}
-            <Oscilloscope className="w-full h-[min(200px,22dvh)] shrink-0 rounded" />
+            {/* Oscilloscope: shorter on a short screen, so the controls fit.
+                Not on an iPhone or iPad: Safari drew it as a black box with a
+                flat line while the show played (Jackson's iPhone,
+                2026-12-22); the room goes to the controls. */}
+            {!ios && <Oscilloscope className="w-full h-[min(200px,22dvh)] shrink-0 rounded" />}
 
             {/* Now Playing metadata */}
             <div className="text-center px-4">
@@ -297,7 +303,10 @@ export function AudioPlayer({ className }: AudioPlayerProps) {
             {/* The page's own look (2026-12-21): a Win98 phone got the
                 Night switch's classes, which only Night styles, and its
                 Level read "LevelEvens out quiet guests..." as one line. */}
-            <ProcessingSwitches look={look} layout="rows" />
+            {/* Not on an iPhone or iPad, where Level cannot run: a greyed
+                switch over "Not on iPhone or iPad yet" was a broken button
+                (2026-12-22). */}
+            {!ios && <ProcessingSwitches look={look} layout="rows" />}
 
           </div>
         )}
