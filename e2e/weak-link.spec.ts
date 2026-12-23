@@ -1,0 +1,120 @@
+import { mkdirSync } from "node:fs";
+import { test, expect, type Page } from "./fixtures";
+import { playFromFixtureMirror } from "./fixture-audio";
+
+/**
+ * The station on a phone with a weak mobile signal (feedback, 2026-12-12:
+ * "Doesnt seem to play nice on mobile networks, sounds like a skipping cd").
+ *
+ * Every stall used to end with a seek to the live second, which the element
+ * had not downloaded, so each catch-up was the next stall: a second of sound,
+ * a cut, a jump ahead. Now a catch-up to an undownloaded second is made at
+ * most once in five minutes (COLD_SEEK_GAP_MS, src/audio/live-controller.ts)
+ * and the station plays behind in between.
+ *
+ * The audio is the e2e stack's silent fixture with `?weak=1`
+ * (scripts/e2e-mirror.mjs): bursts of 4 s of audio every 7 s, so the element
+ * really runs dry, in the real browser. The spec counts the element's own
+ * `waiting` (the link was weak: the control) and `seeking` events after the
+ * show first plays. Run it through scripts/live-e2e-stack.mjs (the header of
+ * e2e/live.spec.ts has the commands); `iphone` (E2E_WEBKIT=1) and `mobile`.
+ * Screenshots of the Live screen while it plays behind go to
+ * test-results/weak-link/ (evidence, not baselines).
+ */
+
+const OUT = process.env.WEAK_LINK_OUT ?? "test-results/weak-link";
+mkdirSync(OUT, { recursive: true });
+/** How long the station plays on the weak link. */
+const LISTEN_MS = 60_000;
+
+const CASES = [
+  { look: "win98", scheme: "light", width: 375, height: 667 },
+  { look: "win98", scheme: "light", width: 390, height: 844 },
+  { look: "win98", scheme: "light", width: 430, height: 932 },
+  { look: "win98", scheme: "dark", width: 390, height: 844 },
+  { look: "night", scheme: "light", width: 375, height: 667 },
+  { look: "night", scheme: "light", width: 390, height: 844 },
+  { look: "night", scheme: "light", width: 430, height: 932 },
+  { look: "night", scheme: "dark", width: 390, height: 844 },
+] as const;
+
+/** Find the player's element (detached, never in the DOM) and count its events from its first `playing`. */
+async function installProbe(page: Page) {
+  await page.addInitScript(() => {
+    type Probe = { el: HTMLMediaElement | null; played: boolean; waits: number; seeks: number; firstAt: number };
+    const w = window as unknown as { __hdProbe: Probe };
+    w.__hdProbe = { el: null, played: false, waits: 0, seeks: 0, firstAt: 0 };
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+      const p = w.__hdProbe;
+      if (this.src && /\/mirror\/|archive\.org/.test(this.src) && p.el !== this) {
+        p.el = this;
+        this.addEventListener("playing", () => {
+          if (!p.played) p.firstAt = this.currentTime;
+          p.played = true;
+        });
+        this.addEventListener("waiting", () => {
+          if (p.played) p.waits += 1;
+        });
+        this.addEventListener("seeking", () => {
+          if (p.played) p.seeks += 1;
+        });
+      }
+      return play.call(this);
+    };
+    try {
+      localStorage.setItem("hd-not-counted", "1");
+      localStorage.setItem("hd-milestones-seen", "[2,10,100]");
+      localStorage.setItem("hd-swipe-tip-seen", "1");
+    } catch {
+      /* storage blocked */
+    }
+  });
+}
+
+function probe(page: Page) {
+  return page.evaluate(() => {
+    const p = (window as unknown as { __hdProbe: { el: HTMLMediaElement | null; played: boolean; waits: number; seeks: number; firstAt: number } }).__hdProbe;
+    return { played: p.played, waits: p.waits, seeks: p.seeks, from: p.firstAt, at: p.el?.currentTime ?? 0, paused: p.el?.paused ?? true };
+  });
+}
+
+for (const c of CASES) {
+  test.describe(`weak link, ${c.look} ${c.scheme} ${c.width}`, () => {
+    test.use({ colorScheme: c.scheme });
+
+    test("the station plays behind instead of skipping ahead after every stall", async ({ page, baseURL }, info) => {
+      test.skip(!info.project.use.isMobile, "a phone");
+      test.setTimeout(LISTEN_MS + 120_000);
+      await page.setViewportSize({ width: c.width, height: c.height });
+      const host = new URL(baseURL!).hostname;
+      await page.context().addCookies([{ name: "hd_look", value: c.look, domain: host, path: "/", sameSite: "Lax" }]);
+      await installProbe(page);
+      const served = await playFromFixtureMirror(page, { weak: true });
+
+      await page.goto("/live");
+      await expect(page.getByTestId("live-hero")).toBeVisible({ timeout: 45_000 });
+      await expect(page.locator("#app-loading")).toBeHidden({ timeout: 15_000 });
+      await page.getByTestId("live-tune-in").click();
+      await expect.poll(async () => (await probe(page)).played, { timeout: 30_000 }).toBe(true);
+
+      await page.waitForTimeout(LISTEN_MS);
+      const p = await probe(page);
+      const name = `${info.project.name}-${c.look}-${c.scheme}-${c.width}`;
+      await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: false });
+
+      expect(served.length, "the show came from the stack's weak fixture").toBeGreaterThan(0);
+      expect(served.every((u) => u.includes("weak=1"))).toBe(true);
+      // The control: the link really was weak (the element ran dry, again and again).
+      expect(p.waits, "stalls on the weak link").toBeGreaterThanOrEqual(3);
+      // At most one catch-up to an undownloaded second in the minute; before the
+      // fix it was one per stall.
+      expect(p.seeks, `seeks after ${p.waits} stalls`).toBeLessThanOrEqual(1);
+      // It kept playing: no error, still unpaused, and the show moved on.
+      expect(p.paused).toBe(false);
+      expect(p.at - p.from, "seconds heard").toBeGreaterThan(15);
+      await expect(page.getByRole("alertdialog")).toHaveCount(0);
+      console.log(`[weak-link] ${name}: ${p.waits} stalls, ${p.seeks} seeks, ${Math.round(p.at - p.from)} s heard`);
+    });
+  });
+}

@@ -55,6 +55,16 @@ function parseRange(header, size) {
 const CHUNK = 64 * 1024;
 
 /**
+ * `?weak=1`: a phone on a weak mobile signal (e2e/weak-link.spec.ts). The bytes
+ * come in bursts of WEAK_BURST_SECONDS of audio, then nothing for
+ * WEAK_PAUSE_MS: slower than the show plays, so the element runs dry and
+ * stalls every few seconds, the way a listener's did (feedback, 2026-12-12).
+ */
+export const WEAK_BURST_SECONDS = 4;
+export const WEAK_PAUSE_MS = 7_000;
+const WEAK_BURST_BYTES = Math.round(WEAK_BURST_SECONDS / FRAME_SECONDS) * FRAME_BYTES;
+
+/**
  * Answer a `/mirror/...` request the way nginx's mirror does for a pinned
  * episode: 200 with the length, 206 for a range, 416 for one past the end;
  * GET and HEAD only. `/mirror/manifest` is left to the caller (it 404s here,
@@ -91,6 +101,22 @@ export function serveFixtureMirror(req, res) {
     return;
   }
   let at = start;
+  if (/[?&]weak=1(&|$)/.test(req.url ?? "")) {
+    let timer;
+    const burst = () => {
+      if (at > end) return res.end();
+      const to = Math.min(at + WEAK_BURST_BYTES - 1, end);
+      res.write(fixtureBytes(at, to));
+      at = to + 1;
+      timer = setTimeout(burst, WEAK_PAUSE_MS);
+    };
+    res.on("close", () => {
+      clearTimeout(timer);
+      at = end + 1;
+    });
+    burst();
+    return;
+  }
   const pump = () => {
     while (at <= end) {
       const to = Math.min(at + CHUNK - 1, end);

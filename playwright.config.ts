@@ -65,7 +65,7 @@ export default defineConfig({
       ? [
           {
             name: "iphone",
-            testMatch: /(scroll-gestures|library-phone|live-phone|phone-lines-busy|phone-lines-reach|phone-layout|dsp-render|sleep-timer|phone-sheet-webkit)\.spec\.ts$/,
+            testMatch: /(scroll-gestures|library-phone|live-phone|phone-lines-busy|phone-lines-reach|phone-layout|dsp-render|sleep-timer|phone-sheet-webkit|weak-link)\.spec\.ts$/,
             use: { ...devices["iPhone 13"], viewport: { width: 390, height: 844 } },
           },
           {

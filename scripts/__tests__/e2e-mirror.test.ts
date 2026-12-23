@@ -93,3 +93,31 @@ describe("served like nginx serves a pinned episode", () => {
     expect((await fetch(base, { method: "POST" })).status).toBe(405);
   });
 });
+
+describe("?weak=1: a weak mobile signal (e2e/weak-link.spec.ts)", () => {
+  const { WEAK_BURST_SECONDS, WEAK_PAUSE_MS } = mirror as { WEAK_BURST_SECONDS: number; WEAK_PAUSE_MS: number };
+  const bytesPerSecond = 32_000 / 8;
+
+  it("sends a burst, then nothing for the pause: slower than the show plays", async () => {
+    expect(WEAK_BURST_SECONDS * 1000).toBeLessThan(WEAK_PAUSE_MS);
+    const ctl = new AbortController();
+    const res = await fetch(`${base}?weak=1`, { headers: { range: "bytes=1000-" }, signal: ctl.signal });
+    expect(res.status).toBe(206);
+    const reader = res.body!.getReader();
+    let got = 0;
+    const t0 = Date.now();
+    // Read for a little under one pause: only the first burst arrives.
+    while (Date.now() - t0 < WEAK_PAUSE_MS - 2_000) {
+      const r = await Promise.race([reader.read(), new Promise<null>((ok) => setTimeout(() => ok(null), 250))]);
+      if (r && !r.done) got += r.value.byteLength;
+    }
+    ctl.abort();
+    expect(got).toBeGreaterThan(WEAK_BURST_SECONDS * bytesPerSecond * 0.9);
+    expect(got).toBeLessThan(WEAK_BURST_SECONDS * bytesPerSecond * 1.1);
+  }, 15_000);
+
+  it("without it, the same range comes at once", async () => {
+    const res = await fetch(base, { headers: { range: "bytes=1000-200999" } });
+    expect((await res.arrayBuffer()).byteLength).toBe(200_000);
+  });
+});
