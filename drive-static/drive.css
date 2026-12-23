@@ -1,0 +1,275 @@
+/*
+ * Night Drive (docs/night-drive.md): the canvas, the dash under it, the
+ * captions, "I saw it" and the postcard. Both looks; the drive is its own
+ * world, so it keeps its own type (VT323 and the DSEG segment faces, open
+ * licence, in public/fonts/drive/) and only these --hd-drive-* colours.
+ */
+@font-face { font-family: "VT"; src: url("fonts/vt323.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "DSEG14"; src: url("fonts/dseg14.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "DSEG7"; src: url("fonts/dseg7.woff2") format("woff2"); font-display: block; }
+
+.hd-drive {
+  position: relative;
+  overflow: hidden;
+  background: var(--hd-drive-ground);
+  color: var(--hd-drive-lcd);
+  font-family: "VT", var(--font-mono), monospace;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+.hd-drive-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  cursor: grab;
+}
+
+/* The dash: the radio in the middle, the clock and odometer either side. */
+.hd-drive-dash {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--hd-drive-dash);
+  border-top: 2px solid var(--hd-edge);
+}
+.hd-drive-gauge {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--hd-drive-lcd);
+  opacity: 0.85;
+}
+.hd-drive-gauge:last-child { align-items: flex-end; text-align: right; }
+.hd-drive-seg {
+  font-family: "DSEG7", monospace;
+  font-size: 20px;
+  text-shadow: 0 0 6px var(--hd-drive-lcd-dim);
+}
+.hd-drive-radio {
+  display: grid;
+  grid-template-columns: 44px auto 44px;
+  grid-template-rows: auto auto;
+  align-items: center;
+  justify-items: center;
+  column-gap: 4px;
+}
+.hd-drive-am {
+  font-family: "DSEG14", monospace;
+  font-size: 22px;
+  padding: 4px 8px;
+  background: var(--hd-drive-lcd-dim);
+  border: 1px solid var(--hd-void);
+  box-shadow: inset 0 0 8px var(--hd-void);
+  color: var(--hd-drive-lcd);
+  text-shadow: 0 0 8px var(--hd-drive-lcd);
+  cursor: ns-resize;
+}
+.hd-drive-station {
+  grid-column: 1 / -1;
+  max-width: min(58vw, 340px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 17px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hd-drive-knob {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--hd-edge);
+  background: radial-gradient(circle at 35% 30%, var(--hd-raised), var(--hd-drive-dash) 70%);
+  color: var(--hd-drive-lcd);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 120ms cubic-bezier(.3,.7,.4,1);
+}
+.hd-drive-knob:active { transform: rotate(-24deg) scale(0.96); }
+
+/* Over the road: the controls float in the top corners, out of the thumb's way at the bottom. */
+.hd-drive-top {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+.hd-drive-top > * { pointer-events: auto; }
+.hd-drive-pill {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  border: 1px solid var(--hd-drive-lcd-dim);
+  background: color-mix(in srgb, var(--hd-drive-dash) 78%, transparent);
+  color: var(--hd-drive-lcd);
+  font-family: "VT", monospace;
+  font-size: 20px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  backdrop-filter: blur(2px);
+  transition: background 160ms ease, transform 160ms cubic-bezier(.3,.7,.4,1);
+}
+.hd-drive-pill:hover { background: var(--hd-drive-dash); }
+.hd-drive-pill:active { transform: translateY(1px) scale(0.98); }
+.hd-drive-pill:focus-visible, .hd-drive-knob:focus-visible, .hd-drive-key:focus-visible, .hd-drive-saw:focus-visible {
+  outline: 2px solid var(--hd-drive-lcd);
+  outline-offset: 2px;
+}
+
+/* Turn the key: the one thing on screen until the car starts. */
+.hd-drive-key {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  transform: translate(-50%, -50%);
+  min-height: 56px;
+  padding: 0 28px;
+  border: 2px solid var(--hd-drive-lcd);
+  border-radius: 6px;
+  background: var(--hd-drive-dash);
+  color: var(--hd-drive-lcd);
+  font-family: "VT", monospace;
+  font-size: 30px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--hd-drive-lcd) 35%, transparent);
+  animation: hd-drive-breathe 2.4s ease-in-out infinite;
+}
+.hd-drive.go .hd-drive-key { opacity: 0; pointer-events: none; transition: opacity 400ms ease; }
+@keyframes hd-drive-breathe {
+  50% { box-shadow: 0 0 40px color-mix(in srgb, var(--hd-drive-lcd) 55%, transparent); }
+}
+
+/* The captions: one line, centred over the road, like a subtitle. */
+.hd-drive-cap {
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  width: min(92%, 720px);
+  transform: translate(-50%, 6px);
+  text-align: center;
+  font-size: clamp(22px, 3.4vw, 34px);
+  line-height: 1.15;
+  color: var(--hd-desert-star);
+  text-shadow: 2px 2px 0 var(--hd-void), 0 0 18px var(--hd-void);
+  opacity: 0;
+  transition: opacity 500ms ease, transform 700ms cubic-bezier(.2,.8,.3,1);
+  pointer-events: none;
+}
+.hd-drive-cap.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* I saw it: only while something is there to see. */
+.hd-drive-saw {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, 8px) scale(0.96);
+  min-height: 48px;
+  padding: 0 22px;
+  border: 2px solid var(--hd-drive-ufo);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--hd-drive-dash) 85%, transparent);
+  color: var(--hd-drive-ufo);
+  font-family: "VT", monospace;
+  font-size: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease, transform 420ms cubic-bezier(.2,1.4,.4,1);
+}
+.hd-drive-saw.on { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; cursor: pointer; }
+
+/* The postcard. */
+.hd-drive-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--hd-void) 82%, transparent);
+  animation: hd-drive-in 600ms cubic-bezier(.2,.8,.3,1);
+}
+.hd-drive-card img {
+  max-width: min(92vw, 420px);
+  max-height: 68%;
+  height: auto;
+  box-shadow: 0 18px 50px var(--hd-void);
+  transform: rotate(-1.5deg);
+}
+.hd-drive-card-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+@keyframes hd-drive-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* The screen saver: the whole desk, over everything. */
+.hd-drive-saver {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  cursor: none;
+}
+.hd-drive-saver .hd-drive-top, .hd-drive-saver .hd-drive-key, .hd-drive-saver .hd-drive-knob { display: none; }
+
+/* The preview in Display Properties' little monitor. */
+.hd-drive-preview .hd-drive-dash, .hd-drive-preview .hd-drive-top, .hd-drive-preview .hd-drive-key,
+.hd-drive-preview .hd-drive-cap, .hd-drive-preview .hd-drive-saw { display: none; }
+
+@media (max-width: 420px) {
+  .hd-drive-dash { grid-template-columns: auto 1fr auto; gap: 4px; padding-left: 8px; padding-right: 8px; }
+  .hd-drive-radio { grid-template-columns: 44px auto 44px; }
+  .hd-drive-am { font-size: 18px; padding: 3px 6px; }
+  .hd-drive-seg { font-size: 16px; }
+  .hd-drive-gauge { font-size: 13px; }
+  .hd-drive-station { max-width: 48vw; font-size: 15px; }
+  .hd-drive-pill { font-size: 18px; padding: 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hd-drive-key { animation: none; }
+  .hd-drive-cap, .hd-drive-saw, .hd-drive-card { transition: none; animation: none; }
+}
+
+/* /drive: the drive between the app's bars (the player stays put on a phone). */
+.hd-drive-page {
+  height: calc(100dvh - var(--drive-chrome, 150px));
+  min-height: 420px;
+}
+@media (min-width: 768px) {
+  .hd-drive-page { --drive-chrome: 130px; }
+}
+
+/* A shared night's dare, over the key. */
+.hd-drive-dare {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: min(90%, 640px);
+  transform: translateX(-50%);
+  text-align: center;
+  color: var(--hd-desert-star);
+  text-shadow: 2px 2px 0 var(--hd-void), 0 0 20px var(--hd-void);
+  transition: opacity 500ms ease;
+}
+.hd-drive-dare-head { font-size: clamp(26px, 4.4vw, 42px); line-height: 1.05; margin: 0 0 10px; }
+.hd-drive-dare-sub { font-size: clamp(18px, 2.6vw, 24px); line-height: 1.2; margin: 0; color: var(--hd-drive-lcd); }
+.hd-drive.go .hd-drive-dare { opacity: 0; pointer-events: none; }
+
+/* Display Properties: the monitor with no screen saver picked. */
+.hd-drive-off { background: var(--hd-void); }
