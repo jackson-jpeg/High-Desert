@@ -3,6 +3,7 @@
 Kept by the working session. Times are UTC. `## Queue` is the work, top
 - [x] **Sleep timer + iPhone player (Inbox d3f3ba0e): live 2026-12-22 16:10 UTC as 22484e2**, read back in WebKit + Chromium at 375/390/430, the station reply posted.
 - [ ] **Weak phone signal: no skipping, no false error (Inbox 5914bb3a, APPROVED by Jackson 14:3x UTC 12-23):** branch `weak-banner` (3149cc7, /root/hd-sleep). Ships alone (the lead, 14:37). Changed-from mutations run now (after 19:00 by heavy), then full suite, merge, `deploy.sh`; read back `weak-link.spec.ts` Chromium 8, WebKit 2 (reniced), check:seo and check:csp on production.
+- [ ] **Next, after the weak-signal deploy (the lead, 15:58 UTC 12-23, for Jackson's "rocket ships"): the Win98 screensaver**, branch `screensaver`, behind a switch: a pixel night drive (moon phase, Nye County time, blinking towers, the show on the dash), one porch light per person online (count only), Share this night. Never over a phone's player, never touches playback or the sleep timer, 30 fps and stops hidden, off in one click and remembered, still under reduced motion. Shots 375/390/430, WebKit + Chromium; pictures and branch to the lead; live only on Jackson's tap. Brief: /var/lib/sanger/hub-messages/claude-high-desert-1-2026-12-23T15-44-13-520Z.md
 first, one line per item (the foreman's format); the dated notes below it are
 the log, newest first. **No deploy window since 2026-11-17 (Jackson): each
 item deploys as soon as its checks pass.**
