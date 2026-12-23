@@ -353,7 +353,17 @@ Against the build without the fix (mutation `live-cold-seek-hold`) it failed
 in both: Chromium 3 stalls and 3 jumps, WebKit 13 jumps in the two minutes.
 Playwright's WebKit on Linux is GStreamer, not iOS: it fires no `waiting`
 and reads on from where it began, so it proves the station's logic, not how
-an iPhone loads.
+an iPhone loads. On WebKit the playhead froze after each jump and only a
+jump started it again, so a playhead that stood still across two drift checks
+(`STUCK_CHECKS`) is caught up whatever the hold says: there is no sound to
+skip. WebKit is held to one jump per two checks there (4 or 5 in the two
+minutes, against 13 without the fix).
+
+Seen on the way, not fixed here (the next item): on this weak link the
+watchdog gives up on the start (the failover to the mirror) and the player
+shows "This broadcast isn't coming through" with Retry, while the element goes
+on to play. The build without the fix shows it the same way
+(`/root/scratch/hd-skip/out-control/shots/`).
 
 ## Why the earlier e2e missed all of this
 
