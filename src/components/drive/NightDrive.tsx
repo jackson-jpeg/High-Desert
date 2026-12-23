@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createNightDrive, type NightDrive as Engine } from "@/lib/drive/engine";
-import { sightingAt, sawLine } from "@/lib/drive/sightings";
+import { sightingAt, sawLine, type OnAirAt } from "@/lib/drive/sightings";
+import { locate } from "@/lib/live/schedule";
 import { LIGHT_OFF_LINES, LIGHT_ON_LINES, drivePath, nightHeadline, pickLine } from "@/lib/drive/share";
 import { daylight, localClock, longitudeFromOffset, standardOffset } from "@/lib/drive/sun";
 import { useCommunityNow } from "@/hooks/useCommunityNow";
@@ -30,6 +31,25 @@ import { cn } from "@/lib/utils/cn";
  */
 
 export type DriveMode = "page" | "saver" | "preview";
+
+/** The porch lights: everyone on the site now but you. */
+export function othersOnline(online: number): number {
+  return Math.max(0, Math.round(online) - 1);
+}
+
+/** The mockup's test switches, minus pretend lights: on the site every light is a person. */
+export function siteQuery(search: string): string {
+  const q = new URLSearchParams(search);
+  q.delete("n");
+  return q.toString();
+}
+
+/** The caption as the car starts, true to the count. */
+export function startLine(n: number): string {
+  if (n <= 0) return "Nobody else on the road. Just the voice.";
+  if (n === 1) return "One porch light on tonight. Somebody out there is listening.";
+  return `${n} porch lights on tonight. Every one is somebody listening.`;
+}
 
 const DRIVER_KEY = "hd-drive-id";
 const POLL_MS = 4_000;
@@ -93,6 +113,13 @@ export function NightDrive({ mode, road, onExit, dare, className }: NightDrivePr
     const lon = longitudeFromOffset(standardOffset());
     const serverNow = () => Date.now() + (useLiveStore.getState().clockOffsetMs ?? 0);
     const sound = mode === "page" && uiSoundsSupported();
+    // The station's show at an instant: the same for every driver, whatever each one plays.
+    const stationAt: OnAirAt = (at) => {
+      const g = useLiveStore.getState().schedule?.guide;
+      if (!g?.length) return null;
+      const on = locate(g, at, g[g.length - 1].end);
+      return "slot" in on && on.slot ? { title: on.slot.title, guest: on.slot.guestName } : null;
+    };
     let lineN = Math.floor(Math.random() * 10);
     const d = mode === "preview" ? null : driverId();
     // No 2D canvas (an old browser, a test's DOM): no drive, nothing broken.
@@ -102,8 +129,9 @@ export function NightDrive({ mode, road, onExit, dare, className }: NightDrivePr
       fast: mode === "page" && firstNight(),
       seed: road,
       autostart: mode !== "page",
-      lights: Math.max(1, now.online),
-      query: typeof window !== "undefined" && mode === "page" ? window.location.search : "",
+      // Real lights only: the people here besides you (you are in the car). Never ?n=.
+      lights: othersOnline(now.online),
+      query: typeof window !== "undefined" && mode === "page" ? siteQuery(window.location.search) : "",
       nyeMinutes: () => {
         const c = new Date();
         return c.getHours() * 60 + c.getMinutes();
@@ -111,8 +139,8 @@ export function NightDrive({ mode, road, onExit, dare, className }: NightDrivePr
       daylight: () => daylight(Date.now(), lon),
       clockLabel: () => localClock(Date.now()).label,
       sighting: () => {
-        const s = sightingAt(serverNow());
-        return s ? { key: s.key, kind: s.kind, elapsed: (serverNow() - s.at) / 1000 } : null;
+        const s = sightingAt(serverNow(), stationAt);
+        return s ? { key: s.key, kind: s.kind, elapsed: (serverNow() - s.at) / 1000, onAir: s.onAir } : null;
       },
       soundAllowed: () => sound,
       showTitle: () => showTitleRef.current,
@@ -151,6 +179,7 @@ export function NightDrive({ mode, road, onExit, dare, className }: NightDrivePr
         const p = await fetch(`/api/drive?d=${d}&since=${Date.now()}&saw=${encodeURIComponent(key)}`).then((x) => x.json()).catch(() => null);
         return typeof p?.saw === "number" ? p.saw : ((await r.json()) as { others?: number }).others ?? 0;
       },
+      startLine,
       sawLine,
       lightOn: () => pickLine(LIGHT_ON_LINES, lineN++),
       lightOff: () => pickLine(LIGHT_OFF_LINES, lineN++),
@@ -213,11 +242,12 @@ export function NightDrive({ mode, road, onExit, dare, className }: NightDrivePr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, road, run, restoreVolume]);
 
-  // Presence: one porch light per person here, brighter while they play.
+  // Presence: one porch light per other person here, brighter while they play.
   useEffect(() => {
     if (now.loading) return;
-    engineRef.current?.setPeople(Math.max(1, now.online), now.listening);
-  }, [now.online, now.listening, now.loading]);
+    const mine = usePlayerStore.getState().playing ? 1 : 0;
+    engineRef.current?.setPeople(othersOnline(now.online), Math.max(0, now.listening - mine));
+  }, [now.online, now.listening, now.loading, playing]);
 
   // The screen saver: the first real input goes back to the desk.
   useEffect(() => {
@@ -296,14 +326,6 @@ export function NightDrive({ mode, road, onExit, dare, className }: NightDrivePr
       aria-hidden={mode === "preview" ? true : undefined}
     >
       <canvas data-nd="v" className="hd-drive-canvas" aria-hidden="true" />
-      <div className="hd-drive-top">
-        <button type="button" data-nd="br" className="hd-drive-pill" data-testid="drive-brights">
-          Flash your brights
-        </button>
-        <button type="button" data-nd="pull" className="hd-drive-pill" data-testid="drive-pull">
-          Pull over
-        </button>
-      </div>
       <p data-nd="cap" className="hd-drive-cap" aria-live="polite" data-testid="drive-caption" />
       <button type="button" data-nd="saw" className="hd-drive-saw" tabIndex={-1} data-testid="drive-saw">
         I saw it
@@ -318,6 +340,14 @@ export function NightDrive({ mode, road, onExit, dare, className }: NightDrivePr
         Turn the key
       </button>
       <div data-nd="dash" className="hd-drive-dash">
+        <div className="hd-drive-top">
+          <button type="button" data-nd="br" className="hd-drive-pill" data-testid="drive-brights">
+            Brights
+          </button>
+          <button type="button" data-nd="pull" className="hd-drive-pill" data-testid="drive-pull">
+            Pull over
+          </button>
+        </div>
         <div className="hd-drive-gauge">
           <span data-nd="ck" className="hd-drive-seg" data-testid="drive-clock" />
           <span>

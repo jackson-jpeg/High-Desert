@@ -21,14 +21,43 @@ export const SIGHTING_SECONDS: Record<SightingKind, number> = {
 /** Three an hour. */
 export const PER_HOUR = 3;
 
+/** Long enough for the longest of them: when "I saw it" may be pressed does not depend on which one it is. */
+export const SIGHTING_MAX_MS = Math.max(...Object.values(SIGHTING_SECONDS)) * 1000;
+
+/**
+ * What a show on the station is about, as one of the sightings, from its
+ * title and guest (the lead, 2026-12-23: one sighting an hour ties to what is
+ * on the air). Only words in the catalog's own title and guest, never a guess
+ * at what anyone said; null when nothing matches.
+ */
+const ON_AIR_KINDS: [RegExp, SightingKind][] = [
+  [/\b(ufos?|aliens?|area 51|roswell|abduct\w*|flying saucers?|extraterrestrials?|phoenix lights|disclosure)\b/i, "hover"],
+  [/\b(moon|lunar|nasa|apollo|mars|hale-?bopp)\b/i, "moon"],
+  [/\b(bigfoot|sasquatch|cryptids?|chupacabras?|yeti|mothman|skinwalkers?|shadow people)\b/i, "eyes"],
+  [/\b(ghosts?|haunt\w*|spirits?|poltergeists?|men in black|time travel\w*)\b/i, "man"],
+  [/\b(mel'?s hole|fireballs?|meteors?|comets?|earthquakes?|prophec\w*|nostradamus)\b/i, "fire"],
+  [/\bopen lines?\b/i, "booth"],
+];
+
+export function onAirKind(text: string | null | undefined): SightingKind | null {
+  if (!text) return null;
+  for (const [re, kind] of ON_AIR_KINDS) if (re.test(text)) return kind;
+  return null;
+}
+
+/** The show on the station at an instant: its title (with the guest), or null. */
+export type OnAirAt = (at: number) => { title: string; guest?: string | null } | null;
+
 export interface Sighting {
   /** "2026-12-23T16:1": the hour and which of its three. What "I saw it" names. */
   key: string;
   kind: SightingKind;
   /** Epoch ms it starts. */
   at: number;
-  /** Epoch ms it is over (and "I saw it" closes a little after). */
+  /** Epoch ms it is over (and "I saw it" closes a little after): the same for every kind. */
   ends: number;
+  /** The show on the air it ties to, when it does. */
+  onAir?: string;
 }
 
 function hash(n: number): number {
@@ -38,7 +67,7 @@ function hash(n: number): number {
 }
 
 /** The sightings of the UTC hour that contains `ms`. */
-export function sightingsOfHour(ms: number): Sighting[] {
+export function sightingsOfHour(ms: number, onAirAt?: OnAirAt): Sighting[] {
   const hourStart = Math.floor(ms / 3_600_000) * 3_600_000;
   const hourNo = hourStart / 3_600_000;
   const stamp = new Date(hourStart).toISOString().slice(0, 13);
@@ -47,15 +76,23 @@ export function sightingsOfHour(ms: number): Sighting[] {
     // Each in its own third of the hour, never in its first or last two minutes.
     const third = 20 * 60_000;
     const at = hourStart + i * third + 120_000 + Math.floor(hash(hourNo * 7 + i * 131 + 17) * (third - 240_000));
-    const kind = SIGHTING_KINDS[Math.floor(hash(hourNo * 13 + i * 71 + 5) * SIGHTING_KINDS.length)];
-    out.push({ key: `${stamp}:${i}`, kind, at, ends: at + SIGHTING_SECONDS[kind] * 1000 });
+    let kind: SightingKind = SIGHTING_KINDS[Math.floor(hash(hourNo * 13 + i * 71 + 5) * SIGHTING_KINDS.length)];
+    let onAir: string | undefined;
+    // The middle one of the hour follows the station's show at that second, when it says what it is about.
+    const show = i === 1 && onAirAt ? onAirAt(at) : null;
+    const tied = show ? onAirKind(`${show.title} ${show.guest ?? ""}`) : null;
+    if (show && tied) {
+      kind = tied;
+      onAir = show.title;
+    }
+    out.push({ key: `${stamp}:${i}`, kind, at, ends: at + SIGHTING_MAX_MS, ...(onAir ? { onAir } : {}) });
   }
   return out;
 }
 
 /** The sighting on now, if any. */
-export function sightingAt(ms: number): Sighting | null {
-  return sightingsOfHour(ms).find((s) => ms >= s.at && ms < s.ends) ?? null;
+export function sightingAt(ms: number, onAirAt?: OnAirAt): Sighting | null {
+  return sightingsOfHour(ms, onAirAt).find((s) => ms >= s.at && ms < s.ends) ?? null;
 }
 
 /** The next sighting at or after `ms`. */

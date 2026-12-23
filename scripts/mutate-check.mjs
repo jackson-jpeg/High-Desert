@@ -14036,6 +14036,38 @@ export const MUTATIONS = [
     replace: "  const jStar = n;",
     why: "dawn must come at the listener's own sunrise, not Greenwich's",
   },
+  {
+    id: "drive-real-lights-only",
+    test: "src/lib/drive/__tests__/drive.test.ts",
+    file: "src/components/drive/NightDrive.tsx",
+    find: "  return Math.max(0, Math.round(online) - 1);",
+    replace: "  return Math.max(1, Math.round(online));",
+    why: "a porch light is somebody else listening: the driver alone must see an empty road, never a made-up light (the lead, 2026-12-23)",
+  },
+  {
+    id: "drive-no-pretend-lights",
+    test: "src/lib/drive/__tests__/drive.test.ts",
+    file: "src/components/drive/NightDrive.tsx",
+    find: "  q.delete(\"n\");",
+    replace: "",
+    why: "?n= would put pretend porch lights on the site, each one claimed as a listener",
+  },
+  {
+    id: "drive-onair-tie",
+    test: "src/lib/drive/__tests__/drive.test.ts",
+    file: "src/lib/drive/sightings.ts",
+    find: "    const show = i === 1 && onAirAt ? onAirAt(at) : null;",
+    replace: "    const show = null as { title: string; guest?: string | null } | null;",
+    why: "one sighting an hour ties to the show on the air (the lead, 2026-12-23)",
+  },
+  {
+    id: "drive-saw-window-kind-free",
+    test: "src/lib/drive/__tests__/drive.test.ts",
+    file: "src/lib/drive/sightings.ts",
+    find: "ends: at + SIGHTING_MAX_MS,",
+    replace: "ends: at + SIGHTING_SECONDS[kind] * 1000,",
+    why: "the server judges a press without the schedule: its window must not depend on which sighting the show made it",
+  },
 ];
 
 /**

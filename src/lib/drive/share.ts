@@ -45,7 +45,9 @@ export function drivePath(n: SharedNight): string {
 /** The card's and the page's big line. */
 export function nightHeadline(n: Pick<SharedNight, "lights" | "hour" | "minute">): string {
   const at = clockLabel(n.hour, n.minute);
-  if (n.lights <= 1) return `One porch light was on in the desert at ${at}. It was mine.`;
+  // Lights are the other people on the site (the sharer was in the car).
+  if (n.lights <= 0) return `Nobody else was on the road at ${at}. Just the voice.`;
+  if (n.lights === 1) return `One porch light was on in the desert at ${at}.`;
   return `${n.lights} porch lights were on in the desert at ${at}.`;
 }
 

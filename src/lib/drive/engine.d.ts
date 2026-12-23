@@ -5,6 +5,8 @@ export interface DriveSighting {
   kind: "hover" | "man" | "fire" | "booth" | "moon" | "eyes";
   /** Seconds since it started (a late arrival joins it at the same second). */
   elapsed: number;
+  /** The station's show it ties to, named in its caption. */
+  onAir?: string;
 }
 
 export interface NightDriveOptions {

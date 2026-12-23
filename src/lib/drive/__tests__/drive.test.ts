@@ -83,3 +83,35 @@ describe("dawn at the listener's own sunrise", () => {
     expect(daylight(Date.UTC(2026, 11, 23, 20), -120)).toBe(1);
   });
 });
+
+describe("one sighting an hour ties to the station's show", () => {
+  const hour = Date.UTC(2026, 11, 24, 7);
+  it("the middle one follows a show about it, the same for every driver", () => {
+    const ufo = () => ({ title: "Area 51 and the Lights", guest: "Bob Lazar" });
+    const a = sightingsOfHour(hour, ufo);
+    expect(a[1].kind).toBe("hover");
+    expect(a[1].onAir).toBe("Area 51 and the Lights");
+    expect(a[0].onAir).toBeUndefined();
+    expect(sightingsOfHour(hour + 1_000_000, ufo)).toEqual(a);
+  });
+  it("a show that says nothing matching leaves the sky alone, and the press window never moves", () => {
+    const plain = sightingsOfHour(hour);
+    const other = sightingsOfHour(hour, () => ({ title: "Remote Viewing", guest: null }));
+    expect(other).toEqual(plain);
+    const tied = sightingsOfHour(hour, () => ({ title: "Bigfoot", guest: null }));
+    expect(tied[1].ends).toBe(plain[1].ends);
+    expect(tied[1].key).toBe(plain[1].key);
+  });
+});
+
+describe("real lights only", () => {
+  it("you are in the car, not on a porch; no ?n= on the site", async () => {
+    const { othersOnline, siteQuery, startLine } = await import("@/components/drive/NightDrive");
+    expect(othersOnline(1)).toBe(0);
+    expect(othersOnline(12)).toBe(11);
+    expect(othersOnline(0)).toBe(0);
+    expect(siteQuery("?n=400&seed=7")).toBe("seed=7");
+    expect(startLine(0)).toBe("Nobody else on the road. Just the voice.");
+    expect(nightHeadline({ lights: 0, hour: 2, minute: 13 })).toBe("Nobody else was on the road at 2:13 AM. Just the voice.");
+  });
+});
