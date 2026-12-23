@@ -18,6 +18,7 @@
 @import "../styles/seasons.css";
 /* The desert night behind Win98's windows (DesertNight.tsx, docs/UI-PLAN.md). */
 @import "../styles/desert.css";
+@import "../styles/drive.css";
 /* The ON THE AIR strip, lit (PlayerEmptyState.tsx, docs/UI-PLAN.md). */
 @import "../styles/ticker.css";
 /* Sideways rows fade the edges with more behind them (useScrollEdges.ts). */
@@ -241,6 +242,18 @@
   --hd-desert-tower: #FF3B30;      /* the tower's light */
   --hd-desert-star: #E8EEFF;       /* the stars */
   --hd-desert-moon: #F4EFD8;       /* the moon */
+  --hd-drive-porch: #FFC46B;       /* Night Drive (src/lib/drive/): a porch light, one per listener */
+  --hd-drive-porch-glow: #7A4A1E;  /* the warm halo round a near porch light */
+  --hd-drive-ground: #0B0A0E;      /* the basin floor */
+  --hd-drive-road: #1C1C24;        /* the asphalt */
+  --hd-drive-road-lit: #3A3640;    /* the asphalt in the headlights */
+  --hd-drive-line: #E8C65A;        /* the centre line */
+  --hd-drive-edge: #8A8A96;        /* the edge lines and the posts */
+  --hd-drive-sign: #1F6B3A;        /* a highway sign */
+  --hd-drive-dash: #0A0A0D;        /* the dashboard */
+  --hd-drive-lcd: #FFB347;         /* the radio's display */
+  --hd-drive-lcd-dim: #3A220C;     /* the radio display's unlit segments */
+  --hd-drive-ufo: #9EF0C8;         /* something over the ridge */
 
   /* Era colours (src/lib/era/era.ts, src/styles/era.css, docs/UI-PLAN.md,
      push 3). Bright: text and edges on the dark surfaces (5.5:1 or better on

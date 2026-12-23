@@ -61,6 +61,28 @@ export const PALETTE = {
   eraLate: "#5CC4C9",
   eraDark: "#7FB2F5",
   eraDesert: "#B79BF0",
+  // The desert night (src/components/desktop/DesertNight.tsx) and Night Drive's canvas (src/lib/drive/).
+  desertZenith: "#050914",
+  desertSky: "#0E1A33",
+  desertHorizon: "#2B2A4A",
+  desertGlow: "#5A3A3F",
+  desertFar: "#151B2E",
+  desertNear: "#07090F",
+  desertTower: "#FF3B30",
+  desertStar: "#E8EEFF",
+  desertMoon: "#F4EFD8",
+  drivePorch: "#FFC46B",
+  drivePorchGlow: "#7A4A1E",
+  driveGround: "#0B0A0E",
+  driveRoad: "#1C1C24",
+  driveRoadLit: "#3A3640",
+  driveLine: "#E8C65A",
+  driveEdge: "#8A8A96",
+  driveSign: "#1F6B3A",
+  driveDash: "#0A0A0D",
+  driveLcd: "#FFB347",
+  driveLcdDim: "#3A220C",
+  driveUfo: "#9EF0C8",
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

@@ -83,6 +83,7 @@ import { useTextScalePreference } from "@/hooks/useTextScalePreference";
 import { useUserDataTransfer } from "@/hooks/useUserDataTransfer";
 import { useHdEvent } from "@/lib/events";
 import { useLook } from "@/hooks/useLook";
+import { ScreenSaver } from "@/components/drive/ScreenSaver";
 import { captureInstallPrompt, noteVisit, promptInstall, useDeferredInstall } from "@/services/install/install-prompt";
 
 // Win98's taskbar (docs/looks.md), rendered by the server like the rest.
@@ -137,6 +138,7 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
   const installPrompt = useDeferredInstall();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [displayOpen, setDisplayOpen] = useState(false);
+  const [saverPreview, setSaverPreview] = useState(false);
   // Win98's Run..., Help and Shut Down... from a phone's More sheet.
   const phoneStart = usePhoneStart();
   const handleDisplay = useCallback(() => setDisplayOpen(true), []);
@@ -482,12 +484,21 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
 
       {displayOpen &&
         (look === "win98" ? (
-          <DisplayProperties onClose={() => setDisplayOpen(false)} />
+          <DisplayProperties
+            onClose={() => setDisplayOpen(false)}
+            onPreviewSaver={() => {
+              setDisplayOpen(false);
+              setSaverPreview(true);
+            }}
+          />
         ) : (
           <NightDisplay onClose={() => setDisplayOpen(false)} />
         ))}
 
-      {/* Win98 is the default: a first visit is offered Night, once. */}
+      {/* Night Drive as Win98's screen saver (docs/night-drive.md): desktop only, off unless turned on. */}
+      {look === "win98" && <ScreenSaver forced={saverPreview} onDone={() => setSaverPreview(false)} />}
+
+            {/* Win98 is the default: a first visit is offered Night, once. */}
       {look === "win98" && <NightOffer bottomPx={bottomPadding} />}
 
       {/* Command palette (Ctrl+K / Cmd+K) */}

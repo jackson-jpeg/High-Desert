@@ -2371,3 +2371,11 @@ html[data-look="win98"] .hd-lib-menu {
     height: 0;
   }
 }
+
+/* Display Properties with two tabs (Night Drive switched on): the one not chosen sits lower, unjoined. */
+html[data-look="win98"] .hd-w98-proptab[aria-selected="false"] {
+  top: 3px;
+  border-bottom-color: var(--hd-chrome-lighter);
+  cursor: pointer;
+}
+html[data-look="win98"] button.hd-w98-proptab { font: inherit; color: inherit; }
