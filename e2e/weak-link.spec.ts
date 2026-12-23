@@ -44,9 +44,9 @@ const CASES = [
 /** Find the player's element (detached, never in the DOM) and count its events from its first `playing`. */
 async function installProbe(page: Page) {
   await page.addInitScript(() => {
-    type Probe = { el: HTMLMediaElement | null; played: boolean; waits: number; seeks: number; warm: number; firstAt: number };
+    type Probe = { el: HTMLMediaElement | null; played: boolean; waits: number; seeks: number; warm: number; firstAt: number; heard: number; lastT: number; src: string; settling: boolean };
     const w = window as unknown as { __hdProbe: Probe };
-    w.__hdProbe = { el: null, played: false, waits: 0, seeks: 0, warm: 0, firstAt: 0 };
+    w.__hdProbe = { el: null, played: false, waits: 0, seeks: 0, warm: 0, firstAt: 0, heard: 0, lastT: 0, src: "", settling: false };
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
       const p = w.__hdProbe;
@@ -55,6 +55,20 @@ async function installProbe(page: Page) {
         this.addEventListener("playing", () => {
           if (!p.played) p.firstAt = this.currentTime;
           p.played = true;
+          p.settling = false;
+        });
+        // Seconds heard, summed across shows: the slot can end inside the two
+        // minutes, and the next show starts from 0 (its tune-in jump is not a
+        // skip; it is counted from its own first playing).
+        this.addEventListener("timeupdate", () => {
+          const t = this.currentTime;
+          if (this.src !== p.src) {
+            if (p.src) p.settling = true;
+            p.src = this.src;
+          } else if (p.played && !this.paused && t > p.lastT && t - p.lastT < 2) {
+            p.heard += t - p.lastT;
+          }
+          p.lastT = t;
         });
         this.addEventListener("waiting", () => {
           if (p.played) p.waits += 1;
@@ -62,7 +76,7 @@ async function installProbe(page: Page) {
         // A jump into what the element already holds costs no download and
         // stays allowed ("warm"); one to a second it does not hold is the skip.
         this.addEventListener("seeking", () => {
-          if (!p.played) return;
+          if (!p.played || p.settling || this.src !== p.src) return;
           const t = this.currentTime;
           const r = this.buffered;
           let held = false;
@@ -85,9 +99,9 @@ async function installProbe(page: Page) {
 
 function probe(page: Page) {
   return page.evaluate(() => {
-    type Probe = { el: HTMLMediaElement | null; played: boolean; waits: number; seeks: number; warm: number; firstAt: number };
+    type Probe = { el: HTMLMediaElement | null; played: boolean; waits: number; seeks: number; warm: number; firstAt: number; heard: number; lastT: number; src: string; settling: boolean };
     const p = (window as unknown as { __hdProbe: Probe }).__hdProbe;
-    return { played: p.played, waits: p.waits, seeks: p.seeks, warm: p.warm, from: p.firstAt, at: p.el?.currentTime ?? 0, paused: p.el?.paused ?? true };
+    return { played: p.played, waits: p.waits, seeks: p.seeks, warm: p.warm, heard: p.heard, paused: p.el?.paused ?? true };
   });
 }
 
@@ -129,7 +143,7 @@ for (const c of CASES) {
       const p = await probe(page);
       const name = `${info.project.name}-${c.look}-${c.scheme}-${c.width}`;
       await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: false });
-      console.log(`[weak-link] ${name}: ${p.waits} stalls, ${p.seeks} cold seeks, ${p.warm} warm, ${Math.round(p.at - p.from)} s heard`);
+      console.log(`[weak-link] ${name}: ${p.waits} stalls, ${p.seeks} cold seeks, ${p.warm} warm, ${Math.round(p.heard)} s heard`);
 
       expect(served.length, "the show came from the stack's weak fixture").toBeGreaterThan(0);
       // The control: the link really was weak (the element ran dry, again and again).
@@ -149,7 +163,7 @@ for (const c of CASES) {
       expect(p.seeks, `jumps to undownloaded audio after ${p.waits} stalls`).toBeLessThanOrEqual(most);
       // It kept playing: no error, still unpaused, and the show moved on.
       expect(p.paused).toBe(false);
-      expect(p.at - p.from, "seconds heard").toBeGreaterThan(15);
+      expect(p.heard, "seconds heard").toBeGreaterThan(15);
       await expect(page.getByRole("alertdialog")).toHaveCount(0);
       // Nor its red banner over a show that is playing (the start the watchdog
       // gave up on, then played: "isn't coming through" stayed up, 2026-12-23).
