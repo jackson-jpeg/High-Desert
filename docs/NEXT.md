@@ -2,7 +2,8 @@
 
 Kept by the working session. Times are UTC. `## Queue` is the work, top
 - [x] **Sleep timer + iPhone player (Inbox d3f3ba0e): live 2026-12-22 16:10 UTC as 22484e2**, read back in WebKit + Chromium at 375/390/430, the station reply posted.
-- [ ] **Skipping on a weak mobile signal (feedback 2026-12-12):** branch `mobile-skip` (/root/hd-sleep, 60c246f). Live drift correction to an undownloaded second at most once in 5 min. Chromium weak-link e2e 8/8, control (fix removed) fails in both browsers. Next: WebKit shows a frozen playhead after the one jump, so allow a cold seek when the playhead stood still across 2 checks; test, short WebKit run (2 cases, its WPEWebProcess runs at nice 0), lint, typecheck, suite, push, Approve item.
+- [ ] **Skipping on a weak mobile signal (Inbox 6cd8d515):** branch `mobile-skip` pushed (7ea393b, /root/hd-sleep). Waits for Jackson's tap, after d958ef89, and its own full mutation run once phone-walk's finishes. Deploy like d958ef89; read back `weak-link.spec.ts` in Chromium (8) and WebKit (2, reniced).
+- [ ] **False "isn't coming through" banner on a weak link** (seen in the weak-link e2e, both builds): the watchdog gives up on the start while the element goes on to play. Next item.
 - [ ] **Phone walk fixes + one listener count + www 301 (Inbox d958ef89):** branch `phone-walk` (f6d8f07). Deploy only on Jackson's approval, after the full mutation run is clean: merge, `deploy.sh`, then `bash scripts/install-vhost.sh` (reload, verifies www 301). Read back with `listening-now.spec.ts` (iphone, mobile, desktop) and phone-walk.spec.ts.
 first, one line per item (the foreman's format); the dated notes below it are
 the log, newest first. **No deploy window since 2026-11-17 (Jackson): each
