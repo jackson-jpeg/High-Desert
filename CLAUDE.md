@@ -1766,6 +1766,10 @@ No third-party hosting. Same shape as `sanger-next`.
   batches that skip entries currently blocking someone, and is swept by an unref'd interval —
   never inside a request. nginx adds a coarse outer `limit_req` on the POST stats routes;
   the vhost is versioned at `deploy/nginx/highdesert.conf` and `highdesert-status` WARNs on drift
+  (install it alone with `bash scripts/install-vhost.sh`: `nginx -t`, reload, verify, restore on failure).
+  **www.highdesert.space is a 301 to the bare domain, path and query kept** (2026-12-23, Search
+  Console; `nginx-vhost.test.ts` runs that server block in a real nginx). It was off from 2026-12-01
+  until the www move had carried listeners' data to bare (`docs/sessions/2026-12-01-www-origin.md`)
 - **Presence cap:** one client holds at most `SESSIONS_PER_CLIENT` (10) sessions in the
   online count. Session ids are minted in the browser, so without it "online" and "on air"
   were whatever a script posted. Over the cap a heartbeat is accepted (`{ok: true}`) and not

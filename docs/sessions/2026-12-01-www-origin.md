@@ -22,3 +22,7 @@
 ## Also open
 - `hd-me-page` branch: High Desert's own /_me, waiting for approval to install (sanger-fix-a4 asked).
 - Thursday plan (supporters): `docs/sessions/plan-2026-12-03-supporters.md`; views batches after.
+
+## 2026-12-23: the redirect, deliberately
+- The lead (from Search Console: www served the page itself) asked for a 301 www to bare, path and query kept, shipped inside Inbox d958ef89 so Jackson's tap decides it. The vhost test and mutations changed with it: `nginx-www-301-keeps-path`, `nginx-www-301-not-served`, `nginx-www-80-one-hop` (the old `nginx-www-no-redirect` is gone). Installed with `scripts/install-vhost.sh`.
+- Measured on 2026-12-22 before it: 49 addresses still loaded www pages, 23 of them ran the move. A www browser whose data never moved (no visit since 2026-12-04, or a WebKit hand-off still due) keeps it on www, untouched, but cannot reach it once the redirect is on. Taking the redirect back out restores that, as on 2026-12-01.
