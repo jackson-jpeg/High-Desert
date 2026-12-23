@@ -6647,8 +6647,8 @@ export const MUTATIONS = [
     id: "nginx-own-access-log",
     test: "scripts/__tests__/nginx-vhost.test.ts",
     file: "deploy/nginx/highdesert.conf",
-    find: `    access_log /var/log/nginx/highdesert.access.log;`,
-    replace: `    # access_log /var/log/nginx/highdesert.access.log;`,
+    find: `    # these lines were already written to.\n    access_log /var/log/nginx/highdesert.access.log;`,
+    replace: `    # these lines were already written to.\n    # access_log /var/log/nginx/highdesert.access.log;`,
     why: "in the shared log this site's 5xx and 429 are indistinguishable from every other vhost's",
   },
   {
