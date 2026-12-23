@@ -18,7 +18,9 @@
  * a seek is audible, and small drift is what buffering does. Past it, one quiet
  * `seekEngine()`: no toast, no state churn, no new listen. Never while the
  * element is buffering or a start is unsettled: that correction waits for
- * `playing` (see `correctDrift`).
+ * `playing` (see `correctDrift`). And a seek to a second the element has not
+ * downloaded is made at most once in `COLD_SEEK_GAP_MS`: between, a weak
+ * link plays behind the station rather than skip (`coldSeekAllowed`).
  *
  * ## Following the program
  *
@@ -96,6 +98,18 @@ import { breakInGap, type StationBreak } from "@/lib/live/breaks";
 /** Drift beyond this, in seconds, is corrected with a seek. The owner's number. */
 export const DRIFT_LIMIT_SEC = 2;
 export const DRIFT_CHECK_MS = 10_000;
+/**
+ * A correction to a second the element has not downloaded ("cold") at most this
+ * often; in between, a weak link plays behind the station instead
+ * (`coldSeekAllowed`). A cold seek throws away the buffer and starts a new range
+ * from nothing, so on a phone's flaky network every stall became a jump, and
+ * each jump the next stall: a second of sound, a cut, a skip ahead. A
+ * listener's words for it (feedback, 2026-12-12): "sounds like a skipping cd".
+ * A seek into what is already buffered is instant and stays allowed.
+ */
+export const COLD_SEEK_GAP_MS = 5 * 60_000;
+/** The target must be held this far past itself to count as buffered. */
+const BUFFERED_MARGIN_SEC = 1;
 /** HTMLMediaElement.HAVE_FUTURE_DATA: enough buffered to play on from here. */
 const HAVE_FUTURE_DATA = 3;
 /** While tuned in, re-read the schedule this often (a cheap, frozen read). */
@@ -194,6 +208,27 @@ export function driftCorrection(
   return Math.abs(actualSec - expectedSec) > limitSec ? expectedSec : null;
 }
 
+/** Pure: the element already holds `targetSec` (and a little past it). */
+export function isBufferedAt(buffered: ReadonlyArray<readonly [number, number]>, targetSec: number): boolean {
+  return buffered.some(([a, b]) => targetSec >= a && targetSec + BUFFERED_MARGIN_SEC <= b);
+}
+
+/**
+ * Pure: may a drift correction to `targetSec` seek now? Always into what is
+ * buffered; to a second that is not, only when the last such seek was
+ * `COLD_SEEK_GAP_MS` or more ago (`lastColdAt` null: none yet this tune-in).
+ */
+export function coldSeekAllowed(
+  buffered: ReadonlyArray<readonly [number, number]>,
+  targetSec: number,
+  nowMs: number,
+  lastColdAt: number | null,
+): "warm" | "cold" | "hold" {
+  if (isBufferedAt(buffered, targetSec)) return "warm";
+  if (lastColdAt === null || nowMs - lastColdAt >= COLD_SEEK_GAP_MS) return "cold";
+  return "hold";
+}
+
 /** Pure: seconds into `slot` the station is at `serverNowMs`. */
 export function stationOffsetSec(slot: Pick<ProgramSlot, "start">, serverNowMs: number): number {
   return (serverNowMs - slot.start) / 1000;
@@ -243,6 +278,8 @@ export function createLiveStation(deps: LiveDeps): LiveStation {
   /** True while this module is itself changing the player — not the listener. */
   let transitioning = false;
   let stalled = false;
+  /** When the last drift correction to an unbuffered second was made (local clock). */
+  let lastColdSeekAt: number | null = null;
   let lastClockSync = 0;
   /** Coming back on the air after a reload for a new build: its refusals say so. */
   let afterReload = false;
@@ -501,7 +538,11 @@ export function createLiveStation(deps: LiveDeps): LiveStation {
     const expected = stationOffsetSec(cur, t);
     live().setDrift(st.currentTime - expected);
     const target = driftCorrection(expected, st.currentTime);
-    if (target !== null) seekEngine(target);
+    if (target === null) return;
+    const verdict = coldSeekAllowed(st.buffered, target, now(), lastColdSeekAt);
+    if (verdict === "hold") return;
+    if (verdict === "cold") lastColdSeekAt = now();
+    seekEngine(target);
   }
 
   function startLoops() {
@@ -522,6 +563,7 @@ export function createLiveStation(deps: LiveDeps): LiveStation {
   }
 
   function tuneIn() {
+    lastColdSeekAt = null;
     live().setTuned(true);
     markTuned(true);
     startLoops();
