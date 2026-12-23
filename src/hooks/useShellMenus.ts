@@ -13,6 +13,8 @@ import { TEXT_SCALE_OPTIONS, type TextScaleValue } from "@/hooks/useTextScalePre
 import { useOpenLibraryIntent } from "@/hooks/useOpenLibraryIntent";
 import type { SortMode } from "@/lib/library/filter-episodes";
 import { DIAL_LABEL } from "@/lib/look/nav";
+import { WHATS_NEW_PATH } from "@/lib/whats-new/entries";
+import { useLogNews } from "@/lib/whats-new/seen";
 
 /**
  * What the menus open or toggle. The state behind these stays in the shell,
@@ -82,6 +84,7 @@ export function useShellMenus(actions: ShellMenuActions): Menu[] {
   const router = useRouter();
   const openLibrary = useOpenLibraryIntent();
   const isAdmin = useAdminStore((s) => s.isAdmin);
+  const logNews = useLogNews();
   const logout = useCallback(() => {
     useAdminStore.getState().logout();
     toast.info("Admin mode disabled");
@@ -183,6 +186,7 @@ export function useShellMenus(actions: ShellMenuActions): Menu[] {
           { label: "Install App...", onClick: onInstall },
           { separator: true as const, label: "" },
         ] : []),
+        { label: logNews ? "What's New \u2022" : "What's New", onClick: () => router.push(WHATS_NEW_PATH) },
         { label: "Send Feedback...", onClick: openFeedback },
         { label: "About High Desert", onClick: onAbout },
       ],

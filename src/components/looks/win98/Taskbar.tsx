@@ -1,5 +1,6 @@
 "use client";
 
+import { useLogNews } from "@/lib/whats-new/seen";
 import { openSync } from "@/components/desktop/SyncDialog";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -163,7 +164,8 @@ export function Taskbar({ isAdmin, presence, onAbout, onShortcuts, onSettings, o
     [runAction],
   );
 
-  const items = startMenuItems({ isAdmin, isMobile, tonight, recent, sounds: { supported: sounds.supported, on: sounds.on } });
+  const logNews = useLogNews();
+  const items = startMenuItems({ isAdmin, isMobile, tonight, recent, sounds: { supported: sounds.supported, on: sounds.on }, logNews });
 
   return (
     <div

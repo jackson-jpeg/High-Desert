@@ -1,12 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isLook, LOOK_COOKIE } from "@/lib/look/look";
 import { DIAL_HREF } from "@/lib/look/nav";
+import { WHATS_NEW_PATH } from "@/lib/whats-new/entries";
 
 /**
  * Page requests. The look itself is a rewrite in next.config.ts (see there for
  * why it is not done here); this only:
  *
  *   - sends /radio to the Library's Dial mode, in both looks (src/lib/look/nav.ts);
+ *   - sends /changelog and /patch-notes to the Station Log, /whats-new;
  *   - sends a path that names a look (/night/library) to the page's one URL
  *     (/library), so a look is never a second address for a page;
  *   - removes the owner's preview cookies from before the looks went public: a
@@ -14,10 +16,17 @@ import { DIAL_HREF } from "@/lib/look/nav";
  *     setting could never change it, and its script-readable copy. Only the
  *     server can remove the first.
  */
+/** Other names for /whats-new (the lead, 2026-12-23: a listener looked for patch notes). */
+export const LOG_ALIASES = new Set(["/changelog", "/patch-notes"]);
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/radio") {
     return NextResponse.redirect(new URL(DIAL_HREF, request.url), 308);
+  }
+  // The names people try for a changelog all lead to the Station Log.
+  if (LOG_ALIASES.has(pathname)) {
+    return NextResponse.redirect(new URL(WHATS_NEW_PATH, request.url), 308);
   }
   // A moment has one address, /show/<slug>?t=<seconds>: the page it is
   // rewritten to (next.config.ts) is not a second one.

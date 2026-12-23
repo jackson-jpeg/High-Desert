@@ -10,6 +10,7 @@
 import { PHONE_LINES_HREF } from "@/lib/live/phone-lines";
 import { REQUEST_LINE_LABEL, REQUEST_LINE_PATH } from "@/lib/live/request-line";
 import { libraryIntentHref } from "@/lib/library/intents";
+import { WHATS_NEW_PATH } from "@/lib/whats-new/entries";
 import { SHOW_YEARS, TOP_GUESTS } from "@/lib/shows/start-programs";
 import { eraOfYear, type EraKey } from "@/lib/era/era";
 
@@ -59,6 +60,8 @@ export interface StartItem {
   separatorBefore?: boolean;
   /** A year's era (src/lib/era/era.ts): By Year draws a swatch in its colour. */
   era?: EraKey;
+  /** A quiet dot: something new behind it since this browser last looked (the Station Log). */
+  dot?: boolean;
 }
 
 /** One show on tonight's log, for Tonight's Shows. */
@@ -85,6 +88,8 @@ export interface StartMenuContext {
   recent?: readonly RecentEntry[];
   /** Interface sounds: whether this device can have them, and whether they are on. */
   sounds?: { supported: boolean; on: boolean };
+  /** The Station Log has an entry this browser has not opened (src/lib/whats-new/seen.ts). */
+  logNews?: boolean;
 }
 
 /** How many recent shows Recent Shows lists. */
@@ -152,7 +157,7 @@ export { PHONE_LINES_HREF };
 /** The Library's dial browse mode (an intent another branch builds). */
 export const DIAL_HREF = "/library?view=dial";
 
-export function startMenuItems({ isAdmin, isMobile, tonight, recent, sounds }: StartMenuContext): StartItem[] {
+export function startMenuItems({ isAdmin, isMobile, tonight, recent, sounds, logNews }: StartMenuContext): StartItem[] {
   const items: StartItem[] = [
     { id: "library", label: "Library", accel: "L", icon: "library", action: { kind: "route", href: "/library" } },
     { id: "live", label: "Live", accel: "V", icon: "live", action: { kind: "route", href: "/live" } },
@@ -178,6 +183,8 @@ export function startMenuItems({ isAdmin, isMobile, tonight, recent, sounds }: S
     icon: "settings",
     action: { kind: "submenu", items: settingsItems({ isMobile, sounds }) },
   });
+  // The Station Log: what's new on the site (src/lib/whats-new/entries.ts).
+  items.push({ id: "whats-new", label: "What's New", accel: "W", icon: "about", action: { kind: "route", href: WHATS_NEW_PATH }, ...(logNews ? { dot: true } : {}) });
   items.push(
     { id: "about", label: "About High Desert", accel: "A", icon: "about", action: { kind: "about" } },
     { id: "shortcuts", label: "Shortcuts", accel: "O", icon: "shortcuts", action: { kind: "shortcuts" } },
@@ -196,6 +203,7 @@ export function startMenuItems({ isAdmin, isMobile, tonight, recent, sounds }: S
 export function settingsItems({ isMobile, sounds }: { isMobile: boolean; sounds?: StartMenuContext["sounds"] }): StartItem[] {
   const items: StartItem[] = [
     { id: "display", label: "Display...", accel: "D", icon: "display", action: { kind: "display" } },
+    { id: "settings-whats-new", label: "What's New on the Site", accel: "N", icon: "about", action: { kind: "route", href: WHATS_NEW_PATH } },
   ];
   // Off by default; never offered where the sounds cannot play (iOS).
   if (sounds?.supported) {

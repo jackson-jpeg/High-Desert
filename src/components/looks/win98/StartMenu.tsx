@@ -1,5 +1,6 @@
 "use client";
 
+import { LogDot } from "@/components/whats-new/LogDot";
 import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils/cn";
 import { startMenuKey, submenuOf, type StartItem } from "./start-menu";
@@ -166,6 +167,7 @@ export function StartMenu({
                     <Win98Icon name={item.icon} size={large ? 24 : 20} className="flex-shrink-0" />
                     <span className="truncate flex-1">
                       <AccelLabel label={item.label} accel={item.accel} />
+                      {item.dot && <LogDot />}
                     </span>
                     {sub && (
                       <span aria-hidden="true" className="flex-shrink-0">
@@ -290,6 +292,7 @@ function SubMenu({
           )}
           <span className="truncate">
             <AccelLabel label={item.label} accel={item.accel} />
+            {item.dot && <LogDot />}
           </span>
         </button>
       ))}

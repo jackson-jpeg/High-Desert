@@ -7,6 +7,7 @@ import { showYears, showsYearPath } from "@/lib/shows/archive";
 import { pacificDay } from "@/lib/live/schedule";
 import { tonightPath, tonightSitemapDays } from "@/lib/tonight/tonight";
 import { PRIVACY_EFFECTIVE, PRIVACY_PATH } from "@/lib/privacy/policy";
+import { LOG_LATEST, WHATS_NEW_PATH } from "@/lib/whats-new/entries";
 
 /**
  * Every page Google should index: the app's routes, the archive by year
@@ -58,6 +59,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...[...catalog.guests.values()].map((g) => ({ url: `${base}${guestPath(g.slug)}`, priority: 0.5 })),
     { url: `${base}/request-line`, lastModified: now, changeFrequency: "hourly", priority: 0.7 },
     { url: `${base}/topics`, changeFrequency: "monthly", priority: 0.6 },
+    // The Station Log: its date is its newest entry's (src/lib/whats-new/entries.ts).
+    { url: `${base}${WHATS_NEW_PATH}`, lastModified: new Date(`${LOG_LATEST}T12:00:00Z`), changeFrequency: "weekly", priority: 0.4 },
     // The policy: its date is the day it took effect (src/lib/privacy/policy.ts).
     { url: `${base}${PRIVACY_PATH}`, lastModified: new Date(`${PRIVACY_EFFECTIVE}T00:00:00Z`), changeFrequency: "yearly", priority: 0.2 },
     ...topics.topics.map((t) => ({ url: `${base}${topicPath(t.slug)}`, priority: 0.7 })),
