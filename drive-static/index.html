@@ -62,6 +62,7 @@
       daylight: () => 0,
       clockLabel: clock,
       showTitle: () => null,
+      startLine: (n) => `${n} porch lights on tonight. On the site, each one is somebody listening.`,
       // No other drivers on a static copy: nobody is ever claimed.
       sawLine: (n) => (n <= 0 ? "Nobody else saw it." : n === 1 ? "One other porch saw it too." : `${n} porches saw it too.`),
       lightOn: () => "A porch light comes on, way out.",
