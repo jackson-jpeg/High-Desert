@@ -1,8 +1,10 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import http from "node:http";
+import os from "node:os";
+import { spawn, spawnSync } from "node:child_process";
 import { renderMirrorNginx, PRODUCTION } from "../../services/mirror/lib/nginx.mjs";
 import { STREAMS_PER_ADDRESS, MESSAGES_PER_ADDRESS_MINUTE } from "../../services/live/lib/config.mjs";
 
@@ -209,14 +211,84 @@ describe("nginx vhost — the archive.org outage mirror", () => {
   });
 });
 
-describe("www keeps its own origin (2026-12-01)", () => {
-  // www and bare are different origins, and a listener's library, history and
-  // Listened hours live in the origin's IndexedDB. ba24fc1 sent www to bare
-  // and every www listener's stats looked wiped. Until a one-time move carries
-  // the data across, the 443 server answers www itself.
-  it("serves www.highdesert.space and never redirects it to the bare domain", () => {
-    expect(conf).toMatch(/server_name highdesert\.space www\.highdesert\.space;/);
-    expect(conf).not.toMatch(/www_to_bare|www_bare_host/);
-    expect(conf).not.toMatch(/return 30[178] https:\/\/highdesert\.space/);
+describe("www is a permanent redirect to the bare domain (2026-12-23)", () => {
+  // Search Console found www serving the page itself. The www move (d85bb40,
+  // 80d4f06) has carried www listeners' data to bare since 2026-12-04, so www
+  // now answers with a 301 to bare, path and query kept. Before the move
+  // existed this redirect wiped every www listener's stats (ba24fc1).
+  const servers = () => {
+    const out: string[] = [];
+    for (const m of conf.matchAll(/^server \{/gm)) {
+      let depth = 0;
+      for (let i = m.index! + 7; i < conf.length; i++) {
+        if (conf[i] === "{") depth++;
+        if (conf[i] === "}" && --depth === 0) { out.push(conf.slice(m.index!, i + 1)); break; }
+      }
+    }
+    return out;
+  };
+  const named = (name: string) => servers().filter((b) => new RegExp(`server_name[^;]*\\s${name.replace(/\./g, "\\.")}[\\s;]`).test(b));
+
+  it("443: www has its own server, which only redirects; the app's server answers bare alone", () => {
+    const www443 = named("www.highdesert.space").filter((b) => /listen [^;]*:443 ssl;/.test(b));
+    expect(www443).toHaveLength(1);
+    expect(www443[0]).toMatch(/server_name www\.highdesert\.space;/);
+    expect(www443[0]).toMatch(/return 301 https:\/\/highdesert\.space\$request_uri;/);
+    expect(www443[0]).not.toMatch(/proxy_pass|include \/etc\/nginx\/highdesert-mirror/);
+    const app = servers().filter((b) => /proxy_pass http:\/\/highdesert_app/.test(b));
+    expect(app).toHaveLength(1);
+    expect(app[0]).toMatch(/server_name highdesert\.space;/);
+  });
+
+  it("80: www goes straight to https bare, one hop", () => {
+    const http80 = servers().filter((b) => /listen [^;]*:80;/.test(b));
+    expect(http80).toHaveLength(1);
+    expect(http80[0]).toMatch(/if \(\$host = www\.highdesert\.space\) \{ return 301 https:\/\/highdesert\.space\$request_uri; \}/);
+  });
+
+  // The www server block itself, run in a real nginx on loopback (no TLS: the
+  // redirect is the same on either port), against a control host.
+  const hasNginx = spawnSync("nginx", ["-v"]).status === 0;
+  it.skipIf(!hasNginx && !process.env.CI)("a real nginx answers www with 301 to bare, path and query kept (control: bare is not redirected)", async () => {
+    const www = named("www.highdesert.space").find((b) => /:443 ssl;/.test(b))!;
+    const dir = mkdtempSync(path.join(os.tmpdir(), "hd-www-"));
+    try {
+      const port = 20000 + Math.floor(Math.random() * 20000);
+      const block = www
+        .replace(/^\s*listen [^;]*;\s*$/gm, "")
+        .replace(/^\s*(ssl_[a-z_]+|include|access_log|add_header) [^;]*;\s*$/gm, "")
+        .replace("server {", `server {\n    listen 127.0.0.1:${port};`);
+      const control = `server { listen 127.0.0.1:${port}; server_name highdesert.space; location / { return 200 "app"; } }`;
+      writeFileSync(path.join(dir, "nginx.conf"), `pid ${dir}/nginx.pid; error_log ${dir}/error.log; daemon off;
+events {}
+http { access_log off; client_body_temp_path ${dir}; proxy_temp_path ${dir}; fastcgi_temp_path ${dir}; uwsgi_temp_path ${dir}; scgi_temp_path ${dir};
+${block}
+${control}
+}
+`);
+      const ng = spawn("nginx", ["-p", dir, "-c", path.join(dir, "nginx.conf")], { stdio: "ignore" });
+      try {
+        const get = (host: string, p: string) =>
+          new Promise<{ status: number; location?: string }>((resolve, reject) => {
+            const req = http.get({ host: "127.0.0.1", port, path: p, headers: { host } }, (res) => {
+              res.resume();
+              resolve({ status: res.statusCode!, location: res.headers.location });
+            });
+            req.on("error", reject);
+          });
+        let first: { status: number; location?: string } | null = null;
+        for (let i = 0; i < 50 && !first; i++) {
+          first = await get("www.highdesert.space", "/show/1992-12-12-area-51?t=90&x=a%20b").catch(() => null);
+          if (!first) await new Promise((r) => setTimeout(r, 100));
+        }
+        expect(first).toEqual({ status: 301, location: "https://highdesert.space/show/1992-12-12-area-51?t=90&x=a%20b" });
+        expect(await get("www.highdesert.space", "/")).toEqual({ status: 301, location: "https://highdesert.space/" });
+        expect((await get("highdesert.space", "/library")).status, "control").toBe(200);
+      } finally {
+        ng.kill("SIGTERM");
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
