@@ -2416,8 +2416,8 @@ export const MUTATIONS = [
     id: "dialog-opaque",
     test: "src/components/win98/__tests__/dialog-opaque.test.tsx",
     file: "src/components/win98/Dialog.tsx",
-    find: "<Window onClose={onClose} titleId={titleId} opaque {...windowProps}>",
-    replace: "<Window onClose={onClose} titleId={titleId} {...windowProps}>",
+    find: "<Window onClose={onClose} titleId={titleId} opaque {...windowProps} className=",
+    replace: "<Window onClose={onClose} titleId={titleId} {...windowProps} className=",
     why: "a dialog's body is opaque; the glass let the page read through it",
   },
   {
