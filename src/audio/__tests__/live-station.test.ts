@@ -25,6 +25,8 @@ let seeks: number[];
  * advancing with the clock, as a real one does. jsdom plays nothing.
  */
 let anchor = { pos: 0, at: 0 };
+/** What the element reports as downloaded (`buffered`), in seconds. Empty: nothing ahead. */
+let bufferedRanges: Array<[number, number]> = [];
 let flowing = false;
 function playhead(): number {
   return flowing && !element.paused ? anchor.pos + (Date.now() - anchor.at) / 1000 : anchor.pos;
@@ -131,7 +133,7 @@ const { useAudioPlayer } = await import("@/hooks/useAudioPlayer");
 const { usePlayerStore } = await import("@/stores/player-store");
 const { useProgressStore } = await import("@/stores/progress-store");
 const { useLiveStore } = await import("@/stores/live-store");
-const { createLiveStation, DRIFT_CHECK_MS, TUNED_MARK } = await import("../live-controller");
+const { createLiveStation, COLD_SEEK_GAP_MS, DRIFT_CHECK_MS, TUNED_MARK } = await import("../live-controller");
 const liveSession = await import("../live-session");
 const { __testing: playSessionTesting } = await import("../play-session");
 const engine = await import("@/audio/engine");
@@ -214,6 +216,14 @@ function makeElement(): HTMLAudioElement {
     },
     configurable: true,
   });
+  Object.defineProperty(el, "buffered", {
+    get: () => ({
+      length: bufferedRanges.length,
+      start: (i: number) => bufferedRanges[i][0],
+      end: (i: number) => bufferedRanges[i][1],
+    }),
+    configurable: true,
+  });
   Object.defineProperty(el, "currentTime", {
     get: playhead,
     set: (v: number) => {
@@ -240,6 +250,7 @@ beforeEach(async () => {
   reportPlay.mockClear();
   seeks = [];
   anchor = { pos: 0, at: T0 };
+  bufferedRanges = [];
   flowing = false;
   watching = false;
   refusePlay = false;
@@ -497,6 +508,105 @@ describe("staying in sync", () => {
     }
   });
 
+  /** One stall on a weak link: `ms` with the playhead frozen, then it plays on. */
+  async function weakStall(ms: number) {
+    stall();
+    act(() => {
+      element.dispatchEvent(new Event("waiting"));
+    });
+    await flush(ms);
+    streaming();
+    act(() => {
+      element.dispatchEvent(new Event("playing"));
+    });
+  }
+
+  it("on a weak link, catching up into audio not yet downloaded happens once in 5 minutes; between, it plays behind (feedback 2026-12-12, the skipping cd)", async () => {
+    act(() => station.tuneIn());
+    await flush();
+    streaming();
+    await flush(1_000);
+    seeks = [];
+    // The first stall: one catch-up seek, as before.
+    await weakStall(4_000);
+    expect(seeks).toHaveLength(1);
+    expect(seeks[0]).toBeCloseTo(stationAt(A), 3);
+    // Four more stalls over the next two minutes, each 4 s: no more jumps,
+    // and no ten-second check jumps either. The station plays behind.
+    for (let i = 0; i < 4; i++) {
+      await flush(25_000);
+      await weakStall(4_000);
+    }
+    expect(seeks).toHaveLength(1);
+    expect(stationAt(A) - playhead()).toBeCloseTo(16, 0);
+    expect(useLiveStore.getState().drift).toBeLessThan(-2);
+    // Five minutes after the first jump, the next check catches up once more.
+    await flush(COLD_SEEK_GAP_MS);
+    expect(seeks).toHaveLength(2);
+    expect(stationAt(A) - playhead()).toBeCloseTo(0, 0);
+    expect(usePlayerStore.getState().error).toBeNull();
+  });
+
+  it("a catch-up into what is already downloaded is always made, however often", async () => {
+    act(() => station.tuneIn());
+    await flush();
+    streaming();
+    await flush(1_000);
+    seeks = [];
+    // The element holds the next ten minutes: a seek there costs no new download.
+    bufferedRanges = [[0, stationAt(A) + 600]];
+    for (let i = 0; i < 4; i++) {
+      await weakStall(4_000);
+      await flush(5_000);
+    }
+    expect(seeks).toHaveLength(4);
+    expect(seeks[3]).toBeCloseTo(stationAt(A) - 5, 0);
+  });
+
+  it("a playhead stuck with no `waiting` (data reported, nothing moving) is caught up after two still checks, inside the 5 minutes", async () => {
+    act(() => station.tuneIn());
+    await flush();
+    streaming();
+    await flush(1_000);
+    await weakStall(4_000);
+    seeks = [];
+    // The element still says HAVE_ENOUGH_DATA and fires nothing, but its
+    // playhead stands still (Playwright's WebKit on Linux did this).
+    stall();
+    const frozen = playhead();
+    await flush(DRIFT_CHECK_MS);
+    expect(seeks).toEqual([]);
+    await flush(3 * DRIFT_CHECK_MS);
+    expect(seeks).toHaveLength(1);
+    // To where the station was at that check: well past where it froze.
+    expect(seeks[0] - frozen).toBeGreaterThan(15);
+    expect(seeks[0]).toBeLessThanOrEqual(stationAt(A));
+    // A playhead that moves, merely behind, is left behind as before.
+    streaming();
+    setPlayhead(stationAt(A) - 6);
+    seeks = [];
+    await flush(4 * DRIFT_CHECK_MS);
+    expect(seeks).toEqual([]);
+  });
+
+  it("tuning in again starts with a catch-up allowed", async () => {
+    act(() => station.tuneIn());
+    await flush();
+    streaming();
+    await flush(1_000);
+    await weakStall(4_000);
+    seeks = [];
+    await weakStall(4_000);
+    expect(seeks).toEqual([]);
+    act(() => station.tuneOut());
+    act(() => station.tuneIn());
+    await flush();
+    streaming();
+    seeks = [];
+    await weakStall(4_000);
+    expect(seeks).toHaveLength(1);
+  });
+
   it("does not resync on a `playing` that follows no stall", async () => {
     act(() => station.tuneIn());
     await flush();
@@ -530,6 +640,9 @@ describe("one listen per show", () => {
     await flush();
     streaming();
     expect(reportPlay).toHaveBeenCalledTimes(1);
+    // The whole show downloaded: every one of these corrections is made
+    // (a cold one only once in COLD_SEEK_GAP_MS), so there are seeks to count.
+    bufferedRanges = [[0, 1e6]];
 
     for (let i = 0; i < 4; i++) {
       setPlayhead(stationAt(A) - 10);

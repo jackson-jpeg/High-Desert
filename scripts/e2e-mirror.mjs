@@ -55,6 +55,26 @@ function parseRange(header, size) {
 const CHUNK = 64 * 1024;
 
 /**
+ * `?weak=1`, or the cookie `hd_e2e_weak=1` (which leaves the browser's own
+ * request untouched, Range and all): a phone on a weak mobile signal
+ * (e2e/weak-link.spec.ts). The bytes
+ * come in bursts of WEAK_BURST_SECONDS of audio, then nothing for
+ * WEAK_PAUSE_MS: slower than the show plays, so the element runs dry and
+ * stalls every few seconds, the way a listener's did (feedback, 2026-12-12).
+ */
+export const WEAK_BURST_SECONDS = 4;
+export const WEAK_PAUSE_MS = 7_000;
+const WEAK_BURST_BYTES = Math.round(WEAK_BURST_SECONDS / FRAME_SECONDS) * FRAME_BYTES;
+/**
+ * Each request's first WEAK_HEAD_SECONDS of audio go at once: the show can
+ * start (the listener heard sound, then skips), and only then is the link weak.
+ */
+export const WEAK_HEAD_SECONDS = 8;
+const WEAK_HEAD_BYTES = Math.round(WEAK_HEAD_SECONDS / FRAME_SECONDS) * FRAME_BYTES;
+/** When each file's next weak burst may go (path → epoch ms). */
+const weakNext = new Map();
+
+/**
  * Answer a `/mirror/...` request the way nginx's mirror does for a pinned
  * episode: 200 with the length, 206 for a range, 416 for one past the end;
  * GET and HEAD only. `/mirror/manifest` is left to the caller (it 404s here,
@@ -91,6 +111,36 @@ export function serveFixtureMirror(req, res) {
     return;
   }
   let at = start;
+  if (/[?&]weak=1(&|$)/.test(req.url ?? "") || /(^|;\s*)hd_e2e_weak=1(;|$)/.test(req.headers.cookie ?? "")) {
+    // One pace per file, shared by every request for it: a browser opens new
+    // ranges as it likes (metadata, a seek, a re-request), and a burst per
+    // request would make the link as fast as the browser asks.
+    const path = (req.url ?? "").split("?")[0];
+    let timer;
+    const burst = () => {
+      if (at > end) return res.end();
+      const now = Date.now();
+      const slot = Math.max(now, weakNext.get(path) ?? 0);
+      weakNext.set(path, slot + WEAK_PAUSE_MS);
+      timer = setTimeout(() => {
+        if (at > end) return;
+        const to = Math.min(at + WEAK_BURST_BYTES - 1, end);
+        if (process.env.E2E_MIRROR_LOG) console.log(`[weak] ${path.slice(-24)} ${at}-${to} at ${Date.now() % 1e6}`);
+        res.write(fixtureBytes(at, to));
+        at = to + 1;
+        burst();
+      }, slot - now);
+    };
+    res.on("close", () => {
+      clearTimeout(timer);
+      at = end + 1;
+    });
+    const head = Math.min(start + WEAK_HEAD_BYTES - 1, end);
+    res.write(fixtureBytes(at, head));
+    at = head + 1;
+    burst();
+    return;
+  }
   const pump = () => {
     while (at <= end) {
       const to = Math.min(at + CHUNK - 1, end);

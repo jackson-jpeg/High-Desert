@@ -323,6 +323,48 @@ headed it "From the archive". `isStationNotice()` (`src/services/live/client.ts`
 heads both reasons "From the station", in Night and in Notepad. Mutation
 `station-notice-request-herald`.
 
+## A weak signal: behind, not skipping (2026-12-23)
+
+A listener on a phone (feedback, 2026-12-12): "Doesnt seem to play nice on
+mobile networks, sounds like a skipping cd". Every stall ended with the drift
+correction (`waiting` then `playing`, more than 2 s behind) seeking to the
+live second, which the element had not downloaded: the seek threw the buffer
+away and opened a new range, which stalled, which was corrected again. A
+second of sound, a cut, a jump ahead.
+
+Now a correction to an undownloaded second is made at most once in
+`COLD_SEEK_GAP_MS` (5 minutes) per tune-in; between, the station plays behind.
+One into what the element already holds (`buffered`) is free and always made.
+Tuning in again starts with one allowed. The listener is a few seconds behind
+the room's lines on a weak link, as on a real radio stream, instead of
+hearing skips.
+
+Tests: three in `src/audio/__tests__/live-station.test.ts` ("on a weak
+link…", "a catch-up into what is already downloaded…", "tuning in again…"),
+mutations `live-cold-seek-*` and `engine-buffered-ranges`, and
+`e2e/weak-link.spec.ts`: the e2e stack's fixture mirror in its weak mode (each
+request's first 8 s at once, then 4 s of audio every 7 s, paced per file),
+at 375/390/430 in both looks and dark at 390, in Chromium and WebKit. It
+counts the element's stalls (the control, in Chromium: at least 2) and its
+jumps to audio it did not hold (at most 1 in two minutes). archive.org's audio
+is refused and the player's failover takes the station to `/mirror`; the weak
+mode is a cookie (`hd_e2e_weak=1`), so the element's request is untouched.
+Against the build without the fix (mutation `live-cold-seek-hold`) it failed
+in both: Chromium 3 stalls and 3 jumps, WebKit 13 jumps in the two minutes.
+Playwright's WebKit on Linux is GStreamer, not iOS: it fires no `waiting`
+and reads on from where it began, so it proves the station's logic, not how
+an iPhone loads. On WebKit the playhead froze after each jump and only a
+jump started it again, so a playhead that stood still across two drift checks
+(`STUCK_CHECKS`) is caught up whatever the hold says: there is no sound to
+skip. WebKit is held to one jump per two checks there (4 or 5 in the two
+minutes, against 13 without the fix).
+
+Seen on the way, not fixed here (the next item): on this weak link the
+watchdog gives up on the start (the failover to the mirror) and the player
+shows "This broadcast isn't coming through" with Retry, while the element goes
+on to play. The build without the fix shows it the same way
+(`/root/scratch/hd-skip/out-control/shots/`).
+
 ## Why the earlier e2e missed all of this
 
 - **They asserted on the machinery, not on what a listener sees.**

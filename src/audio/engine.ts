@@ -240,6 +240,8 @@ export interface EngineState {
   src: string;
   /** The show's length in seconds; NaN before metadata. */
   duration: number;
+  /** What the element holds, as [start, end] in the show's seconds (`HTMLMediaElement.buffered`). */
+  buffered: Array<[number, number]>;
 }
 
 export function engineState(): EngineState | null {
@@ -253,7 +255,19 @@ export function engineState(): EngineState | null {
     hasError: a.error != null,
     src: a.currentSrc || a.src,
     duration: showDurationOf(a.src, a.duration),
+    buffered: bufferedOf(a),
   };
+}
+
+/** The element's buffered ranges, in the show's seconds. Empty when it reports none. */
+function bufferedOf(a: HTMLMediaElement): Array<[number, number]> {
+  const out: Array<[number, number]> = [];
+  const r = a.buffered;
+  if (!r) return out;
+  for (let i = 0; i < r.length; i++) {
+    out.push([showTimeOf(a.src, r.start(i)), showTimeOf(a.src, r.end(i))]);
+  }
+  return out;
 }
 
 type EngineEvent = "waiting" | "playing" | "seeked" | "pause" | "play" | "seeking" | "loadstart" | "timeupdate" | "ratechange";
