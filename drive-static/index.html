@@ -25,14 +25,14 @@
 <div id="drive" class="hd-drive" tabindex="0" role="application"
      aria-label="Night Drive. Space turns the key and flashes your brights, comma and period turn the dial.">
   <canvas data-nd="v" class="hd-drive-canvas" aria-hidden="true"></canvas>
-  <div class="hd-drive-top">
-    <button type="button" data-nd="br" class="hd-drive-pill">Flash your brights</button>
-    <button type="button" data-nd="pull" class="hd-drive-pill">Pull over</button>
-  </div>
   <p data-nd="cap" class="hd-drive-cap" aria-live="polite"></p>
   <button type="button" data-nd="saw" class="hd-drive-saw" tabindex="-1">I saw it</button>
   <button type="button" data-nd="go" class="hd-drive-key">Turn the key</button>
   <div data-nd="dash" class="hd-drive-dash">
+    <div class="hd-drive-top">
+      <button type="button" data-nd="br" class="hd-drive-pill">Brights</button>
+      <button type="button" data-nd="pull" class="hd-drive-pill">Pull over</button>
+    </div>
     <div class="hd-drive-gauge"><span data-nd="ck" class="hd-drive-seg"></span><span><span data-nd="lg">0</span> seen</span></div>
     <div class="hd-drive-radio">
       <button type="button" data-nd="dn" class="hd-drive-knob" aria-label="Tune down">◂</button>

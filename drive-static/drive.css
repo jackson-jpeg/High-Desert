@@ -100,18 +100,13 @@
 }
 .hd-drive-knob:active { transform: rotate(-24deg) scale(0.96); }
 
-/* Over the road: the controls float in the top corners, out of the thumb's way at the bottom. */
+/* Brights and Pull over: a row along the top of the dash, either side of the dial, never on the mirror (the lead, 2026-12-23). */
 .hd-drive-top {
-  position: absolute;
-  top: calc(10px + env(safe-area-inset-top, 0px));
-  left: 10px;
-  right: 10px;
+  grid-column: 1 / -1;
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  pointer-events: none;
 }
-.hd-drive-top > * { pointer-events: auto; }
 .hd-drive-pill {
   min-height: 44px;
   padding: 0 16px;
@@ -152,6 +147,7 @@
   box-shadow: 0 0 24px color-mix(in srgb, var(--hd-drive-lcd) 35%, transparent);
   animation: hd-drive-breathe 2.4s ease-in-out infinite;
 }
+.hd-drive-key { white-space: nowrap; }
 .hd-drive.go .hd-drive-key { opacity: 0; pointer-events: none; transition: opacity 400ms ease; }
 @keyframes hd-drive-breathe {
   50% { box-shadow: 0 0 40px color-mix(in srgb, var(--hd-drive-lcd) 55%, transparent); }
@@ -194,6 +190,8 @@
   transition: opacity 300ms ease, transform 420ms cubic-bezier(.2,1.4,.4,1);
 }
 .hd-drive-saw.on { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; cursor: pointer; }
+/* Out of sight 4 s ago: it fades, and a tap now is too late. */
+.hd-drive-saw.on.fade { opacity: 0; transform: translate(-50%, 4px) scale(0.98); transition: opacity 1.2s ease, transform 1.2s ease; }
 
 /* The postcard. */
 .hd-drive-card {

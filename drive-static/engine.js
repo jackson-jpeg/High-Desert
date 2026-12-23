@@ -206,12 +206,14 @@ const EV={
  moon:{d:9,log:'Something crossed the moon. Red light on the front.',sky(t){const a=(t-1)/6.4;if(a<0||a>1)return;const x=moonX+(a-.5)*W*.62,y=moonY+(a-.5)*-9+Math.sin(a*16)*1.1;const b=(X,Y)=>{const d=Math.hypot(X-moonX,Y-moonY)<moonR;put(X,Y,d?14:3,d?13:3,d?18:6)};for(let i=0;i<4;i++){const X=x-4-i*4,Y=y+i*.35;b(X,Y);b(X+1,Y);b(X+2,Y);b(X+2,Y-1);b(X,Y+1);b(X+2,Y+1)}for(let i=0;i<6;i++){b(x-21-i,y+1);b(x-21-i,y+2)}b(x-24,y);b(x-25,y);b(x-26,y-1);b(x-26,y);const k=.75+.25*Math.sin(t*9);glow(x,y-1,4,[255,40,24],.9*k);put(x,y-1,255,70,50)}},
  eyes:{d:10,log:'Eyes on the shoulder. Too tall.',start(){eyesAt={s:pos+130,on:1}},step(t){if(eyesAt&&t>2.6&&t<3.2)eyesAt.on=0;if(eyesAt&&t>=3.2&&!eyesAt.m){eyesAt.m=1;eyesAt.s=pos+118;eyesAt.on=1}if(eyesAt&&t>5.4)eyesAt.on=(t*5|0)%7?1:0;if(t>7.0)eyesAt.on=0},end(){eyesAt=null}}
 };
+/* When each one is out of sight: I saw it stays 4 s past this, then fades (the lead, 2026-12-23). */
+const VIS={hover:9.5,man:9,fire:2.8,booth:8.7,moon:7.4,eyes:7};
 let ring=0;const base=['hover','man','fire','booth','moon','eyes'];
 let ORD=base.slice(store.v%6).concat(base.slice(0,store.v%6));if(Q.get('ev'))ORD=Q.get('ev').split(',').concat(ORD);
 const saw=$('#saw');
 function begin(kk,key,t0){const k=kk||ORD[evI%ORD.length];evI++;ev=Object.assign(Object.create(EV[k]),{k,key:key||null,t:t0||0,shown:false,done:false});ev.start&&ev.start();if(A){N.wo.frequency.setTargetAtTime(['hover','moon'].includes(k)?520:250,A.currentTime,1.4);to(N.wt.gain,k=='booth'?0:.022,.8)}}
-function ended(){ev.end&&ev.end();green=0;to(N.wt&&N.wt.gain,0,.4);if(!ev.done){saw.classList.remove('on');saw.tabIndex=-1;say('Nobody will believe you anyway.',2.6)}ev=null;nextEv=T+(evI<2?11:9.5)}
-function iSaw(){if(!ev||ev.done||!ev.shown)return;ev.done=true;const t=clk(),rec={t,s:ev.log,n:0},key=ev.key;seen.push(rec);saw.classList.remove('on');saw.tabIndex=-1;say(`${t}. ${ev.log}`,4.6);
+function ended(){ev.end&&ev.end();green=0;to(N.wt&&N.wt.gain,0,.4);if(!ev.done){saw.classList.remove('on','fade');saw.tabIndex=-1;say('Nobody will believe you anyway.',2.6)}ev=null;nextEv=T+(evI<2?11:9.5)}
+function iSaw(){if(ev&&ev.gone&&!ev.done){ev.done=true;saw.classList.remove('on','fade');saw.tabIndex=-1;say('Too late. Nobody will believe you.',3);return}if(!ev||ev.done||!ev.shown)return;ev.done=true;const t=clk(),rec={t,s:ev.log,n:0},key=ev.key;seen.push(rec);saw.classList.remove('on');saw.tabIndex=-1;say(`${t}. ${ev.log}`,4.6);
   const tell=n=>{n=Math.max(0,n|0);rec.n=n;const who=porch.filter(p=>p.on>.5).sort(()=>R()-.5).slice(0,n);after(1.1,()=>{who.forEach((p,i)=>after(i*.12,()=>{p.fl=.9;bell(p.i,p.lat/500,.06)}))});after(4.7,()=>say(opts.sawLine(n),3.2))};
   if(key&&opts.onSaw)opts.onSaw(key).then(tell,()=>tell(0));else tell(0);dash()}
 function clk(){if(!FAST)return opts.clockLabel();const m=(clockM|0)%1440,h=(m/60|0)%12||12;return h+':'+String(m%60).padStart(2,'0')+' AM'}
@@ -252,7 +254,7 @@ function step(dt){T+=dt;mt+=dt;for(let i=0;i<later.length;i++)if(later[i][0]<=T)
     if((FAST?clockM>96:T>420)&&!tailOn){tailOn=true;tailT=T}
     if(FAST?clockM>=357.5:(dawn>.95&&dawnPrev<=.95&&T>30)){pull()}}
   if(porch.some(p=>p.gone&&p.on<=.002))porch=porch.filter(p=>!(p.gone&&p.on<=.002));
-  if(ev){ev.t+=dt;ev.step&&ev.step(ev.t);if(!ev.shown&&ev.t>(ev.show||2.2)){ev.shown=true;saw.classList.add('on');saw.tabIndex=0}if(ev.t>ev.d)ended()}
+  if(ev){ev.t+=dt;ev.step&&ev.step(ev.t);if(!ev.shown&&ev.t>(ev.show||2.2)){ev.shown=true;saw.classList.remove('fade');saw.classList.add('on');saw.tabIndex=0}if(ev.shown&&!ev.gone&&!ev.done&&ev.t>(VIS[ev.k]??ev.d)+4){ev.gone=1;saw.classList.add('fade');after(1.2,()=>{if(ev&&ev.gone){saw.classList.remove('on','fade');saw.tabIndex=-1}})}if(ev.t>ev.d)ended()}
   if(!RM&&Math.random()<dt*(starUp>.5?.35:.05)&&dawn<.2)meteors.push({x:Math.random(),y:Math.random()*.4,dx:(Math.random()-.5)*.5,dy:.12+Math.random()*.2,d:.5+Math.random()*.5,t:0,n:24});for(const m of meteors)m.t+=dt;meteors=meteors.filter(m=>m.t<m.d);
   if(A){const k=v/V;to(N.road.g,.5*k,.2);to(N.wind.g,.035*k+(mode==='stop'?.02:0),.3);to(N.grav.g,(carLat>4&&v>1?.16*Math.min(1,k*1.4):0),.08);to(N.eng.gain,engine*(.2+.16*k),.15);N.eo.frequency.setTargetAtTime(34+k*30,A.currentTime,.2);to(N.rb.gain,(engine||mode==='key'?.62:0),.25);if(mode==='stop'&&!engine&&dawn<.6&&T>cT){cT=T+.62+Math.random()*.3;const p=Math.random()*1.6-.8;for(let i=0;i<4;i++)tone(4300+Math.random()*60,.035,.022,{at:i*.055,pan:p})}}
   radio(dt)}
@@ -273,7 +275,7 @@ function closeCard(){opts.onCardClose&&opts.onCardClose()}
 /* ---------- the road between drivers (High Desert) ---------- */
 let dawnPrev=0,farLights=[],lastFlash=-99,drivers=0,heard=false,lastKey=null;
 function MILES(){return FAST?clockM:(store.mi||0)}
-function realEvents(){if(ev||busy||dawn>.6)return;const s=opts.sighting&&opts.sighting();if(!s||s.key===lastKey)return;lastKey=s.key;if(s.elapsed>8)return;begin(s.kind,s.key,s.elapsed)}
+function realEvents(){if(ev||busy||dawn>.6)return;const s=opts.sighting&&opts.sighting();if(!s||s.key===lastKey)return;lastKey=s.key;if(s.elapsed>8)return;begin(s.kind,s.key,s.elapsed);if(s.onAir)ev.log=`${ev.log} On the radio: ${s.onAir}.`}
 function remoteFlash(){farLights.push({t0:T+.1,z:150+R()*120});if(T-lastFlash<8){heard=true;after(.9,()=>say('Somebody out there flashed back.',3.6))}else after(.6,()=>say('Headlights, way out. Somebody else is driving tonight.',3.6))}
 function setPeople(n,playing){n=Math.max(0,Math.min(400,n|0));const live=porch.filter(p=>!p.gone);
   if(mode==='park'&&T<1.5){LIT=n;porch=Array.from({length:n},(_,i)=>mkPorch(i,true));}
