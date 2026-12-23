@@ -9055,8 +9055,8 @@ export const MUTATIONS = [
     id: "live-cold-seek-reset",
     test: "src/audio/__tests__/live-station.test.ts",
     file: "src/audio/live-controller.ts",
-    find: "    lastColdSeekAt = null;\n    live().setTuned(true);",
-    replace: "    live().setTuned(true);",
+    find: "    lastColdSeekAt = null;\n    lastCheckPos = null;",
+    replace: "    lastCheckPos = null;",
     why: "tuning in again carried the last tune-in's hold and played behind from the start",
   },
   {
