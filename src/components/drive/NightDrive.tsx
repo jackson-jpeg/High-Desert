@@ -95,6 +95,9 @@ export function NightDrive({ mode, road, onExit, dare, className }: NightDrivePr
     const sound = mode === "page" && uiSoundsSupported();
     let lineN = Math.floor(Math.random() * 10);
     const d = mode === "preview" ? null : driverId();
+    // No 2D canvas (an old browser, a test's DOM): no drive, nothing broken.
+    const probe = root.querySelector("canvas");
+    if (!probe || !probe.getContext("2d")) return;
     const eng = createNightDrive(root, {
       fast: mode === "page" && firstNight(),
       seed: road,

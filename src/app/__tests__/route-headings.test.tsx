@@ -77,6 +77,9 @@ const catalog = (await import("../../../public/seed/library.json")).default as R
 await db.episodes.bulkAdd(catalog.slice(0, 5).map((r) => toEpisodeRow(r, Date.now())) as never[]);
 
 const DESKTOP = path.resolve(import.meta.dirname, "../[look]/(desktop)");
+// Night Drive ships behind a flag (src/lib/drive/flag.ts); off, /drive is a 404. Its heading is checked as it will ship.
+vi.mock("@/lib/drive/flag", () => ({ NIGHT_DRIVE_ON: true }));
+
 const ROUTES = readdirSync(DESKTOP).filter((d) => statSync(path.join(DESKTOP, d)).isDirectory());
 // Spelled as globs, not template imports: Vite turns `../[look]/${route}` into
 // a glob of its own, where `[look]` is a character class, not a folder.
