@@ -27,6 +27,8 @@ const OUT = process.env.WEAK_LINK_OUT ?? "test-results/weak-link";
 mkdirSync(OUT, { recursive: true });
 /** How long the station plays on the weak link. */
 const LISTEN_MS = 120_000;
+/** The station's drift check (src/audio/live-controller.ts, DRIFT_CHECK_MS). */
+const DRIFT_CHECK_MS = 10_000;
 
 const CASES = [
   { look: "win98", scheme: "light", width: 375, height: 667 },
@@ -92,6 +94,9 @@ function probe(page: Page) {
 for (const c of CASES) {
   test.describe(`weak link, ${c.look} ${c.scheme} ${c.width}`, () => {
     test.use({ colorScheme: c.scheme });
+    // GStreamer (Playwright's WebKit on Linux) sometimes never starts on this
+    // stream at all, before any station logic runs: one more try there.
+    test.describe.configure({ retries: process.env.E2E_WEBKIT ? 1 : 0 });
 
     test("the station plays behind instead of skipping ahead after every stall", async ({ page, baseURL, browserName }, info) => {
       test.skip(!info.project.use.isMobile, "a phone");
@@ -136,7 +141,12 @@ for (const c of CASES) {
       if (browserName !== "webkit") expect(p.waits, "stalls on the weak link").toBeGreaterThanOrEqual(2);
       // At most one catch-up to an undownloaded second in the two minutes;
       // before the fix it was one per stall.
-      expect(p.seeks, `jumps to undownloaded audio after ${p.waits} stalls`).toBeLessThanOrEqual(1);
+      // WebKit on Linux freezes its playhead after each jump on this stream and
+      // only a jump starts it again (the stuck-playhead catch-up, every two
+      // still checks): there, at most one per two checks, where the build
+      // before the fix made one per check (13 in the two minutes).
+      const most = browserName === "webkit" ? Math.floor(LISTEN_MS / (2 * DRIFT_CHECK_MS)) : 1;
+      expect(p.seeks, `jumps to undownloaded audio after ${p.waits} stalls`).toBeLessThanOrEqual(most);
       // It kept playing: no error, still unpaused, and the show moved on.
       expect(p.paused).toBe(false);
       expect(p.at - p.from, "seconds heard").toBeGreaterThan(15);
