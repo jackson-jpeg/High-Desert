@@ -4,6 +4,11 @@
 
 **Live:** [highdesert.space](https://highdesert.space) | **Repo:** `jackson-jpeg/High-Desert`
 
+**Jackson stays anonymous on highdesert.space** (Jackson, 2026-12-23, via the lead).
+Anything said there comes from the station: an admin station notice in the phone lines
+(`/live-api/admin/notice`, "From the station"), never a caller, and never his name, his
+town or "I", on the site, in the chat or in What's New.
+
 ## Quick Start
 
 ```bash
