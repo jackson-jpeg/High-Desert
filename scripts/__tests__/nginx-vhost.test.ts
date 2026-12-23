@@ -32,6 +32,19 @@ function location(spec: string): string | null {
   return null;
 }
 
+/** Every top-level `server {…}` block, braces balanced. */
+const servers = () => {
+  const out: string[] = [];
+  for (const m of conf.matchAll(/^server \{/gm)) {
+    let depth = 0;
+    for (let i = m.index! + 7; i < conf.length; i++) {
+      if (conf[i] === "{") depth++;
+      if (conf[i] === "}" && --depth === 0) { out.push(conf.slice(m.index!, i + 1)); break; }
+    }
+  }
+  return out;
+};
+
 function allLocations(): string[] {
   return [...conf.matchAll(/location\s+([^{]+)\{/g)].map((m) => m[1].trim());
 }
@@ -149,7 +162,8 @@ describe("nginx vhost — the phone lines (/live-api/)", () => {
   });
 
   it("the HTTPS server keeps its own access log, so this site's 5xx and 429 are countable", () => {
-    const https = conf.slice(conf.indexOf("listen 187.77.218.14:443"), conf.indexOf("# HTTP"));
+    // The app's server (www's redirect server has a log line too; it does not count).
+    const https = servers().find((b) => /proxy_pass http:\/\/highdesert_app/.test(b))!;
     expect(https).toMatch(/\n\s*access_log\s+\/var\/log\/nginx\/highdesert\.access\.log;/);
   });
 
@@ -216,17 +230,6 @@ describe("www is a permanent redirect to the bare domain (2026-12-23)", () => {
   // 80d4f06) has carried www listeners' data to bare since 2026-12-04, so www
   // now answers with a 301 to bare, path and query kept. Before the move
   // existed this redirect wiped every www listener's stats (ba24fc1).
-  const servers = () => {
-    const out: string[] = [];
-    for (const m of conf.matchAll(/^server \{/gm)) {
-      let depth = 0;
-      for (let i = m.index! + 7; i < conf.length; i++) {
-        if (conf[i] === "{") depth++;
-        if (conf[i] === "}" && --depth === 0) { out.push(conf.slice(m.index!, i + 1)); break; }
-      }
-    }
-    return out;
-  };
   const named = (name: string) => servers().filter((b) => new RegExp(`server_name[^;]*\\s${name.replace(/\./g, "\\.")}[\\s;]`).test(b));
 
   it("443: www has its own server, which only redirects; the app's server answers bare alone", () => {
