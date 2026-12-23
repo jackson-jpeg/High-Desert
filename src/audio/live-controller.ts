@@ -108,6 +108,13 @@ export const DRIFT_CHECK_MS = 10_000;
  * A seek into what is already buffered is instant and stays allowed.
  */
 export const COLD_SEEK_GAP_MS = 5 * 60_000;
+/**
+ * A playhead that has not moved across this many drift checks while unpaused
+ * is stuck, not stalling: there is no sound to skip, and a seek (a new
+ * request) is how it gets going again, so the hold does not apply. Some
+ * engines fire no `waiting` for it (Playwright's WebKit on Linux, 2026-12-23).
+ */
+export const STUCK_CHECKS = 2;
 /** The target must be held this far past itself to count as buffered. */
 const BUFFERED_MARGIN_SEC = 1;
 /** HTMLMediaElement.HAVE_FUTURE_DATA: enough buffered to play on from here. */
@@ -280,6 +287,9 @@ export function createLiveStation(deps: LiveDeps): LiveStation {
   let stalled = false;
   /** When the last drift correction to an unbuffered second was made (local clock). */
   let lastColdSeekAt: number | null = null;
+  /** The playhead at the last ten-second check, and how many checks in a row it stood still. */
+  let lastCheckPos: number | null = null;
+  let stillChecks = 0;
   let lastClockSync = 0;
   /** Coming back on the air after a reload for a new build: its refusals say so. */
   let afterReload = false;
@@ -539,8 +549,14 @@ export function createLiveStation(deps: LiveDeps): LiveStation {
     live().setDrift(st.currentTime - expected);
     const target = driftCorrection(expected, st.currentTime);
     if (target === null) return;
-    const verdict = coldSeekAllowed(st.buffered, target, now(), lastColdSeekAt);
+    if (!atPlaying) {
+      stillChecks = lastCheckPos !== null && Math.abs(st.currentTime - lastCheckPos) < 0.5 ? stillChecks + 1 : 0;
+      lastCheckPos = st.currentTime;
+    }
+    const stuck = stillChecks >= STUCK_CHECKS;
+    const verdict = coldSeekAllowed(st.buffered, target, now(), stuck ? null : lastColdSeekAt);
     if (verdict === "hold") return;
+    if (stuck) stillChecks = 0;
     if (verdict === "cold") lastColdSeekAt = now();
     seekEngine(target);
   }
@@ -564,6 +580,8 @@ export function createLiveStation(deps: LiveDeps): LiveStation {
 
   function tuneIn() {
     lastColdSeekAt = null;
+    lastCheckPos = null;
+    stillChecks = 0;
     live().setTuned(true);
     markTuned(true);
     startLoops();

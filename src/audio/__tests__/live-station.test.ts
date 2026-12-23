@@ -563,6 +563,32 @@ describe("staying in sync", () => {
     expect(seeks[3]).toBeCloseTo(stationAt(A) - 5, 0);
   });
 
+  it("a playhead stuck with no `waiting` (data reported, nothing moving) is caught up after two still checks, inside the 5 minutes", async () => {
+    act(() => station.tuneIn());
+    await flush();
+    streaming();
+    await flush(1_000);
+    await weakStall(4_000);
+    seeks = [];
+    // The element still says HAVE_ENOUGH_DATA and fires nothing, but its
+    // playhead stands still (Playwright's WebKit on Linux did this).
+    stall();
+    const frozen = playhead();
+    await flush(DRIFT_CHECK_MS);
+    expect(seeks).toEqual([]);
+    await flush(3 * DRIFT_CHECK_MS);
+    expect(seeks).toHaveLength(1);
+    // To where the station was at that check: well past where it froze.
+    expect(seeks[0] - frozen).toBeGreaterThan(15);
+    expect(seeks[0]).toBeLessThanOrEqual(stationAt(A));
+    // A playhead that moves, merely behind, is left behind as before.
+    streaming();
+    setPlayhead(stationAt(A) - 6);
+    seeks = [];
+    await flush(4 * DRIFT_CHECK_MS);
+    expect(seeks).toEqual([]);
+  });
+
   it("tuning in again starts with a catch-up allowed", async () => {
     act(() => station.tuneIn());
     await flush();

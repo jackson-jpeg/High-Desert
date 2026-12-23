@@ -9044,6 +9044,14 @@ export const MUTATIONS = [
     why: "a catch-up into what is already downloaded costs nothing and must not wait",
   },
   {
+    id: "live-cold-seek-stuck",
+    test: "src/audio/__tests__/live-station.test.ts",
+    file: "src/audio/live-controller.ts",
+    find: "coldSeekAllowed(st.buffered, target, now(), stuck ? null : lastColdSeekAt);",
+    replace: "coldSeekAllowed(st.buffered, target, now(), lastColdSeekAt);",
+    why: "a playhead stuck with no waiting sat silent for up to 5 minutes: the hold kept the one seek that would start it again",
+  },
+  {
     id: "live-cold-seek-reset",
     test: "src/audio/__tests__/live-station.test.ts",
     file: "src/audio/live-controller.ts",
