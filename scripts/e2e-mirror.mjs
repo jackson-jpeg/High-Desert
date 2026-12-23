@@ -55,7 +55,9 @@ function parseRange(header, size) {
 const CHUNK = 64 * 1024;
 
 /**
- * `?weak=1`: a phone on a weak mobile signal (e2e/weak-link.spec.ts). The bytes
+ * `?weak=1`, or the cookie `hd_e2e_weak=1` (which leaves the browser's own
+ * request untouched, Range and all): a phone on a weak mobile signal
+ * (e2e/weak-link.spec.ts). The bytes
  * come in bursts of WEAK_BURST_SECONDS of audio, then nothing for
  * WEAK_PAUSE_MS: slower than the show plays, so the element runs dry and
  * stalls every few seconds, the way a listener's did (feedback, 2026-12-12).
@@ -109,7 +111,7 @@ export function serveFixtureMirror(req, res) {
     return;
   }
   let at = start;
-  if (/[?&]weak=1(&|$)/.test(req.url ?? "")) {
+  if (/[?&]weak=1(&|$)/.test(req.url ?? "") || /(^|;\s*)hd_e2e_weak=1(;|$)/.test(req.headers.cookie ?? "")) {
     // One pace per file, shared by every request for it: a browser opens new
     // ranges as it likes (metadata, a seek, a re-request), and a burst per
     // request would make the link as fast as the browser asks.

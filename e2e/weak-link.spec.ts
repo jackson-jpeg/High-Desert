@@ -1,6 +1,5 @@
 import { mkdirSync } from "node:fs";
 import { test, expect, type Page } from "./fixtures";
-import { playFromFixtureMirror } from "./fixture-audio";
 
 /**
  * The station on a phone with a weak mobile signal (feedback, 2026-12-12:
@@ -12,8 +11,9 @@ import { playFromFixtureMirror } from "./fixture-audio";
  * most once in five minutes (COLD_SEEK_GAP_MS, src/audio/live-controller.ts)
  * and the station plays behind in between.
  *
- * The audio is the e2e stack's silent fixture with `?weak=1`
- * (scripts/e2e-mirror.mjs): each request's first 8 s at once, then bursts of 4 s of audio every 7 s
+ * The audio is the e2e stack's silent fixture with its weak mode on (the
+ * cookie `hd_e2e_weak=1`, scripts/e2e-mirror.mjs), reached by the player's
+ * failover from a refused archive.org: each request's first 8 s at once, then bursts of 4 s of audio every 7 s
  * shared by every request for the file, so the element
  * really runs dry, in the real browser. The spec counts the element's own
  * `waiting` (the link was weak: the control) and `seeking` events after the
@@ -93,24 +93,26 @@ for (const c of CASES) {
   test.describe(`weak link, ${c.look} ${c.scheme} ${c.width}`, () => {
     test.use({ colorScheme: c.scheme });
 
-    test("the station plays behind instead of skipping ahead after every stall", async ({ page, baseURL }, info) => {
+    test("the station plays behind instead of skipping ahead after every stall", async ({ page, baseURL, browserName }, info) => {
       test.skip(!info.project.use.isMobile, "a phone");
       test.setTimeout(LISTEN_MS + 120_000);
       await page.setViewportSize({ width: c.width, height: c.height });
       const host = new URL(baseURL!).hostname;
       await page.context().addCookies([{ name: "hd_look", value: c.look, domain: host, path: "/", sameSite: "Lax" }]);
       await installProbe(page);
-      const served = await playFromFixtureMirror(page, { weak: true });
-      // The player's own fallback (the mirror after archive.org) is on the same
-      // weak link: a phone's signal is weak for every source.
-      await page.route(/\/mirror\/archive(:|%3A)/i, (route) => {
-        const url = route.request().url();
-        if (url.includes("weak=1")) return route.fallback();
-        return route.fulfill({
-          status: 302,
-          headers: { location: `${url}${url.includes("?") ? "&" : "?"}weak=1`, "access-control-allow-origin": "*" },
-        });
+      // The weak link is a cookie the e2e stack reads on /mirror
+      // (scripts/e2e-mirror.mjs), so the element's own request goes untouched,
+      // Range and all. archive.org's audio is refused and the player's own
+      // failover takes the station to /mirror, a same-origin request that
+      // carries the cookie, in both browsers alike. (A redirect would not do:
+      // WebKit cannot answer with one in Playwright, and after a cross-origin
+      // redirect the cookie is not sent.) The drift logic is the same on any source.
+      await page.context().addCookies([{ name: "hd_e2e_weak", value: "1", domain: host, path: "/", sameSite: "Lax" }]);
+      const served: string[] = [];
+      page.on("request", (req) => {
+        if (/\/mirror\/archive(:|%3A)/i.test(new URL(req.url()).pathname)) served.push(req.url());
       });
+      await page.route(/^https:\/\/([a-z0-9-]+\.)*archive\.org\/download\//, (route) => route.abort("failed"));
 
       await page.goto("/live");
       await expect(page.getByTestId("live-hero")).toBeVisible({ timeout: 45_000 });
@@ -125,10 +127,13 @@ for (const c of CASES) {
       console.log(`[weak-link] ${name}: ${p.waits} stalls, ${p.seeks} cold seeks, ${p.warm} warm, ${Math.round(p.at - p.from)} s heard`);
 
       expect(served.length, "the show came from the stack's weak fixture").toBeGreaterThan(0);
-      expect(served.some((u) => u.includes("weak=1"))).toBe(true);
       // The control: the link really was weak (the element ran dry, again and again).
       // (Chromium waits out a stall until several bursts are in: few, long ones.)
-      expect(p.waits, "stalls on the weak link").toBeGreaterThanOrEqual(2);
+      // Playwright's WebKit on Linux plays through GStreamer, not iOS's media
+      // stack: it fires no `waiting` here and reads on from where it started, so
+      // there this control is skipped. It still tells the two builds apart: the
+      // build before the fix made 13 jumps in the two minutes, one per drift check.
+      if (browserName !== "webkit") expect(p.waits, "stalls on the weak link").toBeGreaterThanOrEqual(2);
       // At most one catch-up to an undownloaded second in the two minutes;
       // before the fix it was one per stall.
       expect(p.seeks, `jumps to undownloaded audio after ${p.waits} stalls`).toBeLessThanOrEqual(1);

@@ -1054,7 +1054,13 @@ same offset, computed from a synced clock.
   10 s check never seeks a buffering element** (`readyState` below
   `HAVE_FUTURE_DATA`) or one whose watchdog attempt is unsettled: each seek
   abandoned the range in flight, so a slow link never got ahead (row 586,
-  2026-09-28). The correction waits for `playing` (`correctDrift`). At a
+  2026-09-28). The correction waits for `playing` (`correctDrift`). **A
+  seek to a second the element has not downloaded is made at most once in
+  5 minutes** (`COLD_SEEK_GAP_MS`, `coldSeekAllowed`; into what is buffered,
+  always): on a phone's weak signal every stall ended in such a seek and each
+  seek was the next stall, "a skipping cd" (feedback, 2026-12-12). Between,
+  the station plays behind. `e2e/weak-link.spec.ts` plays it on the stack's
+  `?weak=1` fixture (`scripts/e2e-mirror.mjs`) in both browsers. At a
   slot's end (or the file's own `ended`, via `takeLiveEnded`) the station ID
   plays until the next slot starts.
 - **The handover never pauses the element** (2026-09-28; `src/audio/engine.ts`,

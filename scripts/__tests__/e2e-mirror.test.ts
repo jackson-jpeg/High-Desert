@@ -144,6 +144,24 @@ describe("?weak=1: a weak mobile signal (e2e/weak-link.spec.ts)", () => {
     expect(again).toBeLessThan(head * 1.05);
   }, 15_000);
 
+  it("the cookie hd_e2e_weak=1 turns it on too, with the request left as the browser sent it", async () => {
+    const ctl = new AbortController();
+    const res = await fetch(base.replace("show.mp3", "cookie.mp3"), {
+      headers: { range: "bytes=1000-", cookie: "hd_look=night; hd_e2e_weak=1" },
+      signal: ctl.signal,
+    });
+    expect(res.status).toBe(206);
+    const reader = res.body!.getReader();
+    let got = 0;
+    const t0 = Date.now();
+    while (Date.now() - t0 < 1_500) {
+      const r = await Promise.race([reader.read(), new Promise<null>((ok) => setTimeout(() => ok(null), 250))]);
+      if (r && !r.done) got += r.value.byteLength;
+    }
+    ctl.abort();
+    expect(got).toBeLessThan((WEAK_HEAD_SECONDS + WEAK_BURST_SECONDS) * bytesPerSecond * 1.05);
+  }, 15_000);
+
   it("without it, the same range comes at once", async () => {
     const res = await fetch(base, { headers: { range: "bytes=1000-200999" } });
     expect((await res.arrayBuffer()).byteLength).toBe(200_000);

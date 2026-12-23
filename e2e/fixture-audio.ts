@@ -36,7 +36,7 @@ export function showOf(src: string): string | null {
  * assert its show really came from here (an idle route would let archive.org
  * back into the pass/fail unseen).
  */
-export async function playFromFixtureMirror(page: Page, opts: { weak?: boolean } = {}): Promise<string[]> {
+export async function playFromFixtureMirror(page: Page): Promise<string[]> {
   const served: string[] = [];
   page.on("request", (req) => {
     const u = new URL(req.url());
@@ -49,8 +49,7 @@ export async function playFromFixtureMirror(page: Page, opts: { weak?: boolean }
     return route.fulfill({
       status: 302,
       headers: {
-        // `?weak=1`: the stack's fixture plays a weak mobile signal (scripts/e2e-mirror.mjs).
-        location: `${origin}/mirror/${encodeURIComponent(hash)}${opts.weak ? "?weak=1" : ""}`,
+        location: `${origin}/mirror/${encodeURIComponent(hash)}`,
         // The element is crossOrigin="anonymous": a CORS redirect must pass the check too.
         "access-control-allow-origin": "*",
       },
