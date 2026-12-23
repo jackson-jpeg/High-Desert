@@ -95,10 +95,14 @@ describe("served like nginx serves a pinned episode", () => {
 });
 
 describe("?weak=1: a weak mobile signal (e2e/weak-link.spec.ts)", () => {
-  const { WEAK_BURST_SECONDS, WEAK_PAUSE_MS } = mirror as { WEAK_BURST_SECONDS: number; WEAK_PAUSE_MS: number };
+  const { WEAK_BURST_SECONDS, WEAK_PAUSE_MS, WEAK_HEAD_SECONDS } = mirror as {
+    WEAK_BURST_SECONDS: number;
+    WEAK_PAUSE_MS: number;
+    WEAK_HEAD_SECONDS: number;
+  };
   const bytesPerSecond = 32_000 / 8;
 
-  it("sends a burst, then nothing for the pause: slower than the show plays", async () => {
+  it("sends the head and one burst, then nothing for the pause: slower than the show plays", async () => {
     expect(WEAK_BURST_SECONDS * 1000).toBeLessThan(WEAK_PAUSE_MS);
     const ctl = new AbortController();
     const res = await fetch(`${base}?weak=1`, { headers: { range: "bytes=1000-" }, signal: ctl.signal });
@@ -112,8 +116,32 @@ describe("?weak=1: a weak mobile signal (e2e/weak-link.spec.ts)", () => {
       if (r && !r.done) got += r.value.byteLength;
     }
     ctl.abort();
-    expect(got).toBeGreaterThan(WEAK_BURST_SECONDS * bytesPerSecond * 0.9);
-    expect(got).toBeLessThan(WEAK_BURST_SECONDS * bytesPerSecond * 1.1);
+    const want = (WEAK_HEAD_SECONDS + WEAK_BURST_SECONDS) * bytesPerSecond;
+    expect(got).toBeGreaterThan(want * 0.95);
+    expect(got).toBeLessThan(want * 1.05);
+  }, 15_000);
+
+  it("a second request for the same file shares the pace: no fresh burst for asking again", async () => {
+    const url = `${base.replace("show.mp3", "paced.mp3")}?weak=1`;
+    const read = async (range: string, ms: number) => {
+      const ctl = new AbortController();
+      const res = await fetch(url, { headers: { range }, signal: ctl.signal });
+      const reader = res.body!.getReader();
+      let got = 0;
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        const r = await Promise.race([reader.read(), new Promise<null>((ok) => setTimeout(() => ok(null), 250))]);
+        if (r && !r.done) got += r.value.byteLength;
+      }
+      ctl.abort();
+      return got;
+    };
+    const head = WEAK_HEAD_SECONDS * bytesPerSecond;
+    expect(await read("bytes=0-", 1_500)).toBeGreaterThan(head);
+    // Asked again at once, elsewhere in the file: its head, and no burst until the pause is over.
+    const again = await read("bytes=500000-", 1_500);
+    expect(again).toBeGreaterThan(head * 0.95);
+    expect(again).toBeLessThan(head * 1.05);
   }, 15_000);
 
   it("without it, the same range comes at once", async () => {

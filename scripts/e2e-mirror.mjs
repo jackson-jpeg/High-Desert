@@ -63,6 +63,14 @@ const CHUNK = 64 * 1024;
 export const WEAK_BURST_SECONDS = 4;
 export const WEAK_PAUSE_MS = 7_000;
 const WEAK_BURST_BYTES = Math.round(WEAK_BURST_SECONDS / FRAME_SECONDS) * FRAME_BYTES;
+/**
+ * Each request's first WEAK_HEAD_SECONDS of audio go at once: the show can
+ * start (the listener heard sound, then skips), and only then is the link weak.
+ */
+export const WEAK_HEAD_SECONDS = 8;
+const WEAK_HEAD_BYTES = Math.round(WEAK_HEAD_SECONDS / FRAME_SECONDS) * FRAME_BYTES;
+/** When each file's next weak burst may go (path → epoch ms). */
+const weakNext = new Map();
 
 /**
  * Answer a `/mirror/...` request the way nginx's mirror does for a pinned
@@ -102,18 +110,32 @@ export function serveFixtureMirror(req, res) {
   }
   let at = start;
   if (/[?&]weak=1(&|$)/.test(req.url ?? "")) {
+    // One pace per file, shared by every request for it: a browser opens new
+    // ranges as it likes (metadata, a seek, a re-request), and a burst per
+    // request would make the link as fast as the browser asks.
+    const path = (req.url ?? "").split("?")[0];
     let timer;
     const burst = () => {
       if (at > end) return res.end();
-      const to = Math.min(at + WEAK_BURST_BYTES - 1, end);
-      res.write(fixtureBytes(at, to));
-      at = to + 1;
-      timer = setTimeout(burst, WEAK_PAUSE_MS);
+      const now = Date.now();
+      const slot = Math.max(now, weakNext.get(path) ?? 0);
+      weakNext.set(path, slot + WEAK_PAUSE_MS);
+      timer = setTimeout(() => {
+        if (at > end) return;
+        const to = Math.min(at + WEAK_BURST_BYTES - 1, end);
+        if (process.env.E2E_MIRROR_LOG) console.log(`[weak] ${path.slice(-24)} ${at}-${to} at ${Date.now() % 1e6}`);
+        res.write(fixtureBytes(at, to));
+        at = to + 1;
+        burst();
+      }, slot - now);
     };
     res.on("close", () => {
       clearTimeout(timer);
       at = end + 1;
     });
+    const head = Math.min(start + WEAK_HEAD_BYTES - 1, end);
+    res.write(fixtureBytes(at, head));
+    at = head + 1;
     burst();
     return;
   }

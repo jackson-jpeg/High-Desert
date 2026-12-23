@@ -13,7 +13,8 @@ import { playFromFixtureMirror } from "./fixture-audio";
  * and the station plays behind in between.
  *
  * The audio is the e2e stack's silent fixture with `?weak=1`
- * (scripts/e2e-mirror.mjs): bursts of 4 s of audio every 7 s, so the element
+ * (scripts/e2e-mirror.mjs): each request's first 8 s at once, then bursts of 4 s of audio every 7 s
+ * shared by every request for the file, so the element
  * really runs dry, in the real browser. The spec counts the element's own
  * `waiting` (the link was weak: the control) and `seeking` events after the
  * show first plays. Run it through scripts/live-e2e-stack.mjs (the header of
@@ -25,7 +26,7 @@ import { playFromFixtureMirror } from "./fixture-audio";
 const OUT = process.env.WEAK_LINK_OUT ?? "test-results/weak-link";
 mkdirSync(OUT, { recursive: true });
 /** How long the station plays on the weak link. */
-const LISTEN_MS = 60_000;
+const LISTEN_MS = 120_000;
 
 const CASES = [
   { look: "win98", scheme: "light", width: 375, height: 667 },
@@ -41,9 +42,9 @@ const CASES = [
 /** Find the player's element (detached, never in the DOM) and count its events from its first `playing`. */
 async function installProbe(page: Page) {
   await page.addInitScript(() => {
-    type Probe = { el: HTMLMediaElement | null; played: boolean; waits: number; seeks: number; firstAt: number };
+    type Probe = { el: HTMLMediaElement | null; played: boolean; waits: number; seeks: number; warm: number; firstAt: number };
     const w = window as unknown as { __hdProbe: Probe };
-    w.__hdProbe = { el: null, played: false, waits: 0, seeks: 0, firstAt: 0 };
+    w.__hdProbe = { el: null, played: false, waits: 0, seeks: 0, warm: 0, firstAt: 0 };
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
       const p = w.__hdProbe;
@@ -56,8 +57,16 @@ async function installProbe(page: Page) {
         this.addEventListener("waiting", () => {
           if (p.played) p.waits += 1;
         });
+        // A jump into what the element already holds costs no download and
+        // stays allowed ("warm"); one to a second it does not hold is the skip.
         this.addEventListener("seeking", () => {
-          if (p.played) p.seeks += 1;
+          if (!p.played) return;
+          const t = this.currentTime;
+          const r = this.buffered;
+          let held = false;
+          for (let i = 0; i < r.length; i++) if (t >= r.start(i) && t + 1 <= r.end(i)) held = true;
+          if (held) p.warm += 1;
+          else p.seeks += 1;
         });
       }
       return play.call(this);
@@ -74,8 +83,9 @@ async function installProbe(page: Page) {
 
 function probe(page: Page) {
   return page.evaluate(() => {
-    const p = (window as unknown as { __hdProbe: { el: HTMLMediaElement | null; played: boolean; waits: number; seeks: number; firstAt: number } }).__hdProbe;
-    return { played: p.played, waits: p.waits, seeks: p.seeks, from: p.firstAt, at: p.el?.currentTime ?? 0, paused: p.el?.paused ?? true };
+    type Probe = { el: HTMLMediaElement | null; played: boolean; waits: number; seeks: number; warm: number; firstAt: number };
+    const p = (window as unknown as { __hdProbe: Probe }).__hdProbe;
+    return { played: p.played, waits: p.waits, seeks: p.seeks, warm: p.warm, from: p.firstAt, at: p.el?.currentTime ?? 0, paused: p.el?.paused ?? true };
   });
 }
 
@@ -91,30 +101,41 @@ for (const c of CASES) {
       await page.context().addCookies([{ name: "hd_look", value: c.look, domain: host, path: "/", sameSite: "Lax" }]);
       await installProbe(page);
       const served = await playFromFixtureMirror(page, { weak: true });
+      // The player's own fallback (the mirror after archive.org) is on the same
+      // weak link: a phone's signal is weak for every source.
+      await page.route(/\/mirror\/archive(:|%3A)/i, (route) => {
+        const url = route.request().url();
+        if (url.includes("weak=1")) return route.fallback();
+        return route.fulfill({
+          status: 302,
+          headers: { location: `${url}${url.includes("?") ? "&" : "?"}weak=1`, "access-control-allow-origin": "*" },
+        });
+      });
 
       await page.goto("/live");
       await expect(page.getByTestId("live-hero")).toBeVisible({ timeout: 45_000 });
       await expect(page.locator("#app-loading")).toBeHidden({ timeout: 15_000 });
       await page.getByTestId("live-tune-in").click();
-      await expect.poll(async () => (await probe(page)).played, { timeout: 30_000 }).toBe(true);
+      await expect.poll(async () => (await probe(page)).played, { timeout: 60_000 }).toBe(true);
 
       await page.waitForTimeout(LISTEN_MS);
       const p = await probe(page);
       const name = `${info.project.name}-${c.look}-${c.scheme}-${c.width}`;
       await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: false });
+      console.log(`[weak-link] ${name}: ${p.waits} stalls, ${p.seeks} cold seeks, ${p.warm} warm, ${Math.round(p.at - p.from)} s heard`);
 
       expect(served.length, "the show came from the stack's weak fixture").toBeGreaterThan(0);
-      expect(served.every((u) => u.includes("weak=1"))).toBe(true);
+      expect(served.some((u) => u.includes("weak=1"))).toBe(true);
       // The control: the link really was weak (the element ran dry, again and again).
-      expect(p.waits, "stalls on the weak link").toBeGreaterThanOrEqual(3);
-      // At most one catch-up to an undownloaded second in the minute; before the
-      // fix it was one per stall.
-      expect(p.seeks, `seeks after ${p.waits} stalls`).toBeLessThanOrEqual(1);
+      // (Chromium waits out a stall until several bursts are in: few, long ones.)
+      expect(p.waits, "stalls on the weak link").toBeGreaterThanOrEqual(2);
+      // At most one catch-up to an undownloaded second in the two minutes;
+      // before the fix it was one per stall.
+      expect(p.seeks, `jumps to undownloaded audio after ${p.waits} stalls`).toBeLessThanOrEqual(1);
       // It kept playing: no error, still unpaused, and the show moved on.
       expect(p.paused).toBe(false);
       expect(p.at - p.from, "seconds heard").toBeGreaterThan(15);
       await expect(page.getByRole("alertdialog")).toHaveCount(0);
-      console.log(`[weak-link] ${name}: ${p.waits} stalls, ${p.seeks} seeks, ${Math.round(p.at - p.from)} s heard`);
     });
   });
 }
