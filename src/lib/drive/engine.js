@@ -230,7 +230,7 @@ function brights(){if(mode!=='drive'&&mode!=='stop'||busy)return;busy=true;flash
 let hiT=0;
 
 /* ---------- flow ---------- */
-function start(){if(mode!=='park')return;audio();if(A&&A.state=='suspended')A.resume();store.v++;save();root.classList.add('go');mode='key';mt=0;tone(70,.5,.25,{ty:'sawtooth',slide:95});tone(70,.5,.25,{ty:'sawtooth',at:.34,slide:120});after(.7,()=>{engine=1;lamp=1});opts.onStart&&opts.onStart();after(2.2,()=>say(LIT<=1?'One porch light on tonight. It\u2019s yours.':`${LIT} porch lights on tonight. Every one is somebody listening.`,4.6));after(7.2,()=>{if(!flashes)say('Flash your brights at them.',5)});$('#go').blur()}
+function start(){if(mode!=='park')return;audio();if(A&&A.state=='suspended')A.resume();store.v++;save();root.classList.add('go');mode='key';mt=0;tone(70,.5,.25,{ty:'sawtooth',slide:95});tone(70,.5,.25,{ty:'sawtooth',at:.34,slide:120});after(.7,()=>{engine=1;lamp=1});opts.onStart&&opts.onStart();after(2.2,()=>say(opts.startLine?opts.startLine(LIT):LIT<=1?'One porch light on tonight. It\u2019s yours.':`${LIT} porch lights on tonight. Every one is somebody listening.`,4.6));after(7.2,()=>{if(!flashes)say('Flash your brights at them.',5)});$('#go').blur()}
 function pull(){if(mode!=='drive')return;mode='pull';mt=0;$('#pull').textContent='Keep driving';if(ev){ended();cap.classList.remove('on')}}
 function keep(){if(mode!=='stop')return;closeCard();if(dawn>.6){restart();return}mode='drive';lamp=1;engine=1;$('#pull').textContent='Pull over';say('Back on the road.',2.4)}
 function restart(){store.v++;save();opts.onRestart&&opts.onRestart()}

@@ -29,6 +29,8 @@ export interface NightDriveOptions {
   onStart?: () => void;
   onFlash?: () => void;
   onSaw?: (key: string) => Promise<number>;
+  /** The caption as the car starts; the default says every light is somebody listening. */
+  startLine?: (lights: number) => string;
   sawLine: (others: number) => string;
   lightOn: () => string;
   lightOff: () => string;
