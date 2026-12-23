@@ -10,6 +10,9 @@ import { useOpenLibraryIntent } from "@/hooks/useOpenLibraryIntent";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { presenceAttrs, type LivePresence } from "@/services/stats/now-feed";
 import { DIAL_LABEL } from "@/lib/look/nav";
+import { WHATS_NEW_PATH } from "@/lib/whats-new/entries";
+import { useLogNews } from "@/lib/whats-new/seen";
+import { LogDot } from "@/components/whats-new/LogDot";
 import { REQUEST_LINE_LABEL, REQUEST_LINE_PATH } from "@/lib/live/request-line";
 import { useUiSounds } from "@/hooks/useUiSounds";
 import { SavedAudioSetting } from "@/components/settings/SavedAudioSetting";
@@ -59,6 +62,7 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
   const programs = programItems({ tonight, recent });
   const [panel, setPanel] = useState<string | null>(null);
   const router = useRouter();
+  const logNews = useLogNews();
   // Shuffle and sort are URL intents: this sheet opens on every route (HD-013).
   const openLibrary = useOpenLibraryIntent();
   const [closing, setClosing] = useState(false);
@@ -345,6 +349,21 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
           <div className="px-3 pb-1">
             <span className="text-hd-11 text-bevel-dark/85 uppercase tracking-wider font-sans">Settings</span>
           </div>
+          <p className="px-4 pb-1 text-hd-caption text-bevel-dark" data-testid="more-settings-whats-new">
+            What changed lately is in the{" "}
+            <a
+              href={WHATS_NEW_PATH}
+              onClick={(e) => {
+                e.preventDefault();
+                router.push(WHATS_NEW_PATH);
+                hide();
+              }}
+              className="text-signal-blue underline hd-hit-inline"
+            >
+              Station Log
+            </a>
+            .
+          </p>
           {onDisplay && (
             <button
               onClick={() => {
@@ -419,6 +438,21 @@ export function MobileMenuSheet({ open, onClose, isAdmin, onAbout, startupSoundO
               </span>
             </button>
           )}
+
+          <button
+            onClick={() => {
+              router.push(WHATS_NEW_PATH);
+              hide();
+            }}
+            data-testid="more-whats-new"
+            className="w-full text-left px-4 py-3 text-hd-14 min-h-[48px] text-desktop-gray cursor-pointer active:bg-white/[0.06] transition-colors-fast flex items-center gap-3 rounded-lg"
+          >
+            <span className="w-[24px] text-center text-hd-14 text-bevel-dark/85" aria-hidden="true">{"\u2605"}</span>
+            <span>
+              What&apos;s New
+              {logNews && <LogDot />}
+            </span>
+          </button>
 
           <button
             onClick={() => {

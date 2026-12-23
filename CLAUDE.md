@@ -168,6 +168,7 @@ PR, on main and nightly at 09:30 UTC; that workflow is now manual only.
 | `/tonight`, `/tonight/<yyyy-mm-dd>` | One station day: its frozen program and the date's broadcasts. `/tonight` is a 307 to today (Pacific) |
 | `/live` | High Desert Live — the 24/7 station: now playing, time left, up next, the day's log, the live count, the phone lines (chat). See "Live station" |
 | `/privacy` | The privacy policy (effective date, Do Not Track line), static server HTML in the show pages' frame; linked from the welcome page's server HTML (sang3r.com's weekly site check reads it there), the show pages' footer and About. Words in `src/lib/privacy/policy.ts`, each claim's source in `docs/privacy.md`: a change to what the site stores changes that page |
+| `/whats-new` | The Station Log: what changed for listeners, newest first, by day, New / Better / Fixed (`src/lib/whats-new/entries.ts`), static server HTML in the show pages' frame; RSS at `/whats-new/feed.xml`; `/changelog` and `/patch-notes` 308 here. See "The Station Log" |
 | `/request-line` | The Request Line: today's nominations for the station's request slot (8 PM Pacific) with their votes, tonight's pick once locked, its own share card. Server-rendered per request. See "Live station" and `docs/request-line.md` |
 
 All primary pages share `(desktop)/layout.tsx` — the master client component that initializes the audio player, handles global keyboard shortcuts, seeds the library on first visit, and persists playback state.
@@ -1292,6 +1293,21 @@ Full account: `docs/visitors.md`.
 - **A city only when the database vouches for it** (accuracy radius ≤ 50 km);
   DB-IP Lite has none, so the feed is region-level. Pages showing places credit
   DB-IP (the APIs carry `attribution`).
+
+## The Station Log (2026-12-23, read before any deploy a listener would notice)
+
+`/whats-new`, from one file: `src/lib/whats-new/entries.ts` (a listener asked for patch notes).
+
+- **Every deploy a listener would notice adds its line in the same commit**, dated the
+  day it goes live, newest first: New, Better or Fixed, one or two plain sentences about
+  what a listener gets. Never commit talk, never a name, never "I": the station speaks
+  (see "Jackson stays anonymous" above). `asked: "asked"` or `"reported"` when a listener
+  asked for it or reported it; the page says "A listener asked", never who.
+- Only what is live: a line for a change that is not deployed waits for the deploy.
+- `entries.test.ts` fails on a date that is not a real day or is in the future, an order
+  that is not newest first, an em dash, a duplicate, an "I" or a name.
+- The quiet dot on its links (Start, Start > Settings, Help, More) is localStorage
+  `hd-whats-new-seen` older than the newest entry; opening the page clears it. Never a popup.
 
 ## Holiday seasons (2026-10-29, read before touching `src/lib/season/` or `src/styles/seasons.css`)
 

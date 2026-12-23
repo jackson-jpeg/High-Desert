@@ -397,3 +397,38 @@ html[data-look="night"] .hd-tonight-slot {
     min-height: 44px;
   }
 }
+
+/* The Station Log (/whats-new). */
+html[data-look="win98"] .hd-show-article.hd-whats-new::before {
+  content: "High Desert - Station Log";
+}
+.hd-whats-new-day {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* The kind is a word in the page's own colour; its colour is only the border, readable on every face. */
+.hd-whats-new-kind {
+  display: inline-block;
+  min-width: 4.5em;
+  text-align: center;
+  align-self: flex-start;
+  margin-top: 0.15em;
+  padding: 0 0.4em;
+  border: 2px solid currentColor;
+  line-height: 1.5;
+}
+.hd-whats-new-kind-new { border-color: var(--hd-amber); }
+.hd-whats-new-kind-better { border-color: var(--hd-blue); }
+.hd-whats-new-kind-fixed { border-color: var(--hd-green); }
+
+/* The quiet dot beside a Station Log link: news since this browser last opened it. Still, never animated. */
+.hd-log-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--hd-amber);
+}
