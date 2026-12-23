@@ -221,6 +221,7 @@ All primary pages share `(desktop)/layout.tsx` — the master client component t
 | `/api/stats/sponsor` | POST | A station break was heard, seen, clicked or muted (`docs/station-breaks.md`). Body `{app, surface, event}`: `app` `sogojet`/`screenreceipts`/`simsunday`, `surface`/`event` one of `air/heard`, `chat/seen`, `chat/click`, `chat/mute`, `stats/seen`, `stats/click`; anything else **400**. Adds one to `sponsor_daily` (UTC day). Returns `{ok}`; 20/min. Counters only: no session, address or id. Kept out by `hd-not-counted` |
 | `/api/stats/sponsors` | GET | `?days=7\|30\|90` (else 30) → **`{days, apps: [{app, heard, seenChat, seenStats, clicksChat, clicksStats, mutes}]}`**. `no-store`, 30/min. Read by `highdesert-status`'s `sponsors` line and the admin table on /stats |
 | `/api/feedback` | POST | **Send feedback** (2026-12-06; Help, More and About open `FeedbackDialog`). Body `{body, route?, look?, device?}`: `body` 1 to 1,000 characters trimmed (else **400**); route/look/device from the usage vocabularies, else stored NULL. **201** `{ok}`; 5 per 10 min. Stored in `feedback` with no session, address, agent or id, kept a year; not the audience answers the same and stores nothing. The Monday digest lists the week's under "Feedback" |
+| `/api/drive` | GET/POST | **Night Drive's road** (2026-12-23, `docs/night-drive.md`; 404 when `NEXT_PUBLIC_NIGHT_DRIVE=0`). GET `?d=<driver id>&since=<ms>&saw=<key>?` → **`{drivers, flashes: [ms], saw, now}`**: other drivers on the road (45 s), their flashes after `since`, and for a sighting how many others pressed I saw it; 30/min. POST `{d, action: "flash"}` (one every 4 s, 40 an hour) or `{d, action: "saw", key}` (20 an hour, **409** outside the sighting's window) → `{ok, others}`. In memory only (`src/services/drive/pulse.ts`): a driver is an HMAC of a per-tab random id under a per-process salt; nothing stored, no address. Not the audience is answered and not counted |
 | `/api/sync` | GET/PUT/DELETE | **Sync with another device** (2026-12-07, free; `docs/sync.md`). The browser seals its Export file with a key from the sync code (AES-GCM, HKDF; `src/services/sync/`); the server keeps ciphertext under `id` = SHA-256 of the code and never sees the code. GET `?id=` → `{version, iv, enc, data}` or **404** `{error: "no-box"}`; PUT `{id, base, iv, enc, data}` → `{version}`, **409** `{error: "stale", version}` when the box moved past `base` (the browser merges again and retries once); DELETE `{id}` → `{ok}`. **400** malformed, **413** past 2 MB, **503** without a database; reads 30/min, writes 20 per 10 min; `no-store`. `sync_boxes`, pruned 180 days after the last sync |
 | `/api/stats/finish` | POST | **A show heard to its end** ("Most finished", 2026-11-27). Body `{episodeId}` (a catalog key, else **400**) → `{ok}`, sent by the player's `ended` for a real end (not an empty file, not iOS's early `ended`; the station's shows included). Appends to `play_finishes`: an episode and a time, attached to nobody. 20/min |
 | `/api/stats/report` | GET | **The ratings report** on /stats's Station tab (`src/services/stats/db/report.ts`). **`{crowd: {peak, typical, days} \| null, week: [{episodeId, plays, title}], newStates: [{region, code}], finished: {since, minPlays, entries: [{episodeId, plays, finishes, share, title}]}}`**. `crowd`: the last 12 hours' peak online against the median daily peak of the 28 days before today, null under 7 days; `week`: the 5 most played shows of the last 7 days (2+ plays, the first is the "hottest"); `newStates`: US states whose first browser came this week; `finished`: finishes over plays from `FINISHES_SINCE` (2026-11-28), among shows with 5+ plays since. `max-age=60`, 30/min |
@@ -1286,6 +1287,23 @@ Full account: `docs/visitors.md`.
 - **A city only when the database vouches for it** (accuracy radius ≤ 50 km);
   DB-IP Lite has none, so the feed is region-level. Pages showing places credit
   DB-IP (the APIs carry `attribution`).
+
+## Night Drive (2026-12-23, read before touching `src/lib/drive/`, `src/components/drive/` or `/api/drive`)
+
+A night drive through the desert with the show on the radio, built to the
+lead's mockup (`src/lib/drive/engine.js`). Full account: `docs/night-drive.md`.
+
+- **Every porch light is a real person on the site now** (presence, less you), never
+  a pretend one; nobody else: "Nobody else on the road. Just the voice."
+- **Sightings are on one clock for everyone** (`src/lib/drive/sightings.ts`), the
+  middle one of each hour tied to the station's show when its title says what it is
+  about; "I saw it" counts the other real presses. Brights go between real drivers.
+- **The radio never touches playback**: OPEN LINE is the show, dialling off only turns
+  `setEngineVolume` down and back. No drive sound on iOS.
+- Ways in: `/drive`, the moon beside the sleep timer, Win98's Display Properties >
+  Screen Saver (off by default, desktop only, only while a show plays), `/drive/<night>`
+  postcard links with their own card. `NEXT_PUBLIC_NIGHT_DRIVE=0` at build turns it all off.
+- The engine's sprite colours are pixel art, exempt from no-raw-hex by name.
 
 ## Holiday seasons (2026-10-29, read before touching `src/lib/season/` or `src/styles/seasons.css`)
 

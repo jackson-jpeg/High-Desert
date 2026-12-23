@@ -2,9 +2,10 @@
 
 A night drive through the high desert with the show on the radio. Built to
 the lead's mockup (2026-12-23); its engine is `src/lib/drive/engine.js`, the
-mockup's code with the hooks below. Behind `NEXT_PUBLIC_NIGHT_DRIVE=1`
-(`src/lib/drive/flag.ts`): without it `/drive`, `/api/drive`, the moon in the
-player and the Screen Saver tab do not exist.
+mockup's code with the hooks below. On from the commit Jackson approves;
+`NEXT_PUBLIC_NIGHT_DRIVE=0` at build time turns it off (`src/lib/drive/flag.ts`):
+then `/drive`, `/api/drive`, the moon in the player and the Screen Saver tab do
+not exist.
 
 ## The one sentence
 
@@ -13,9 +14,12 @@ when something crosses the sky, everybody sees it at the same second.
 
 ## What is real
 
-- **Porch lights** are `useCommunityNow().online`, one each, brighter for
-  `listening`. A light comes on far down the road when someone arrives and
-  goes dark when they leave. Never a name or a place: only the count.
+- **Porch lights** are the other people on the site (`useCommunityNow().online`
+  less you, who are in the car), one each, brighter while they play. A light
+  comes on far down the road when someone arrives and goes dark when they
+  leave. Never a name or a place: only the count. Never a pretend light: the
+  mockup's `?n=` is dropped on the site (`siteQuery`). With nobody else on:
+  "Nobody else on the road. Just the voice."
 - **Brights.** Your flash is `POST /api/drive {action: "flash"}`; every other
   driver's tab sees headlights blink far off on its next poll (4 s) and says
   so. When nobody else is driving the porches blink back as in the mockup,
@@ -24,8 +28,17 @@ when something crosses the sky, everybody sees it at the same second.
   hour, seeded by the UTC hour, each in its own third of it, so every driver
   sees the same thing at the same second (server clock from the live sync;
   a late arrival joins mid-way, past 8 s it waits for the next).
-- **"I saw it"** posts the sighting's key; the count is the other drivers who
-  pressed it inside the window (`sawLine`: "Nobody else saw it.").
+- **"I saw it"** shows while the thing is in sight and 4 s after (`VIS` in the
+  engine), then fades; a tap during the fade is "Too late. Nobody will believe
+  you." A press posts the sighting's key; the count is the other drivers who
+  pressed it inside the window (`sawLine`: "Nobody else saw it."). The
+  window is the same length for every kind, so the server needs no schedule.
+- **The show in the sky.** The middle sighting of each hour follows the
+  station's show at that second (`locate()` over the day's guide, the same for
+  every driver) when its title or guest says what it is about (`onAirKind`:
+  a UFO show brings the light over the ridge, Bigfoot the eyes, Open Lines
+  the ringing booth), and its caption names the show. Only catalog words,
+  never anything put in anyone's mouth.
 - **Time.** After a first night, one real minute is one mile at 60 mph and
   the sky lightens at the listener's own sunrise, from the browser's time
   zone only (`src/lib/drive/sun.ts`, 37 N, never a location). The first
