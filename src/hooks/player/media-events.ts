@@ -256,7 +256,14 @@ export function installMediaEvents(
     setLoadState("playing");
   };
   const onCanPlay = ready;
-  const onPlaying = ready;
+  // Playing is the answer to any message that said it would not: on a weak
+  // link the watchdog can give up on a start that then plays, and the
+  // failure's words stayed up as the player's red banner over the show
+  // (2026-12-23, the weak-link e2e). `canplay` alone is not playing.
+  const onPlaying = () => {
+    ready();
+    if (!isBridging() && !audio.paused && usePlayerStore.getState().error) setError(null);
+  };
 
   // `progress` is the only positive evidence that a slow load is still
   // moving. Without it a download crawling in at 20KB/s was indistinguishable

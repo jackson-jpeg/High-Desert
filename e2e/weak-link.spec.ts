@@ -151,6 +151,9 @@ for (const c of CASES) {
       expect(p.paused).toBe(false);
       expect(p.at - p.from, "seconds heard").toBeGreaterThan(15);
       await expect(page.getByRole("alertdialog")).toHaveCount(0);
+      // Nor its red banner over a show that is playing (the start the watchdog
+      // gave up on, then played: "isn't coming through" stayed up, 2026-12-23).
+      await expect(page.getByTestId("player-error-banner")).toHaveCount(0);
     });
   });
 }

@@ -9020,6 +9020,14 @@ export const MUTATIONS = [
     why: "the release line led with a percentage on a handful of plays (one failure on one play read \"100%\")",
   },
   {
+    id: "stale-failure-banner",
+    test: "src/hooks/__tests__/stale-failure-banner.test.ts",
+    file: "src/hooks/player/media-events.ts",
+    find: "if (!isBridging() && !audio.paused && usePlayerStore.getState().error) setError(null);",
+    replace: "",
+    why: "a start the watchdog gave up on that then played kept \"isn't coming through\" up as the red banner over the show",
+  },
+  {
     id: "live-cold-seek-hold",
     test: "src/audio/__tests__/live-station.test.ts",
     file: "src/audio/live-controller.ts",
