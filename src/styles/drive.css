@@ -248,11 +248,11 @@
 
 /* /drive: the drive between the app's bars (the player stays put on a phone). */
 .hd-drive-page {
-  height: calc(100dvh - var(--hd-drive-chrome, 150px));
+  height: calc(100dvh - var(--drive-chrome, 150px));
   min-height: 420px;
 }
 @media (min-width: 768px) {
-  .hd-drive-page { --hd-drive-chrome: 130px; }
+  .hd-drive-page { --drive-chrome: 130px; }
 }
 
 /* A shared night's dare, over the key. */
