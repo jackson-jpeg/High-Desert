@@ -18,6 +18,7 @@ import { Oscilloscope } from "@/components/player/Oscilloscope";
 import { QueuePanel } from "@/components/player/QueuePanel";
 import { MirrorBadge } from "@/components/player/MirrorBadge";
 import { SleepTimer } from "@/components/player/SleepTimer";
+import { NightDriveButton } from "@/components/drive/NightDriveButton";
 import { BookmarkMarkers } from "@/components/player/BookmarkMarkers";
 import { SeekRange, ProgressFill } from "@/components/player/PositionReadouts";
 import { ShareMomentButton } from "@/components/share/ShareMomentButton";
@@ -386,6 +387,7 @@ export function WinampPlayer({ controls, className }: { controls: WinampControls
                 <button type="button" className="hd-w98-amp-small" onClick={back15} aria-label="Seek back 15 seconds">-15</button>
                 <button type="button" className="hd-w98-amp-small" onClick={fwd30} aria-label="Seek forward 30 seconds">+30</button>
                 <SleepTimer variant="mobile" />
+                <NightDriveButton className="hd-w98-amp-small" />
                 <BookmarkMarkers mode="button" variant="mobile" />
                 <ShareMomentButton className="hd-w98-amp-small" />
               </div>
@@ -502,6 +504,7 @@ export function WinampPlayer({ controls, className }: { controls: WinampControls
             <button type="button" className="w98-raised-dark bg-raised-surface px-2 text-hd-11" onClick={fwd30} aria-label="Seek forward 30 seconds">+30</button>
             <span className="text-hd-11 tabular-nums text-bevel-dark">{formatTime(duration)}</span>
             <SleepTimer variant="desktop" />
+            <NightDriveButton className="w98-raised-dark bg-raised-surface px-2 text-hd-11" />
             <BookmarkMarkers mode="button" variant="desktop" />
             <ShareMomentButton className="w98-raised-dark bg-raised-surface px-2 text-hd-11" label="Share moment" />
           </div>

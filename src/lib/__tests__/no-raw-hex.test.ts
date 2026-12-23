@@ -11,17 +11,20 @@ import { PALETTE } from "@/lib/palette";
  * of them re-typing a token's value by hand (TuningStrip, the stats bars,
  * win98.css's title bar), so a retheme silently missed them.
  *
- * Scanned: every .ts/.tsx/.css under src/, with comments stripped — a comment
+ * Scanned: every .ts/.tsx/.js/.css under src/, with comments stripped — a comment
  * explaining that a colour used to be #808080 is documentation, not a colour.
  * Exempt: globals.css (the definition), src/lib/palette.ts (its checked copy
- * for canvas / next/og / meta tags — held equal below), and test files, which
- * assert on concrete values.
+ * for canvas / next/og / meta tags — held equal below), test files, which
+ * assert on concrete values, and Night Drive's engine (src/lib/drive/engine.js),
+ * whose colours are pixel art (a joshua tree's bark, a phone booth's paint, the
+ * postcard's paper), not the site's palette: a retheme must not repaint them.
+ * Its page chrome (the dash, captions, buttons) is drive.css, on --hd-drive-*.
  */
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 const SRC = path.join(ROOT, "src");
 const GLOBALS = path.join(SRC, "app/globals.css");
-const EXEMPT = new Set([GLOBALS, path.join(SRC, "lib/palette.ts")]);
+const EXEMPT = new Set([GLOBALS, path.join(SRC, "lib/palette.ts"), path.join(SRC, "lib/drive/engine.js")]);
 
 function walk(dir: string): string[] {
   const out: string[] = [];
@@ -30,7 +33,7 @@ function walk(dir: string): string[] {
     if (statSync(full).isDirectory()) {
       if (name === "__tests__") continue;
       out.push(...walk(full));
-    } else if (/\.(tsx?|css)$/.test(name) && !/\.test\.tsx?$/.test(name)) {
+    } else if (/\.(tsx?|js|css)$/.test(name) && !/\.test\.tsx?$/.test(name)) {
       out.push(full);
     }
   }

@@ -4,6 +4,7 @@ import { useState, useCallback, useRef } from "react";
 import { Button } from "@/components/win98";
 import { usePlayerStore } from "@/stores/player-store";
 import { SleepTimer } from "./SleepTimer";
+import { NightDriveButton } from "@/components/drive/NightDriveButton";
 import { BookmarkMarkers } from "./BookmarkMarkers";
 import { cn } from "@/lib/utils/cn";
 import { formatTime, formatAirDate } from "@/lib/utils/format";
@@ -147,6 +148,7 @@ export function PlaybackControls({
             {playbackRate}x
           </button>
           <SleepTimer variant="mobile" />
+          <NightDriveButton className="text-hd-16 text-desktop-gray" />
         </div>
       </div>
     );
@@ -280,6 +282,7 @@ export function PlaybackControls({
           {Math.round(volume * 100)}%
         </span>
         <SleepTimer variant="desktop" />
+        <NightDriveButton className="text-bevel-dark hover:text-desktop-gray px-1" />
         <BookmarkMarkers mode="button" variant="desktop" />
       </div>
     </div>
