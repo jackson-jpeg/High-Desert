@@ -114,6 +114,12 @@ for (const c of CASES) {
 
     test("the station plays behind instead of skipping ahead after every stall", async ({ page, baseURL, browserName }, info) => {
       test.skip(!info.project.use.isMobile, "a phone");
+      // Chromium only (the lead, 2026-12-23). Playwright's Linux WebKit (GStreamer)
+      // never plays this throttled stream, with or without the fix: main's own
+      // player heard 10, 0, 0 and 0 s in four runs, the fix 0 s in four, while
+      // the page said it was playing (2 timeupdates in 2.5 min). It tests Linux,
+      // not the station. A real iPhone is checked by hand instead.
+      test.skip(browserName === "webkit", "Linux WebKit never plays the throttled stream, even on main: checked by hand on an iPhone");
       test.setTimeout(LISTEN_MS + 120_000);
       await page.setViewportSize({ width: c.width, height: c.height });
       const host = new URL(baseURL!).hostname;
