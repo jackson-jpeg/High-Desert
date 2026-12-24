@@ -78,7 +78,7 @@ describe("startMenuItems", () => {
       const sub = submenuOf(settings)!;
       expect(sub).toEqual(settingsItems({ isMobile }));
       expect(sub[0]).toMatchObject({ id: "display", label: "Display...", action: { kind: "display" } });
-      expect(sub.map((i) => i.action.kind)).toEqual(isMobile ? ["display", "settings"] : ["display"]);
+      expect(sub.map((i) => i.action.kind)).toEqual(isMobile ? ["display", "route", "settings"] : ["display", "route"]);
     }
     expect(submenuOf(startMenuItems({ isAdmin: false, isMobile: false })[0])).toBeNull();
   });
