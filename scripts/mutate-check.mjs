@@ -4717,6 +4717,14 @@ export const MUTATIONS = [
     why: "the late hook is drawn above Listen live and moves it",
   },
   {
+    id: "first-listen-sound-not-request",
+    test: "src/components/live/__tests__/live-station.test.tsx",
+    file: "src/components/live/LiveStation.tsx",
+    find: '<ListeningNow live={sounding || phase === "station-id"} />',
+    replace: '<ListeningNow live={playing || phase === "station-id"} />',
+    why: "a play() that has not sounded yet reads On the air",
+  },
+  {
     id: "privacy-dnt-line",
     test: "src/components/privacy/__tests__/privacy-page.test.tsx",
     file: "src/lib/privacy/policy.ts",

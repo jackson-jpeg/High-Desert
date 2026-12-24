@@ -530,6 +530,9 @@ function StationControls({ phone = false, look = "night", slot = null }: { phone
   const held = useLiveStore((s) => s.tuned && s.paused);
   const rejoin = useLiveStore((s) => s.tuned && s.paused && s.rejoin);
   const playing = usePlayerStore((s) => s.playing);
+  // Sound, not the request for it: `playing` is set when play() is asked,
+  // seconds before the first word on a phone (2026-12-24, the lead).
+  const sounding = usePlayerStore((s) => s.playing && s.loadState === "playing" && !s.buffering);
   // The big button: amber and round in Night, a large raised Win98 button in Win98.
   const big = cn(
     "w-full min-h-[56px] px-5 flex items-center justify-center gap-3 cursor-pointer w98-font text-hd-h3",
@@ -558,7 +561,7 @@ function StationControls({ phone = false, look = "night", slot = null }: { phone
               {rejoin ? "Tap to rejoin" : "Rejoin live"}
             </button>
           )}
-          {phone && !held && <ListeningNow live={playing || phase === "station-id"} />}
+          {phone && !held && <ListeningNow live={sounding || phase === "station-id"} />}
           <button type="button" onClick={() => leaveStation()} className={small}>
             Leave the station
           </button>

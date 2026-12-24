@@ -472,9 +472,15 @@ describe("Live screen", () => {
         expect(hero.contains(q("live-listening"))).toBe(true);
         // Tuned in, no sound yet: it says it is tuning in, never "On the air" over silence.
         expect(q("live-listening").textContent).toBe("Tuning in…");
-        act(() => usePlayerStore.setState({ playing: true }));
+        // Asked to play is not sound yet: the element has no data.
+        act(() => usePlayerStore.setState({ playing: true, loadState: "loading", buffering: false }));
+        expect(q("live-listening").textContent).toBe("Tuning in…");
+        act(() => usePlayerStore.setState({ loadState: "playing" }));
         expect(q("live-listening").textContent).toBe("On the air with you");
-        act(() => usePlayerStore.setState({ playing: false }));
+        // A stall on a weak signal: back to tuning in until the sound returns.
+        act(() => usePlayerStore.setState({ buffering: true }));
+        expect(q("live-listening").textContent).toBe("Tuning in…");
+        act(() => usePlayerStore.setState({ playing: false, loadState: "idle", buffering: false }));
         const leave = [...hero.querySelectorAll("button")].filter((b) => b.textContent === "Leave the station");
         expect(leave).toHaveLength(1);
         // The only Leave on the screen: the studio below has no controls of its own.
