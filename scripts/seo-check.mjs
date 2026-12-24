@@ -184,6 +184,8 @@ const pages = [
   { path: "/request-line", kind: "request-line" },
   // The privacy page (docs/privacy.md): the weekly site check on sang3r.com looks for it.
   { path: "/privacy", kind: "privacy" },
+  // The Station Log (src/lib/whats-new/entries.ts).
+  { path: "/whats-new", kind: "whats-new" },
   // The archive by year: the index and two years (each links every show it lists).
   { path: "/shows", kind: "shows" },
   ...evenSample(sitemapYears, 2).map((p) => ({ path: p, kind: "shows-year" })),
