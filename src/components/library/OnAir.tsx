@@ -72,7 +72,7 @@ function AirRow({
       <span className="flex flex-col min-w-0 flex-1 text-left">
         <ShowTitle title={title} className="text-hd-body text-desktop-gray" />
         {sub && (
-          <span className="text-hd-micro text-bevel-dark/85 truncate">{sub}</span>
+          <span className="hd-on-air-sub text-hd-micro text-bevel-dark/85 break-words md:truncate">{sub}</span>
         )}
       </span>
       <span

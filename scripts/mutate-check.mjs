@@ -4621,6 +4621,22 @@ export const MUTATIONS = [
     why: "the privacy page leaves the sitemap",
   },
   {
+    id: "phone-wrap-on-air-sub",
+    test: "src/components/library/__tests__/phone-wrap.test.ts",
+    file: "src/components/library/OnAir.tsx",
+    find: "text-bevel-dark/85 break-words md:truncate\">{sub}",
+    replace: "text-bevel-dark/85 truncate\">{sub}",
+    why: "On Air's second line is cut off on a phone again",
+  },
+  {
+    id: "phone-wrap-tonight-link",
+    test: "src/components/library/__tests__/phone-wrap.test.ts",
+    file: "src/components/tonight/TonightView.tsx",
+    find: "className={`${link} hd-hit-inline`}>\n              Hear what is on now",
+    replace: "className={link}>\n              Hear what is on now",
+    why: "Tonight's link is a 16 px target on a phone again",
+  },
+  {
     id: "privacy-dnt-line",
     test: "src/components/privacy/__tests__/privacy-page.test.tsx",
     file: "src/lib/privacy/policy.ts",

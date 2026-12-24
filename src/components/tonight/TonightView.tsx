@@ -137,7 +137,7 @@ export function TonightView({
             {available
               ? "The station has not set this day's program yet."
               : "The station's program cannot be read right now. The shows below are the ones that aired on this date."}{" "}
-            <Link href="/live" className={link}>
+            <Link href="/live" className={`${link} hd-hit-inline`}>
               Hear what is on now
             </Link>
           </p>
