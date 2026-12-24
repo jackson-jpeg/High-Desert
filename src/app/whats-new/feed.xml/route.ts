@@ -7,6 +7,7 @@ import {
   WHATS_NEW_PATH,
   WHATS_NEW_TITLE,
   entryText,
+  type LogEntry,
 } from "@/lib/whats-new/entries";
 
 /** The Station Log as RSS 2.0: every entry an item, newest first. Static. */
@@ -16,12 +17,12 @@ function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-export function feedXml(): string {
+export function feedXml(log: readonly LogEntry[] = LOG): string {
   const page = `${SITE_ORIGIN}${WHATS_NEW_PATH}`;
-  const items = LOG.map((e, i) => {
+  const items = log.map((e, i) => {
     const body = entryText(e);
     // A stable id per entry: its day and its place among that day's entries, counted from the bottom of the file.
-    const sameDayAfter = LOG.slice(i + 1).filter((x) => x.date === e.date).length;
+    const sameDayAfter = log.slice(i + 1).filter((x) => x.date === e.date).length;
     return [
       "    <item>",
       `      <title>${esc(`${KIND_LABEL[e.kind]}: ${e.text.split(/(?<=[.!?])\s/)[0]}`)}</title>`,
@@ -41,7 +42,7 @@ export function feedXml(): string {
     `    <description>${esc(WHATS_NEW_DESCRIPTION)}</description>`,
     "    <language>en-us</language>",
     `    <atom:link href="${SITE_ORIGIN}${WHATS_NEW_FEED_PATH}" rel="self" type="application/rss+xml" />`,
-    `    <lastBuildDate>${new Date(`${LOG[0].date}T12:00:00Z`).toUTCString()}</lastBuildDate>`,
+    `    <lastBuildDate>${new Date(`${log[0].date}T12:00:00Z`).toUTCString()}</lastBuildDate>`,
     ...items,
     "  </channel>",
     "</rss>",
