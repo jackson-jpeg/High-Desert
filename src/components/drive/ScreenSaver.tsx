@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { NightDrive } from "./NightDrive";
 import { NIGHT_DRIVE_ON } from "@/lib/drive/flag";
 import { readSaver, SAVER_EVENT, type SaverPrefs } from "@/lib/drive/saver-prefs";
-import { useMediaQuery, DESKTOP_QUERY } from "@/hooks/useMediaQuery";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 import { usePlayerStore } from "@/stores/player-store";
 
 /**
@@ -16,7 +16,7 @@ import { usePlayerStore } from "@/stores/player-store";
  * phone's player.
  */
 export function ScreenSaver({ forced, onDone }: { forced?: boolean; onDone?: () => void }) {
-  const desktop = useMediaQuery(DESKTOP_QUERY);
+  const desktop = !useIsMobile();
   const [prefs, setPrefs] = useState<SaverPrefs>({ on: false, wait: 3 });
   const [on, setOn] = useState(false);
 

@@ -196,7 +196,7 @@ describe("hd:* events and the routes they fire on (HD-019, HD-013)", () => {
     // Guards against a scanner that silently found nothing — an empty scan
     // would pass the real assertion below vacuously.
     expect([...ROUTES.keys()].sort()).toEqual([
-      "/", "/[...missing]", "/guest/[slug]", "/library", "/live", "/move-receiver", "/privacy", "/request-line", "/scanner", "/search", "/show/[slug]",
+      "/", "/[...missing]", "/drive", "/drive/[night]", "/guest/[slug]", "/library", "/live", "/move-receiver", "/privacy", "/request-line", "/scanner", "/search", "/show/[slug]",
       "/show/[slug]/moment/[t]", "/shows", "/shows/[year]", "/stats", "/stats/supporters", "/sync", "/tonight/[day]", "/topic/[slug]", "/topics",
     ]);
     expect(allEmits.length).toBeGreaterThan(20);
