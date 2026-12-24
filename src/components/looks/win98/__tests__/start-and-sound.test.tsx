@@ -195,8 +195,8 @@ describe("the Start menu as a launcher", () => {
   });
 
   it("Settings offers Sounds only where they can play, and says whether they are on", () => {
-    expect(labels(settingsItems({ isMobile: false }))).toEqual(["Display..."]);
-    expect(labels(settingsItems({ isMobile: false, sounds: { supported: false, on: false } }))).toEqual(["Display..."]);
+    expect(labels(settingsItems({ isMobile: false }))).toEqual(["Display...", "What's New on the Site"]);
+    expect(labels(settingsItems({ isMobile: false, sounds: { supported: false, on: false } }))).toEqual(["Display...", "What's New on the Site"]);
     const off = settingsItems({ isMobile: false, sounds: { supported: true, on: false } }).find((i) => i.id === "sounds")!;
     expect(off.label).toBe("Sounds: Off");
     expect(off.action).toEqual({ kind: "sounds" });

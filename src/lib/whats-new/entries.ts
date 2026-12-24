@@ -34,6 +34,8 @@ export const ASKED_LABEL: Record<NonNullable<LogEntry["asked"]>, string> = {
 };
 
 export const LOG: readonly LogEntry[] = [
+  { date: "2026-12-24", kind: "new", text: "The Station Log: this page says what changed on High Desert, newest first, with a feed to follow. A dot on its link in Start and More says when there is something new." },
+  { date: "2026-12-24", kind: "fixed", text: "On a weak phone signal, the station plays a little behind instead of jumping ahead after every stall, so a show no longer skips like a scratched CD.", asked: "reported" },
   { date: "2026-12-22", kind: "fixed", text: "On a phone, the sleep timer is back on screen in the player, its minutes box is wide enough to read, and it scrolls into view when you open it." },
   { date: "2026-12-22", kind: "fixed", text: "On a phone, the Now Playing and More sheets are solid, so the page behind no longer shows through. More has a Close button." },
   { date: "2026-12-22", kind: "fixed", text: "On a phone, the bottom of the player sits above the tab bar instead of under it." },
@@ -42,7 +44,7 @@ export const LOG: readonly LogEntry[] = [
   { date: "2026-12-21", kind: "fixed", text: "Long show titles wrap instead of being cut off, on the dial, in Tonight's log, in Up next and on the Live card." },
   { date: "2026-12-21", kind: "better", text: "Show pages on a phone read as tabs and cards, with a short intro and Listen now." },
   { date: "2026-12-21", kind: "fixed", text: "The Library says it is loading while it fills, instead of No episodes, and shows the swipe tip only once." },
-  { date: "2026-12-21", kind: "new", text: "Remind me on the Request Line: a calendar alarm 10 minutes before tonight's request hour, with a link to Live." },
+  { date: "2026-12-21", kind: "new", text: "The Request Line can remind you: a calendar alarm 10 minutes before tonight's request hour, with a link to Live." },
   { date: "2026-12-21", kind: "better", text: "Live on a desktop has the same one big Listen live button as a phone, right under the show." },
   { date: "2026-12-21", kind: "better", text: "With reduced motion turned on, a long title on the on-air strip wraps to two lines instead of scrolling." },
   { date: "2026-12-20", kind: "better", text: "Easier reading: the pixel font is kept for titles and window bars, and everything else is in a clean, plain font." },

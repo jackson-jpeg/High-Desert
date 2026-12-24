@@ -184,7 +184,7 @@ export function startMenuItems({ isAdmin, isMobile, tonight, recent, sounds, log
     action: { kind: "submenu", items: settingsItems({ isMobile, sounds }) },
   });
   // The Station Log: what's new on the site (src/lib/whats-new/entries.ts).
-  items.push({ id: "whats-new", label: "What's New", accel: "W", icon: "about", action: { kind: "route", href: WHATS_NEW_PATH }, ...(logNews ? { dot: true } : {}) });
+  items.push({ id: "whats-new", label: "Station Log", accel: "I", icon: "about", action: { kind: "route", href: WHATS_NEW_PATH }, ...(logNews ? { dot: true } : {}) });
   items.push(
     { id: "about", label: "About High Desert", accel: "A", icon: "about", action: { kind: "about" } },
     { id: "shortcuts", label: "Shortcuts", accel: "O", icon: "shortcuts", action: { kind: "shortcuts" } },

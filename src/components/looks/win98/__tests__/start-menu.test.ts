@@ -29,6 +29,7 @@ describe("startMenuItems", () => {
       "By Year",
       "Sync with Another Device",
       "Settings",
+      "Station Log",
       "About High Desert",
       "Shortcuts",
       "Help",
