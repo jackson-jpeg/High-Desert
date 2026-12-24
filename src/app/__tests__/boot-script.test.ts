@@ -77,6 +77,8 @@ describe("boot screen dismissal", () => {
   it("a phone's first visit gets the quick splash, gone as soon as the app is up", async () => {
     // Narrower than 768px, and no reduced-motion preference: every query is false.
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    // On the station: the welcome page itself is the case below.
+    history.replaceState(null, "", "/live");
     try {
       const el = mountBootScreen();
       runBootScript();
@@ -87,6 +89,46 @@ describe("boot screen dismissal", () => {
       vi.advanceTimersByTime(0);
       expect(el.style.opacity).toBe("0");
       expect(el.style.pointerEvents).toBe("none");
+    } finally {
+      vi.unstubAllGlobals();
+      history.replaceState(null, "", "/");
+    }
+  });
+
+  // 2026-12-24, the lead: a link to a phone showed Loading, then the welcome
+  // window's "Redirecting", then the station. jsdom cannot navigate, so the
+  // leaving is seen as the script stopping before it draws anything.
+  it("a phone's first visit to the welcome page leaves for the station before drawing anything", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    try {
+      mountBootScreen();
+      runBootScript();
+      expect(localStorage.getItem("hd-visited")).toBe("1");
+      expect(document.getElementById("quick-splash")!.style.display).toBe("none");
+      expect(localStorage.getItem("hd-booted")).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("a phone back on the welcome page, and a desktop's first visit, stay on it (control)", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    try {
+      localStorage.setItem("hd-visited", "1");
+      mountBootScreen();
+      runBootScript();
+      expect(document.getElementById("quick-splash")!.style.display).toBe("block");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    localStorage.clear();
+    sessionStorage.clear();
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === DESKTOP_QUERY }));
+    try {
+      mountBootScreen();
+      runBootScript();
+      expect(localStorage.getItem("hd-visited")).toBeNull();
+      expect(document.getElementById("boot-container")!.style.display).toBe("flex");
     } finally {
       vi.unstubAllGlobals();
     }

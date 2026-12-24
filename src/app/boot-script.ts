@@ -35,6 +35,17 @@ export const BOOT_SCRIPT = `
     // and no splash at all (2026-11-30, Jackson): sessionStorage, so a new
     // tab or a new day is a new session. The BIOS lines themselves stay a
     // first-visit-ever thing (hd-booted).
+    // A phone's first visit to the welcome page goes to the station from
+    // here, before any of the welcome page loads (2026-12-24, the lead: a
+    // link sent to a phone showed "Loading", then the welcome window with
+    // "Redirecting", then the station). The welcome page's own replace
+    // ([look]/page.tsx) stays for a browser that skips this.
+    if (narrow && location.pathname === '/' && !readStore('hd-visited')) {
+      writeStore('hd-visited', '1');
+      location.replace('/live' + location.search + location.hash);
+      return;
+    }
+
     function readSession(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
     function writeSession(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
     var laterInSession = !!readSession('hd-booted-session');

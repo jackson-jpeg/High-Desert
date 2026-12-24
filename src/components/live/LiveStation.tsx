@@ -292,8 +292,17 @@ function LiveHero({ schedule, look }: { schedule: LiveSchedule; look: Look }) {
         <OnAirLamp lit={!!slot} tuned={tuned} size="sm" />
         <HeroCount />
       </div>
-      {slot ? <NowPlaying slot={slot} now={now} hook={hook} phone /> : <StationBreak until={on?.endsAt ?? now} now={now} />}
+      {/* The hook is read from the library, which a first visit is still
+          seeding: drawn above Listen live, its arrival moved the button
+          under the thumb (2026-12-24, the lead). Below it, nothing that
+          arrives late sits over the one tap. */}
+      {slot ? <NowPlaying slot={slot} now={now} phone /> : <StationBreak until={on?.endsAt ?? now} now={now} />}
       <StationControls phone look={look} slot={slot} />
+      {slot && hook && (
+        <p className="text-hd-body text-desktop-gray line-clamp-2" data-testid="live-hook">
+          {hook}
+        </p>
+      )}
       <LiveRate row={row} phone />
     </section>
   );
@@ -589,11 +598,16 @@ function StationControls({ phone = false, look = "night", slot = null }: { phone
 }
 
 /** Tuned in on a phone: where the Listen button was, the station in your ears. */
+/**
+ * Tuned in and not held. Until there is sound it says so: the seconds between
+ * the tap and the first word read "On the air with you" over silence
+ * (2026-12-24, the lead).
+ */
 function ListeningNow({ live }: { live: boolean }) {
   return (
-    <div className="min-h-[56px] flex items-center justify-center gap-3 w98-inset-dark bg-inset-well" data-testid="live-listening">
+    <div className="min-h-[56px] flex items-center justify-center gap-3 w98-inset-dark bg-inset-well" data-testid="live-listening" data-live={live ? "1" : "0"}>
       <VuMeter live={live} />
-      <span className="w98-font text-hd-title text-static-green">On the air with you</span>
+      <span className="w98-font text-hd-title text-static-green" aria-live="polite">{live ? "On the air with you" : "Tuning in…"}</span>
     </div>
   );
 }

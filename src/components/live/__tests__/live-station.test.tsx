@@ -43,6 +43,7 @@ vi.mock("@/audio/live-controller", async (importOriginal) => ({
 
 const { LiveStation } = await import("@/components/live/LiveStation");
 const { useLiveStore } = await import("@/stores/live-store");
+const { usePlayerStore } = await import("@/stores/player-store");
 const { resetNowFeedForTests } = await import("@/services/stats/now-feed");
 const { db } = await import("@/db");
 const { LookProvider } = await import("@/hooks/useLook");
@@ -469,6 +470,11 @@ describe("Live screen", () => {
         const hero = q("live-hero");
         expect(host.querySelector('[data-testid="live-tune-in"]')).toBeNull();
         expect(hero.contains(q("live-listening"))).toBe(true);
+        // Tuned in, no sound yet: it says it is tuning in, never "On the air" over silence.
+        expect(q("live-listening").textContent).toBe("Tuning in…");
+        act(() => usePlayerStore.setState({ playing: true }));
+        expect(q("live-listening").textContent).toBe("On the air with you");
+        act(() => usePlayerStore.setState({ playing: false }));
         const leave = [...hero.querySelectorAll("button")].filter((b) => b.textContent === "Leave the station");
         expect(leave).toHaveLength(1);
         // The only Leave on the screen: the studio below has no controls of its own.
@@ -497,6 +503,8 @@ describe("Live screen", () => {
           await mount(look);
           await vi.waitFor(() => expect(q("live-hook").textContent).toBe("Guest 2 explains the lights over Phoenix."));
           expect(q("live-hero").contains(q("live-hook"))).toBe(true);
+          // Below Listen live: read from a library a first visit is still seeding, it must not push the button.
+          expect(q("live-tune-in").compareDocumentPosition(q("live-hook")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         } finally {
           await db.episodes.clear();
         }
