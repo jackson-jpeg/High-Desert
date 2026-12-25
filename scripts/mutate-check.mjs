@@ -7736,6 +7736,14 @@ export const MUTATIONS = [
     why: "a long title is cut on a phone instead of taking two lines",
   },
   {
+    id: "radio-dial-utc-days",
+    test: "src/hooks/__tests__/radio-dial-utc.test.ts",
+    file: "src/hooks/useRadioDial.ts",
+    find: "const d = new Date(ep.airDate! + \"T00:00:00Z\");",
+    replace: "const d = new Date(ep.airDate! + \"T00:00:00\");",
+    why: "east of UTC the dial landed a day, and a year, early",
+  },
+  {
     id: "season-script-preview",
     test: "src/lib/season/__tests__/season.test.ts",
     file: "src/lib/season/season.ts",

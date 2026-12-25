@@ -33,6 +33,12 @@ export interface StationIndex {
 
 const MS_PER_DAY = 86_400_000;
 
+// Every date on the dial is a UTC day (2026-12-25). Air dates were parsed as local midnight
+// while days were counted in fixed 24-hour steps and the readout printed in UTC: east of UTC
+// the readout said 1997-12-31 for 1998, and where daylight saving differed between the
+// earliest show and 1 January, 1 January landed at 23:00 the day before and the dial's year
+// read 1997. Parse with `T00:00:00Z`, build days with Date.UTC, read with getUTC*.
+
 function dateToDayIndex(date: Date, earliest: Date): number {
   return Math.round((date.getTime() - earliest.getTime()) / MS_PER_DAY);
 }
@@ -89,29 +95,29 @@ function findNearest(stations: DialStation[], targetDay: number): number {
 
 // ---------- Build Station Index ----------
 
-function buildStationIndex(episodes: Episode[]): StationIndex | null {
+export function buildStationIndex(episodes: Episode[]): StationIndex | null {
   // Filter episodes with valid air dates and sort
   const withDates = episodes
     .filter((ep) => {
       if (!ep.airDate) return false;
-      const d = new Date(ep.airDate + "T00:00:00");
+      const d = new Date(ep.airDate + "T00:00:00Z");
       return Number.isFinite(d.getTime());
     })
     .sort((a, b) => a.airDate!.localeCompare(b.airDate!));
 
   if (withDates.length === 0) return null;
 
-  const earliest = new Date(withDates[0].airDate! + "T00:00:00");
-  const latest = new Date(withDates[withDates.length - 1].airDate! + "T00:00:00");
+  const earliest = new Date(withDates[0].airDate! + "T00:00:00Z");
+  const latest = new Date(withDates[withDates.length - 1].airDate! + "T00:00:00Z");
   const totalDays = dateToDayIndex(latest, earliest);
 
   const yearsSet = new Set<number>();
   const byDay = new Map<number, DialStation[]>();
 
   const stations: DialStation[] = withDates.map((ep) => {
-    const d = new Date(ep.airDate! + "T00:00:00");
+    const d = new Date(ep.airDate! + "T00:00:00Z");
     const dayIndex = dateToDayIndex(d, earliest);
-    const year = d.getFullYear();
+    const year = d.getUTCFullYear();
     if (Number.isFinite(year)) yearsSet.add(year);
 
     const station: DialStation = {
@@ -321,7 +327,7 @@ export function useRadioDial(episodes: Episode[] | undefined) {
   const jumpToYear = useCallback(
     (year: number) => {
       if (!index) return;
-      const jan1 = new Date(`${year}-01-01T00:00:00`);
+      const jan1 = new Date(Date.UTC(year, 0, 1));
       const dayIdx = dateToDayIndex(jan1, index.earliest);
       setPosition(Math.max(0, Math.min(dayIdx, index.totalDays)));
     },

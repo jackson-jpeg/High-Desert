@@ -39,6 +39,7 @@ export function FrequencyDisplay({
         year: "numeric",
         month: "short",
         day: "numeric",
+        timeZone: "UTC",
       })
     : "---";
   const isoDate = currentDate

@@ -121,7 +121,7 @@ export function LibraryDial({
   // refs keep them from chasing each other: a reported year coming back as
   // `year` is not jumped to (that would yank a dragged needle to 1 January),
   // and while a jump is landing nothing is reported.
-  const currentYear = currentDate ? currentDate.getFullYear() : null;
+  const currentYear = currentDate ? currentDate.getUTCFullYear() : null;
   const currentYearRef = useRef(currentYear);
   const reportedYear = useRef<number | null>(null);
   const landingYear = useRef<number | null>(null);
@@ -133,7 +133,7 @@ export function LibraryDial({
     jumpToYear(year);
     // Where the jump landed (a year outside the dial's range clamps to its
     // end): the year to wait for before reporting again.
-    const landed = dayIndexToDate(useRadioDialStore.getState().position, index.earliest).getFullYear();
+    const landed = dayIndexToDate(useRadioDialStore.getState().position, index.earliest).getUTCFullYear();
     if (landed !== currentYearRef.current) landingYear.current = landed;
   }, [index, year, jumpToYear]);
   const onYearChangeRef = useRef(onYearChange);
@@ -240,7 +240,7 @@ export function LibraryDial({
       <div className="hd-dial-years flex-shrink-0">
         <YearTabs
           years={index.years.filter((y) => Number.isFinite(y))}
-          currentYear={currentDate ? currentDate.getFullYear() : null}
+          currentYear={currentDate ? currentDate.getUTCFullYear() : null}
           isMobile={isMobile}
           onSelect={selectYear}
         />

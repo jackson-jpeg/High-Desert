@@ -96,7 +96,7 @@ export function RadioDial({ episodes }: RadioDialProps) {
   });
 
   // The tuned year: the selected tab, and the centre of the mobile fade.
-  const currentYear = currentDate ? currentDate.getFullYear() : null;
+  const currentYear = currentDate ? currentDate.getUTCFullYear() : null;
 
   const selectYear = useCallback((year: number) => {
     ensureInitialized();

@@ -77,7 +77,7 @@ export function TuningStrip({ index, onAirDay = null, className }: TuningStripPr
 
   const handleYearClick = useCallback(
     (year: number) => {
-      const jan1 = new Date(`${year}-01-01T00:00:00`);
+      const jan1 = new Date(Date.UTC(year, 0, 1));
       const dayIdx = Math.round(
         (jan1.getTime() - index.earliest.getTime()) / 86_400_000,
       );
@@ -183,13 +183,13 @@ export function TuningStrip({ index, onAirDay = null, className }: TuningStripPr
 
       for (const year of index.years) {
         if (!Number.isFinite(year)) continue;
-        const jan1 = new Date(`${year}-01-01T00:00:00`);
+        const jan1 = new Date(Date.UTC(year, 0, 1));
         const yearDay =
           (jan1.getTime() - index.earliest.getTime()) / 86_400_000;
 
         // Month ticks
         for (let m = 0; m < 12; m++) {
-          const monthDate = new Date(year, m, 1);
+          const monthDate = new Date(Date.UTC(year, m, 1));
           const monthDay =
             (monthDate.getTime() - index.earliest.getTime()) / 86_400_000;
           if (monthDay < viewStart - 50 || monthDay > viewEnd + 50) continue;

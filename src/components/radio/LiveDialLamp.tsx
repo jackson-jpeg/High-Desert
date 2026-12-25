@@ -17,7 +17,7 @@ const MS_PER_DAY = 86_400_000;
  */
 export function airDateDayIndex(airDate: string | null | undefined, earliest: Date): number | null {
   if (!airDate) return null;
-  const d = new Date(`${airDate}T00:00:00`);
+  const d = new Date(`${airDate}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return null;
   return Math.round((d.getTime() - earliest.getTime()) / MS_PER_DAY);
 }
