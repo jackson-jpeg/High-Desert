@@ -73,9 +73,10 @@ export function ShowShell({ children }: { children: ReactNode }) {
             </Link>
           </nav>
         </div>
-        {/* Christmas: the string of lights under the bar (seasons.css). */}
-        <ChristmasLights id="show" />
       </header>
+      {/* Christmas: the string of lights under the bar; in Win98, whose show
+          pages hide that bar, the page's top line (seasons.css). */}
+      <ChristmasLights className="hd-xmas-lights-show" id="show" />
       <div className="hd-show-intro border-b border-bevel-dark/15">
         <div className="max-w-3xl mx-auto px-4 py-2 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
           {/* A phone gets the one line and two short buttons on one row

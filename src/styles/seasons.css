@@ -165,6 +165,13 @@ html[data-christmas="on"] .hd-xmas-lights {
   }
 }
 
+/* Win98's show pages hide their bar: the strip is the top line, under the
+   safe area. */
+html[data-look="win98"][data-christmas="on"] .hd-xmas-lights-show {
+  height: calc(16px + var(--safe-top, 0px));
+  padding-top: var(--safe-top, 0px);
+}
+
 /* The welcome page has no bar to sit under: the strip runs along its top. */
 html[data-christmas="on"] .hd-xmas-lights-welcome {
   position: absolute;
@@ -195,11 +202,13 @@ html[data-christmas="on"] .hd-xmas-lights-welcome {
 }
 
 /* The desert night's scene, still, behind every window (like Halloween's). */
+/* At the desert night's level (-1), after it in the page, so above it and
+   below everything else: never over a word (on the show pages it was). */
 .hd-xmas-scene {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 0;
+  z-index: -1;
 }
 .hd-xmas-scene svg {
   position: absolute;
