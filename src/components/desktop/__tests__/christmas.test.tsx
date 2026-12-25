@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { act, type ReactNode } from "react";
+import { createRoot, type Root } from "react-dom/client";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { SEASON_SCRIPT, christmasOn } from "@/lib/season/season";
@@ -14,6 +15,31 @@ import { ChristmasPanelTree, ChristmasScene, ChristmasTrayTree } from "../Christ
  * 16 px on every frame, the trees and the saucer only while it is out, and
  * bulbs that breathe slowly and never with reduced motion.
  */
+
+(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
+
+const mounted: { root: Root; host: HTMLDivElement }[] = [];
+function render(node: ReactNode) {
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  act(() => root.render(node));
+  mounted.push({ root, host });
+  return {
+    container: host,
+    getByTestId: (id: string) => {
+      const el = host.querySelector(`[data-testid="${id}"]`);
+      if (!el) throw new Error(`no ${id}`);
+      return el;
+    },
+  };
+}
+function cleanup() {
+  for (const { root, host } of mounted.splice(0)) {
+    act(() => root.unmount());
+    host.remove();
+  }
+}
 
 const SRC = path.resolve(import.meta.dirname, "../../..");
 const read = (p: string) => readFileSync(path.join(SRC, p), "utf8");
