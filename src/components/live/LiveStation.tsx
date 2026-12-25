@@ -29,6 +29,7 @@ import { KIND_LABEL, ProgramGuide } from "./ProgramGuide";
 import { LastNight, LastNightLink, opensAtFirst } from "./LastNight";
 import { TonightsRequestNote } from "./TonightsRequestNote";
 import { LiveRate } from "./LiveRate";
+import { ChristmasCardTree } from "@/components/desktop/Christmas";
 import { LiveChat } from "./LiveChat";
 import { LiveChatSheet } from "./LiveChatSheet";
 import { noteFunnelStep } from "@/services/stats/funnel-client";
@@ -288,6 +289,8 @@ function LiveHero({ schedule, look }: { schedule: LiveSchedule; look: Look }) {
       )}
     >
       {look === "night" ? <DesertHorizon /> : null}
+      {/* Christmas: the Joshua tree on the card's bottom edge, a phone's only (seasons.css). */}
+      <ChristmasCardTree />
       <div className="flex items-center justify-between gap-3">
         <OnAirLamp lit={!!slot} tuned={tuned} size="sm" />
         <HeroCount />

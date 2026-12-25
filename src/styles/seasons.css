@@ -219,21 +219,25 @@ html[data-christmas="on"] .hd-xmas-lights-welcome {
   bottom: 88px;
   width: 224px; /* 56 x 4 */
 }
+/* The saucer in the right column, over the tree: clear of Stats' Supporters
+   box above and the tree's star below (the lead, 2026-12-25: on the left it
+   showed as crumbs between Stats' tabs and its first box). Under 1200 px
+   wide there is no room for it: not drawn. */
 .hd-xmas-saucer {
-  left: 3vw;
-  top: 64px;
+  right: 30px;
+  top: 300px;
   width: 264px; /* 132 x 2 */
 }
-@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
-  .hd-xmas-joshua {
-    right: 12px;
-    bottom: calc(var(--safe-bottom, 0px) + 72px);
-    width: 112px; /* 56 x 2 */
-  }
+@media (max-width: 1199.98px) {
   .hd-xmas-saucer {
-    left: 12px;
-    top: calc(var(--safe-top, 0px) + 28px);
-    width: 132px; /* 132 x 1 */
+    display: none;
+  }
+}
+/* A phone: the desert scene peeked out as specks behind the panels, so it
+   is not drawn; the tree stands in Live's station card instead. */
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
+  .hd-xmas-scene {
+    display: none;
   }
 }
 /* Night: its glass covers the sky, as at Halloween. */
@@ -285,5 +289,27 @@ html[data-look="win98"] [data-testid="xmas-status-tree"] {
     height: 116px;
     image-rendering: pixelated;
     pointer-events: none;
+  }
+}
+
+/* A phone's Live: the Joshua tree at 1x (56 x 58) standing on the station
+   card's bottom edge at the right, beside Favorite and the stars; in Night on
+   its ridge. Never under 375 px wide, never a tap. */
+.hd-xmas-card-tree {
+  display: none;
+}
+@media (min-width: 375px) and (not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))))) {
+  .hd-xmas-card-tree {
+    display: block;
+    position: absolute;
+    right: 10px;
+    bottom: 2px;
+    width: 56px;
+    height: 58px;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+  html[data-look="night"] .hd-xmas-card-tree {
+    bottom: 8px;
   }
 }

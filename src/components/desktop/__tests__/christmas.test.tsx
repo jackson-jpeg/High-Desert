@@ -7,7 +7,7 @@ import { SEASON_SCRIPT, christmasOn } from "@/lib/season/season";
 import { JOSHUA, LIGHTS, SAUCER, TRAY_TREE, XMAS_FILL } from "@/lib/season/christmas-art";
 import { spriteRuns } from "@/lib/season/pixel-art";
 import { ChristmasLights, layerRuns } from "../ChristmasLights";
-import { ChristmasPanelTree, ChristmasScene, ChristmasTrayTree } from "../Christmas";
+import { ChristmasCardTree, ChristmasPanelTree, ChristmasScene, ChristmasTrayTree } from "../Christmas";
 
 /**
  * Christmas on the high desert (the lead for Jackson, 2026-12-25): out from
@@ -142,7 +142,7 @@ describe("the string of lights", () => {
 
 describe("the trees and the saucer", () => {
   it("are drawn only while Christmas is out", () => {
-    const view = () => render(<><ChristmasScene /><ChristmasTrayTree testId="tray" /><ChristmasPanelTree /></>);
+    const view = () => render(<><ChristmasScene /><ChristmasTrayTree testId="tray" /><ChristmasPanelTree /><ChristmasCardTree /></>);
     expect(view().container.innerHTML).toBe("");
     cleanup();
     html.setAttribute("data-christmas", "on");
@@ -151,6 +151,17 @@ describe("the trees and the saucer", () => {
     expect(container.querySelector('[data-xmas-part="saucer"]')).not.toBeNull();
     expect(getByTestId("tray").getAttribute("aria-label")).toBe("Merry Christmas");
     expect(getByTestId("xmas-panel-tree")).not.toBeNull();
+    expect(getByTestId("xmas-card-tree").getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("the saucer only from 1200 px wide, in the right column; no desert scene on a phone; the card's tree on phones from 375 px", () => {
+    const css = read("styles/seasons.css");
+    expect(css).toMatch(/\.hd-xmas-saucer \{\s*right: 30px;\s*top: 300px;/);
+    expect(css).toMatch(/@media \(max-width: 1199\.98px\) \{\s*\.hd-xmas-saucer \{\s*display: none;/);
+    expect(css).toMatch(/@media not \(\(min-width: 768px\)[^{]*\{\s*\.hd-xmas-scene \{\s*display: none;/);
+    expect(css).toMatch(/\.hd-xmas-card-tree \{\s*display: none;/);
+    expect(css).toMatch(/@media \(min-width: 375px\) and \(not[^{]*\{\s*\.hd-xmas-card-tree \{[^}]*width: 56px;[^}]*height: 58px;[^}]*pointer-events: none;/);
+    expect(read("components/live/LiveStation.tsx")).toMatch(/data-testid="live-hero"[\s\S]{0,600}<ChristmasCardTree \/>/);
   });
 
   it("sit where the lead put them: the scene beside Halloween's, the tree in both trays, the Joshua tree in Win98's player panel", () => {

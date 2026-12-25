@@ -34,7 +34,7 @@ export const ASKED_LABEL: Record<NonNullable<LogEntry["asked"]>, string> = {
 };
 
 export const LOG: readonly LogEntry[] = [
-  { date: "2026-12-25", kind: "new", text: "Christmas on the high desert: a string of lights along the top of every page, a tree in the tray, and a Joshua tree in lights on the desert night, with a saucer and its reindeer going by the moon. Out until New Year's Day." },
+  { date: "2026-12-25", kind: "new", text: "Christmas on the high desert: a string of lights along the top of every page and a Joshua tree in lights on the desert night, with a saucer and its reindeer going by. Out until New Year's Day." },
   { date: "2026-12-24", kind: "new", text: "The Station Log: this page says what changed on High Desert, newest first, with a feed to follow. A dot on its link in Start and More says when there is something new." },
   { date: "2026-12-24", kind: "fixed", text: "On a weak phone signal, the station plays a little behind instead of jumping ahead after every stall, so a show no longer skips like a scratched CD.", asked: "reported" },
   { date: "2026-12-22", kind: "fixed", text: "On a phone, the sleep timer is back on screen in the player, its minutes box is wide enough to read, and it scrolls into view when you open it." },

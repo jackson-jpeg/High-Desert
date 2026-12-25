@@ -46,3 +46,12 @@ export function ChristmasPanelTree() {
   if (!useChristmas()) return null;
   return <PixelSprite sprite={JOSHUA} fill={XMAS_FILL} className="hd-xmas-panel-tree" data-testid="xmas-panel-tree" />;
 }
+
+/**
+ * A phone's Live: the Joshua tree at 1x in the station card, at its bottom
+ * right beside Favorite and the stars (seasons.css: phones 375 px and wider).
+ */
+export function ChristmasCardTree() {
+  if (!useChristmas()) return null;
+  return <PixelSprite sprite={JOSHUA} fill={XMAS_FILL} className="hd-xmas-card-tree" data-testid="xmas-card-tree" />;
+}
