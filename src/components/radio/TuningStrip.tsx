@@ -80,7 +80,7 @@ export function TuningStrip({ index, onAirDay = null, className }: TuningStripPr
       const jan1 = new Date(Date.UTC(year, 0, 1));
       const dayIdx = Math.round(
         (jan1.getTime() - index.earliest.getTime()) / 86_400_000,
-      );
+      ) + 0;
       useRadioDialStore
         .getState()
         .setPosition(Math.max(0, Math.min(dayIdx, index.totalDays)));

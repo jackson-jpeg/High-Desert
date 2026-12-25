@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { buildStationIndex, dayIndexToDate } from "@/hooks/useRadioDial";
+import { airDateDayIndex } from "@/components/radio/LiveDialLamp";
 import type { Episode } from "@/db/schema";
 
 // The dial's days are UTC days, whatever the visitor's time zone (2026-12-25). Asked for 1998
@@ -34,6 +35,12 @@ describe("the dial's dates are UTC days in every time zone", () => {
       }
     });
   }
+
+  it("a day number is never -0 (an earliest date a few hours late rounds to 0, not -0)", () => {
+    // 2026-12-25, New York: a local earliest date was 5 h after the UTC one and gave -0.
+    expect(Object.is(airDateDayIndex("1988-01-01", new Date("1988-01-01T05:00:00Z")), 0)).toBe(true);
+    expect(Object.is(airDateDayIndex("1988-01-01", new Date("1988-01-01T00:00:00Z")), 0)).toBe(true);
+  });
 
   it("a show's frequency is the same in every zone", () => {
     const freqs = ZONES.map((zone) => { process.env.TZ = zone; return buildStationIndex(EPISODES)!.stations.map((s) => s.frequency); });

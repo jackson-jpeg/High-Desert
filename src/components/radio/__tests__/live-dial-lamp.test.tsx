@@ -22,7 +22,9 @@ const { LiveDialLamp, airDateDayIndex } = await import("@/components/radio/LiveD
 const { useRadioDialStore } = await import("@/stores/radio-dial-store");
 const { useLiveStore } = await import("@/stores/live-store");
 
-const EARLIEST = new Date("1988-01-01T00:00:00");
+// The dial's earliest day is a UTC midnight (useRadioDial, 2026-12-25); a local one is hours off
+// in every zone but UTC, and rounds to the wrong day east of it.
+const EARLIEST = new Date("1988-01-01T00:00:00Z");
 
 const SLOT: ProgramSlot = {
   fileHash: "archive:coll:1997-09-25.mp3",

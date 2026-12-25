@@ -40,7 +40,8 @@ const MS_PER_DAY = 86_400_000;
 // read 1997. Parse with `T00:00:00Z`, build days with Date.UTC, read with getUTC*.
 
 function dateToDayIndex(date: Date, earliest: Date): number {
-  return Math.round((date.getTime() - earliest.getTime()) / MS_PER_DAY);
+  // + 0: a day number is never -0 (Math.round(-0.2) is -0, and -0 prints as "-0" in places).
+  return Math.round((date.getTime() - earliest.getTime()) / MS_PER_DAY) + 0;
 }
 
 export function dayIndexToDate(dayIndex: number, earliest: Date): Date {

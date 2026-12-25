@@ -7744,6 +7744,14 @@ export const MUTATIONS = [
     why: "east of UTC the dial landed a day, and a year, early",
   },
   {
+    id: "dial-lamp-never-minus-zero",
+    test: "src/hooks/__tests__/radio-dial-utc.test.ts",
+    file: "src/components/radio/LiveDialLamp.tsx",
+    find: " / MS_PER_DAY) + 0; // never -0",
+    replace: " / MS_PER_DAY);",
+    why: "a day number of -0 prints as -0",
+  },
+  {
     id: "test-zones-auckland",
     test: "scripts/__tests__/test-zones.test.ts",
     file: "scripts/test-zones.sh",
