@@ -23,7 +23,7 @@
     "start": "next start",
     "lint": "bash scripts/heavy.sh eslint",
     "typecheck": "bash scripts/heavy.sh tsc --noEmit",
-    "test": "bash scripts/heavy.sh vitest run",
+    "test": "bash scripts/heavy.sh scripts/test-zones.sh",
     "test:watch": "vitest",
     "test:mutations": "bash scripts/heavy.sh node scripts/mutate-check.mjs",
     "check:csp": "node scripts/csp-check.mjs",

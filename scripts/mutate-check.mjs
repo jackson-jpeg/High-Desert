@@ -7744,6 +7744,14 @@ export const MUTATIONS = [
     why: "east of UTC the dial landed a day, and a year, early",
   },
   {
+    id: "test-zones-auckland",
+    test: "scripts/__tests__/test-zones.test.ts",
+    file: "scripts/test-zones.sh",
+    find: 'ZONES="${HD_TEST_ZONES:-UTC Pacific/Auckland}"',
+    replace: 'ZONES="${HD_TEST_ZONES:-UTC}"',
+    why: "the suite must also run east of UTC, where the dial's dates broke",
+  },
+  {
     id: "season-script-preview",
     test: "src/lib/season/__tests__/season.test.ts",
     file: "src/lib/season/season.ts",

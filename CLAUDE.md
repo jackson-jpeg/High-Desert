@@ -17,7 +17,7 @@ cp .env.example .env.local   # DATABASE_URL (optional — stats degrade graceful
 npm run dev                   # http://localhost:3000
 npm run build                 # production build
 npm run lint                  # ESLint (next/core-web-vitals + typescript)
-npm run test                  # Vitest
+npm run test                  # Vitest, twice: in UTC and in Pacific/Auckland (scripts/test-zones.sh)
 npm run test:mutations        # does each test actually observe its subject?
 npm run check:csp -- <url>    # every route in Chromium: CSP violations / console errors
 E2E_BASE_URL=<url> npm run test:e2e   # Playwright, desktop + mobile projects
