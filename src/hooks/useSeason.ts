@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { readSeason, type Season } from "@/lib/season/season";
+import { readChristmas, readSeason, type Season } from "@/lib/season/season";
 
 const never = () => () => {};
 
@@ -12,4 +12,9 @@ const never = () => () => {};
  */
 export function useSeason(): Season | null {
   return useSyncExternalStore(never, () => readSeason(), () => null);
+}
+
+/** Christmas is out (`<html data-christmas="on">`, 1 December to 1 January). False on the server and through hydration. */
+export function useChristmas(): boolean {
+  return useSyncExternalStore(never, () => readChristmas(), () => false);
 }

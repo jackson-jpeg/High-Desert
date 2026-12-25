@@ -1,5 +1,7 @@
 "use client";
 
+import { ChristmasPanelTree } from "@/components/desktop/Christmas";
+import { useChristmas } from "@/hooks/useSeason";
 import { memo, useCallback, useEffect, useState } from "react";
 import { usePlayerStore } from "@/stores/player-store";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
@@ -138,6 +140,7 @@ export function WinampPlayer({ controls, className }: { controls: WinampControls
   const rawBuffering = usePlayerStore((s) => s.buffering);
   const loadState = usePlayerStore((s) => s.loadState);
   const buffering = rawBuffering || loadState === "loading";
+  const christmas = useChristmas();
   const duration = usePlayerStore((s) => s.duration);
   const volume = usePlayerStore((s) => s.volume);
   const setVolume = usePlayerStore((s) => s.setVolume);
@@ -481,7 +484,9 @@ export function WinampPlayer({ controls, className }: { controls: WinampControls
             <ProcessingSwitches look="win98" layout="strip" />
           </div>
         </div>
-        <div className="hd-w98-amp-details w98-raised-dark bg-raised-surface flex-1 min-w-0 flex flex-col gap-1 p-2" data-testid="w98-amp-details">
+        <div className={cn("hd-w98-amp-details w98-raised-dark bg-raised-surface flex-1 min-w-0 flex flex-col gap-1 p-2", christmas && "hd-xmas-panel")} data-testid="w98-amp-details">
+          {/* Christmas: the Joshua tree on the right; the words keep clear of it (seasons.css). */}
+          <ChristmasPanelTree />
           <div className="flex items-start gap-2 min-w-0">
             <div className="flex flex-col min-w-0 flex-1">
               <span className="text-hd-12 font-bold truncate" title={title}>{title}</span>

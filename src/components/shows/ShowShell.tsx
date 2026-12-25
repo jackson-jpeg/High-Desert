@@ -1,3 +1,4 @@
+import { ChristmasLights } from "@/components/desktop/ChristmasLights";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ShowTaskbar } from "./ShowTaskbar";
@@ -72,6 +73,8 @@ export function ShowShell({ children }: { children: ReactNode }) {
             </Link>
           </nav>
         </div>
+        {/* Christmas: the string of lights under the bar (seasons.css). */}
+        <ChristmasLights id="show" />
       </header>
       <div className="hd-show-intro border-b border-bevel-dark/15">
         <div className="max-w-3xl mx-auto px-4 py-2 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">

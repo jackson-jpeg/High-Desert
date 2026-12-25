@@ -12,9 +12,10 @@ import { presenceAttrs, type LivePresence } from "@/services/stats/now-feed";
 import { MirrorBadge } from "@/components/player/MirrorBadge";
 import { emit, useHdEvent } from "@/lib/events";
 import { useOpenLibraryIntent } from "@/hooks/useOpenLibraryIntent";
-import { useSeason } from "@/hooks/useSeason";
+import { useChristmas, useSeason } from "@/hooks/useSeason";
 import { PixelSprite } from "@/components/desktop/PixelSprite";
 import { trayPumpkinSprite } from "@/lib/season/pixel-art";
+import { ChristmasTrayTree } from "./Christmas";
 import { episodeTitle } from "@/lib/library/display-title";
 import { shownGuest } from "@/lib/library/guest";
 import { episodeCountLabel } from "@/lib/library/episode-count";
@@ -137,6 +138,7 @@ export function StatusBar({ episodeCount, presence, countTimedOut = false, onRet
   // badge. Thanksgiving and winter no longer say hello (2026-11-30, Jackson:
   // the badge read as outdated). Null through hydration.
   const season = useSeason();
+  const christmas = useChristmas();
 
   // The now-playing text and the Ghost to Ghost badge both ask the library for
   // something. They used to navigate and then fire a window event — the first
@@ -217,6 +219,11 @@ export function StatusBar({ episodeCount, presence, countTimedOut = false, onRet
             </button>
           ),
           width: "110px",
+        }] : []),
+        // Christmas: the tray's tree, in Night's status bar (Win98's is in its taskbar's tray).
+        ...(christmas ? [{
+          content: <ChristmasTrayTree className="hd-xmas-tray-tree" testId="xmas-status-tree" />,
+          width: "28px",
         }] : []),
         ...((streak ?? 0) > 1 ? [{
           content: (

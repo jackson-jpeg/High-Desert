@@ -8,6 +8,7 @@ import { UsageTracker } from "@/components/UsageTracker";
 import { BOOT_SCRIPT } from "../boot-script";
 import { SEASON_SCRIPT } from "@/lib/season/season";
 import { HalloweenScene } from "@/components/desktop/HalloweenScene";
+import { ChristmasScene } from "@/components/desktop/Christmas";
 import { DesertNight } from "@/components/desktop/DesertNight";
 import { PALETTE } from "@/lib/palette";
 import { BUILD_META } from "@/lib/utils/build-id";
@@ -216,6 +217,8 @@ export default async function RootLayout({
           <DesertNight />
           {/* Halloween's moon and jack-o'-lantern, on the desktop behind every page (docs/seasons.md). */}
           <HalloweenScene />
+          {/* Christmas: a Joshua tree in lights and a saucer with its reindeer, still, behind every window. */}
+          <ChristmasScene />
           {children}
         </LookProvider>
       </body>

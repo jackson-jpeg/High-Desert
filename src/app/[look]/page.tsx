@@ -13,6 +13,7 @@ import { libraryIntentHref } from "@/lib/library/intents";
 import { communityKey } from "@/lib/utils/community-key";
 import type { Episode } from "@/db/schema";
 import { useBootScreenGuard } from "@/hooks/useBootScreenGuard";
+import { ChristmasLights } from "@/components/desktop/ChristmasLights";
 
 export default function WelcomePage() {
   useBootScreenGuard();
@@ -135,6 +136,7 @@ export default function WelcomePage() {
       )}
       data-hydrated=""
     >
+      <ChristmasLights className="hd-xmas-lights-welcome" id="welcome" />
       {/* Gradient fallback visible while canvas JS loads */}
       <div
         className="fixed inset-0 pointer-events-none"

@@ -129,3 +129,152 @@ html[data-look="win98"][data-season="winter"] {
 html[data-look="night"][data-season="winter"] {
   --hd-amber: var(--hd-season-ice);
 }
+
+/* ---------------- Christmas on the high desert ----------------
+   The lead for Jackson, 2026-12-25 (Christmas.tsx, christmas-art.ts):
+   html[data-christmas="on"], 1 December to 1 January by the visitor's date. */
+
+/* The string of lights: its own 16 px in the layout, on the desert sky's
+   dark, never over a word or a button. Hidden outside Christmas by CSS
+   alone, so it has its space before first paint. */
+.hd-xmas-lights {
+  display: none;
+}
+html[data-christmas="on"] .hd-xmas-lights {
+  display: block;
+  flex-shrink: 0;
+  height: 16px;
+  overflow: hidden;
+  background: var(--hd-desert-zenith);
+  pointer-events: none;
+}
+.hd-xmas-lights svg {
+  display: block;
+}
+
+/* On a phone the strip is the top of the screen, under the safe area: it
+   takes the inset that <main> took, so the page below starts where it did,
+   16 px lower. */
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
+  html[data-christmas="on"] .hd-xmas-lights-shell {
+    height: calc(16px + var(--safe-top, 0px));
+    padding-top: var(--safe-top, 0px);
+  }
+  html[data-christmas="on"] #hd-main {
+    padding-top: 0;
+  }
+}
+
+/* The welcome page has no bar to sit under: the strip runs along its top. */
+html[data-christmas="on"] .hd-xmas-lights-welcome {
+  position: absolute;
+  top: var(--safe-top, 0px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+}
+
+/* The bulbs breathe as slowly as the stars, each colour on its own clock,
+   from full to a soft glow and back. Never a blink; nothing with reduced
+   motion. */
+@keyframes hd-xmas-breathe {
+  from { opacity: 1; }
+  to { opacity: 0.55; }
+}
+.hd-xmas-bulbs-red { animation: hd-xmas-breathe 5s ease-in-out infinite alternate; }
+.hd-xmas-bulbs-gold { animation: hd-xmas-breathe 7s ease-in-out -2s infinite alternate; }
+.hd-xmas-bulbs-green { animation: hd-xmas-breathe 6s ease-in-out -4s infinite alternate; }
+.hd-xmas-bulbs-blue { animation: hd-xmas-breathe 9s ease-in-out -1s infinite alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .hd-xmas-bulbs-red,
+  .hd-xmas-bulbs-gold,
+  .hd-xmas-bulbs-green,
+  .hd-xmas-bulbs-blue {
+    animation: none;
+  }
+}
+
+/* The desert night's scene, still, behind every window (like Halloween's). */
+.hd-xmas-scene {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.hd-xmas-scene svg {
+  position: absolute;
+  image-rendering: pixelated;
+}
+.hd-xmas-joshua {
+  right: 3vw;
+  bottom: 88px;
+  width: 224px; /* 56 x 4 */
+}
+.hd-xmas-saucer {
+  left: 3vw;
+  top: 64px;
+  width: 264px; /* 132 x 2 */
+}
+@media not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))) {
+  .hd-xmas-joshua {
+    right: 12px;
+    bottom: calc(var(--safe-bottom, 0px) + 72px);
+    width: 112px; /* 56 x 2 */
+  }
+  .hd-xmas-saucer {
+    left: 12px;
+    top: calc(var(--safe-top, 0px) + 28px);
+    width: 132px; /* 132 x 1 */
+  }
+}
+/* Night: its glass covers the sky, as at Halloween. */
+html[data-look="night"] .hd-xmas-scene {
+  display: none;
+}
+/* Win98: the surfaces that paint the desktop go clear so the scene shows
+   (the windows keep their own faces), as at Halloween. */
+html[data-look="win98"][data-christmas="on"] div[data-hydrated]:has(> main),
+html[data-look="win98"][data-christmas="on"][data-w98-route="/live"] #hd-main,
+html[data-look="win98"][data-christmas="on"][data-w98-route="/stats"] #hd-main,
+html[data-look="win98"][data-christmas="on"] .min-h-screen.bg-midnight,
+html[data-look="win98"][data-christmas="on"] .hd-look-page {
+  background: transparent;
+}
+
+/* The tray's tree, 16 px, where the pumpkin sits; Night's in its status bar. */
+.hd-xmas-tray-tree {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+html[data-look="win98"] [data-testid="xmas-status-tree"] {
+  display: none;
+}
+
+/* The player's details panel (Win98, desktop): the Joshua tree at 2x on its
+   right. The panel's words keep clear of it, and where the panel is too
+   narrow for both, the tree is not drawn. */
+.hd-xmas-panel {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+}
+.hd-xmas-panel-tree {
+  display: none;
+}
+@container (min-width: 480px) {
+  .hd-xmas-panel > :not(.hd-xmas-panel-tree) {
+    padding-right: 124px;
+  }
+  .hd-xmas-panel-tree {
+    display: block;
+    position: absolute;
+    right: 8px;
+    bottom: 0;
+    width: 112px; /* 56 x 2 */
+    height: 116px;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+}

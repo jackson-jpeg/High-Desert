@@ -228,6 +228,29 @@
   --hd-season-snow-night: #16304D; /* Winter: the Win98 desktop */
   --hd-season-ice: #A9D8F5;        /* Winter: the Night accent */
 
+  /* Christmas on the high desert (the lead's pixel art, 2026-12-25,
+     src/lib/season/christmas-art.ts): the lights, the trees, the saucer. */
+  --hd-xmas-deer: #8F6644;
+  --hd-xmas-blue: #5AA9FF;
+  --hd-xmas-saucer: #B9C3D1;
+  --hd-xmas-green: #35C46A;
+  --hd-xmas-light: #FFFFFF;
+  --hd-xmas-needle-lit: #5C9A5E;
+  --hd-xmas-needle: #2F6B3E;
+  --hd-xmas-glass: #A9D8F5;
+  --hd-xmas-red: #E2263A;
+  --hd-xmas-star: #FFE98A;
+  --hd-xmas-trunk: #6B4A2B;
+  --hd-xmas-gold: #FFD447;
+  --hd-xmas-blue-shade: #2C62B8;
+  --hd-xmas-saucer-shade: #7C8798;
+  --hd-xmas-green-shade: #1F6B3B;
+  --hd-xmas-needle-shade: #1C4629;
+  --hd-xmas-red-shade: #8A1426;
+  --hd-xmas-trunk-shade: #4A3018;
+  --hd-xmas-wire: #1F6B3B;
+  --hd-xmas-gold-shade: #C99A1E;
+
   /* The desert night behind the windows (DesertNight.tsx, docs/UI-PLAN.md,
      push 1): the sky over Pahrump from the zenith to the horizon glow, the
      two ridgelines of the Spring Mountains, the tower's light, the stars and

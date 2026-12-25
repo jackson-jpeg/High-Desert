@@ -23,6 +23,7 @@ import { Win98Icon } from "./Win98Icon";
 import { useSeason } from "@/hooks/useSeason";
 import { PixelSprite } from "@/components/desktop/PixelSprite";
 import { trayPumpkinSprite } from "@/lib/season/pixel-art";
+import { ChristmasTrayTree } from "@/components/desktop/Christmas";
 import { PHONE_LINES_HREF } from "@/lib/live/phone-lines";
 
 // Reachable only by the Run box or by typing on the desktop: fetched when opened.
@@ -302,6 +303,7 @@ function Tray({ presence, compact }: { presence: LivePresence; compact: boolean 
       {season === "halloween" && (
         <PixelSprite sprite={TRAY_PUMPKIN} className="hd-w98-tray-pumpkin" title="Happy Halloween" data-testid="w98-tray-pumpkin" />
       )}
+      <ChristmasTrayTree className="hd-xmas-tray-tree" testId="w98-tray-tree" />
       <span className="tabular-nums whitespace-nowrap" data-testid="w98-tray-clock">
         {clock}
       </span>

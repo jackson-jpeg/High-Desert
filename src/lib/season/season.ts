@@ -55,15 +55,31 @@ export function showSeason(title: string | null | undefined): Season | null {
 }
 
 /**
+ * Christmas on the site (the lead for Jackson, 2026-12-25): the lights, the
+ * trees and the saucer, 1 December to 1 January by the visitor's own date.
+ * Inside winter, which runs longer. Self-contained like `seasonOn`: the head
+ * script inlines it.
+ */
+export function christmasOn(month: number, day: number): boolean {
+  return month === 12 || (month === 1 && day === 1);
+}
+
+/**
  * The page head's script: `<html data-season>` from the visitor's own date,
  * before first paint, so the theme never flashes in after the app loads.
  * `?season=halloween|thanksgiving|winter|off` previews one (or none) on any
- * page, for a look at the next season before it comes.
+ * page, for a look at the next season before it comes; `winter` previews
+ * Christmas too (`<html data-christmas="on">`, `christmasOn`).
  */
-export const SEASON_SCRIPT = `(function(){try{var q=/[?&]season=([a-z]+)/.exec(location.search),s;if(q){s=q[1]}else{var n=new Date();s=(${seasonOn.toString()})(n.getFullYear(),n.getMonth()+1,n.getDate())}if(${JSON.stringify(SEASONS)}.indexOf(s)>=0)document.documentElement.setAttribute("data-season",s)}catch(e){}})();`;
+export const SEASON_SCRIPT = `(function(){try{var q=/[?&]season=([a-z]+)/.exec(location.search),s,x;if(q){s=q[1];x=s==="winter"}else{var n=new Date();s=(${seasonOn.toString()})(n.getFullYear(),n.getMonth()+1,n.getDate());x=(${christmasOn.toString()})(n.getMonth()+1,n.getDate())}if(${JSON.stringify(SEASONS)}.indexOf(s)>=0)document.documentElement.setAttribute("data-season",s);if(x)document.documentElement.setAttribute("data-christmas","on")}catch(e){}})();`;
 
 /** The season `<html data-season>` names, or null (also on the server). */
 export function readSeason(doc: Document | null = typeof document === "undefined" ? null : document): Season | null {
   const v = doc?.documentElement.getAttribute("data-season");
   return (SEASONS as readonly string[]).includes(v ?? "") ? (v as Season) : null;
+}
+
+/** Whether `<html data-christmas>` is on (false on the server). */
+export function readChristmas(doc: Document | null = typeof document === "undefined" ? null : document): boolean {
+  return doc?.documentElement.getAttribute("data-christmas") === "on";
 }

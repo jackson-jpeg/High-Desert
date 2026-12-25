@@ -10,6 +10,7 @@ import { Toaster } from "@/components/ui/Toaster";
 import { PageTransition } from "@/components/PageTransition";
 import { Starfield } from "./Starfield";
 import { SeasonSky } from "./SeasonSky";
+import { ChristmasLights } from "./ChristmasLights";
 import { StatusBar } from "./StatusBar";
 import { AdminPromptDialog } from "./AdminPromptDialog";
 import type { EasterEgg } from "./EasterEggOverlays";
@@ -303,6 +304,8 @@ export function DesktopShell({ children, player, episodeCount = 0, countTimedOut
           title={ghostToGhostMode ? "Ghost to Ghost AM" : undefined}
           onTitleClick={handleTitleClick}
         />
+        {/* Christmas: the string of lights under the menu bar, the top of a phone (seasons.css). */}
+        <ChristmasLights className="hd-xmas-lights-shell" id="shell" />
       </header>
 
       {/* Navigation tabs — desktop: top horizontal, mobile: bottom tab bar.
