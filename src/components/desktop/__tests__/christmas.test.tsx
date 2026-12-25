@@ -161,6 +161,7 @@ describe("the trees and the saucer", () => {
     expect(css).toMatch(/@media not \(\(min-width: 768px\)[^{]*\{\s*\.hd-xmas-scene \{\s*display: none;/);
     expect(css).toMatch(/\.hd-xmas-card-tree \{\s*display: none;/);
     expect(css).toMatch(/@media \(min-width: 375px\) and \(not[^{]*\{\s*\.hd-xmas-card-tree \{[^}]*width: 56px;[^}]*height: 58px;[^}]*pointer-events: none;/);
+    expect(css).toMatch(/\[data-testid="live-hero"\] > \[data-testid="live-rate"\] \{\s*padding-right: 64px;/);
     expect(read("components/live/LiveStation.tsx")).toMatch(/data-testid="live-hero"[\s\S]{0,600}<ChristmasCardTree \/>/);
   });
 

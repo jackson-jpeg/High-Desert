@@ -313,3 +313,11 @@ html[data-look="win98"] [data-testid="xmas-status-tree"] {
     bottom: 8px;
   }
 }
+/* The stars and Favorite keep clear of the card's tree: the row gives it
+   its 64 px at the right while it stands there (at 375 and 430 the fifth
+   star ran under it). */
+@media (min-width: 375px) and (not ((min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse))))) {
+  html[data-christmas="on"] [data-testid="live-hero"] > [data-testid="live-rate"] {
+    padding-right: 64px;
+  }
+}
