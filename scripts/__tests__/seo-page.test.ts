@@ -143,7 +143,9 @@ describe("pageFindings: a shared moment", () => {
     ["a canonical with the query", (h) => h.replace(`<link rel="canonical" href="${SITE_ORIGIN}${PATH}">`, `<link rel="canonical" href="${SITE_ORIGIN}${MOMENT_PATH}">`), /canonical .* is not this page/],
     ["a Play button JavaScript-off visitors see", (h) => h.replace(".hd-show-play{display:none!important}", ""), /hides the Play button/],
     ["an intro that never names the site", (h) => h.replaceAll("High Desert plays Art Bell", "This site plays Art Bell"), /no one-line intro/],
-    ["an intro with no way into Live", (h) => h.replace('href="/live">Listen', 'href="/stats">Listen'), /no way into Live/],
+    // The intro's first Live link, whatever is inside it (a <span> went in on 2026-12-25 and the old
+    // 'href="/live">Listen' text stopped matching, so this broke nothing).
+    ["an intro with no way into Live", (h) => h.replace(/(hd-show-intro[\s\S]*?)href="\/live"/, '$1href="/stats"'), /no way into Live/],
   ];
   for (const [what, breakIt, finding] of broken) {
     it(`finds ${what}`, () => {

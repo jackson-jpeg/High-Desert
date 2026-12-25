@@ -4,7 +4,7 @@ import { BOOT_SCRIPT } from "@/app/boot-script";
 import { SEASON_SCRIPT } from "@/lib/season/season";
 import { NO_SCRIPT_PLAY_CSS } from "@/components/shows/ShowView";
 import { NO_BOOT_CSS } from "@/components/shows/ShowShell";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const OWNER = /jackson|sanger/i;
@@ -67,7 +67,7 @@ describe("what ships inline carries no comment and no name", () => {
     const root = path.join(process.cwd(), "src");
     const files: string[] = [];
     const walk = (d: string) => {
-      for (const f of require("node:fs").readdirSync(d, { withFileTypes: true })) {
+      for (const f of readdirSync(d, { withFileTypes: true })) {
         const p = path.join(d, f.name);
         if (f.isDirectory()) { if (f.name !== "__tests__") walk(p); }
         else if (/\.tsx?$/.test(f.name)) files.push(p);
