@@ -3,7 +3,6 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-// @ts-expect-error plain ESM script, no types
 import { findings } from "../owner-name-check.mjs";
 
 const SCRIPT = path.join(process.cwd(), "scripts/owner-name-check.mjs");
