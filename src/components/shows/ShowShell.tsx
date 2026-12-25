@@ -90,7 +90,12 @@ export function ShowShell({ children }: { children: ReactNode }) {
               href="/live"
               className="hd-show-way hd-show-way-live w98-raised-dark bg-raised-surface w98-font text-hd-body text-desert-amber px-3 min-h-touch inline-flex items-center whitespace-nowrap"
             >
-              Listen<span className="max-md:hidden"> to the station</span> now
+              {/* One inline run: as direct children of the inline-flex link, the
+                  words became separate flex items and lost the spaces between
+                  them ("Listento the stationnow"). */}
+              <span>
+                Listen<span className="max-md:hidden"> to the station</span> now
+              </span>
             </Link>
             <Link
               href="/library"

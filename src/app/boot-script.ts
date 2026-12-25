@@ -6,7 +6,10 @@
  * <script> in src/app/[look]/layout.tsx. It lives in its own module so the dismissal
  * can be tested by executing exactly this string (boot-script.test.ts).
  */
-export const BOOT_SCRIPT = `
+import { stripJsComments } from "@/lib/utils/strip-comments";
+
+// Comments stay here; the browser gets the code only (strip-comments.ts).
+export const BOOT_SCRIPT = stripJsComments(`
   (function() {
     // Storage can throw (blocked, quota). Every access goes through these:
     // an exception here would abort this whole function before the dismissal
@@ -112,4 +115,4 @@ export const BOOT_SCRIPT = `
     observer.observe(document.body, { childList: true, subtree: true });
     setTimeout(dismiss, 6000);
   })();
-`;
+`);

@@ -11,6 +11,7 @@ import { HalloweenScene } from "@/components/desktop/HalloweenScene";
 import { ChristmasScene } from "@/components/desktop/Christmas";
 import { DesertNight } from "@/components/desktop/DesertNight";
 import { PALETTE } from "@/lib/palette";
+import { stripCssComments } from "@/lib/utils/strip-comments";
 import { BUILD_META } from "@/lib/utils/build-id";
 import { siteVerification } from "@/lib/seo/verification";
 import "../globals.css";
@@ -149,7 +150,7 @@ export default async function RootLayout({
         {/* Inline loading screen — CRT boot sequence on first visit, quick splash on return */}
         <style
           dangerouslySetInnerHTML={{
-            __html: `
+            __html: stripCssComments(`
               #app-loading {
                 position: fixed; inset: 0; background: ${PALETTE.midnight};
                 display: flex; align-items: center; justify-content: center;
@@ -186,7 +187,7 @@ export default async function RootLayout({
                 color: ${PALETTE.muted}; font-family: var(--font-w95, monospace);
                 font-size: 11px; margin-top: 8px;
               }
-            `,
+            `),
           }}
         />
         <div id="app-loading">

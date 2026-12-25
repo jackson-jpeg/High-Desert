@@ -12,7 +12,7 @@ import type { OnAirEntry, RecentPlay } from "@/services/stats/client";
 import { emit } from "@/lib/events";
 import { keyTitle } from "@/lib/library/display-title";
 import { shownGuest } from "@/lib/library/guest";
-import { ShowTitle } from "@/components/library/ShowTitle";
+import { ShowTitle, TWO_LINES_ON_PHONE } from "@/components/library/ShowTitle";
 
 /** Animated level meter, matching the status bar's signal bars. */
 function LevelMeter({ live }: { live: boolean }) {
@@ -70,9 +70,9 @@ function AirRow({
     <>
       <LevelMeter live={live} />
       <span className="flex flex-col min-w-0 flex-1 text-left">
-        <ShowTitle title={title} className="text-hd-body text-desktop-gray" />
+        <ShowTitle title={title} className="text-hd-body text-desktop-gray" wrap />
         {sub && (
-          <span className="text-hd-micro text-bevel-dark/85 truncate">{sub}</span>
+          <span className={cn("text-hd-micro text-bevel-dark/85 truncate", TWO_LINES_ON_PHONE)}>{sub}</span>
         )}
       </span>
       <span

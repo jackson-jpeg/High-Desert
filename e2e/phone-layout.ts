@@ -23,7 +23,7 @@
  */
 
 export interface LayoutProblem {
-  rule: "overflow" | "offscreen" | "overlap" | "clipped" | "target" | "fixed-over" | "scrollbar";
+  rule: "overflow" | "offscreen" | "overlap" | "clipped" | "spaces" | "target" | "fixed-over" | "scrollbar";
   what: string;
   detail: string;
 }
@@ -195,6 +195,40 @@ export function auditLayout(opts: AuditOptions): LayoutProblem[] {
     if (he.scrollWidth > he.clientWidth + 1 && he.clientWidth > 0 && (cs.overflowX !== "visible" || cs.textOverflow === "ellipsis")) {
       problems.push({ rule: "clipped", what: name(el), detail: `scrollWidth ${he.scrollWidth} > ${he.clientWidth}` });
     }
+  }
+
+  // 4b. No words run together. In a flex or grid box every child is its own
+  // item and the spaces at its edges are dropped: Listen<span> to the station</span> now
+  // read "Listento the stationnow" (2026-12-25).
+  for (const el of textEls) {
+    if (!visibleRect(el)) continue;
+    const ecs = getComputedStyle(el);
+    if (!/flex|grid/.test(ecs.display)) continue;
+    // Items stacked in a column are on lines of their own, and a gap between
+    // items in a row stands in for the space.
+    if (/flex/.test(ecs.display) && /column/.test(ecs.flexDirection)) continue;
+    if (parseFloat(ecs.columnGap) > 0) continue;
+    // Neighbouring text pieces are one item to the browser ("‹ {prev}" is two
+    // in JSX and keeps its space): join them first.
+    const kids: string[] = [];
+    let lastWasText = false;
+    for (const n of el.childNodes) {
+      if (n.nodeType === Node.TEXT_NODE) {
+        if (lastWasText) kids[kids.length - 1] += n.textContent ?? "";
+        else kids.push(n.textContent ?? "");
+        lastWasText = true;
+      } else if (n instanceof HTMLElement && getComputedStyle(n).display !== "none") {
+        kids.push(n.textContent ?? "");
+        lastWasText = false;
+      }
+    }
+    for (let i = kids.length - 1; i >= 0; i--) if (!kids[i].trim()) kids.splice(i, 1);
+    if (kids.length < 2) continue;
+    kids.forEach((t, i) => {
+      if ((i > 0 && /^\s/.test(t)) || (i < kids.length - 1 && /\s$/.test(t))) {
+        problems.push({ rule: "spaces", what: name(el), detail: `"${(el.textContent ?? "").trim().slice(0, 60)}" reads "${(el as HTMLElement).innerText.trim().slice(0, 60)}"` });
+      }
+    });
   }
 
   // 5. 44 x 44 on a phone.

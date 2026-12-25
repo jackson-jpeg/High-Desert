@@ -70,6 +70,7 @@ function run(
           HD_RETURNING_DIR: path.join(h.root, "..", "returning"),
           // Never the real phone lines from a test: the stub logs beside the restarts.
           HD_NOTICE_CMD: path.join(h.root, "..", "notice-stub"),
+          HD_OWNER_CHECK_CMD: path.join(h.root, "..", "owner-stub"),
           ...env,
         },
         timeout: 60_000,
@@ -152,6 +153,13 @@ beforeEach(async () => {
   await writeFile(path.join(base, "notice-stub"), `#!/bin/sh\necho "notice $1" >> "${h.systemctlLog}"\n[ -z "$NOTICE_FAIL" ] || exit 2\n`, {
     mode: 0o755,
   });
+  // The owner's-name check: $OWNER_FOUND=build fails the staging build, =served the
+  // running server's pages; logged, so a test can see where it ran.
+  await writeFile(
+    path.join(base, "owner-stub"),
+    `#!/bin/sh\nif [ "$1" = "--base" ]; then echo "owner served" >> "${h.systemctlLog}"; [ "$OWNER_FOUND" = served ] && { echo "page: Jackson"; exit 1; }; else echo "owner build" >> "${h.systemctlLog}"; [ "$OWNER_FOUND" = build ] && { echo "boot: Jackson"; exit 1; }; fi\nexit 0\n`,
+    { mode: 0o755 },
+  );
   // A build that writes a registration chunk carrying HEAD's short sha, like the
   // real one, plus a marker naming what the fake server should serve. The
   // behaviour of the *new* build comes from $FAKE_BUILD.
@@ -299,6 +307,37 @@ describe("deploy.sh", () => {
     expect(await marker(".next")).toBe("good:new");
     expect(await marker(".next.prev")).toBe("good:old");
     expect(await restarts()).toBe(1);
+  });
+
+  it("the owner's name in the built files stops the deploy before the swap", async () => {
+    await startServer();
+    const r = await run([], { OWNER_FOUND: "build" });
+    expect(r.code).not.toBe(0);
+    expect(r.out).toContain("boot: Jackson");
+    expect(r.out).toContain("Nothing\n     was swapped");
+    expect(await marker(".next")).toBe("good:old");
+    expect(await exists(path.join(h.root, ".next-staging"))).toBe(false);
+    expect(await restarts()).toBe(0);
+  });
+
+  it("the owner's name in a served page fails verification and rolls back", async () => {
+    await startServer();
+    const r = await run([], { OWNER_FOUND: "served" });
+    expect(r.code).not.toBe(0);
+    expect(r.out).toContain("the owner's name is in what the browser gets");
+    expect(r.out).toContain("rolling back");
+    expect(await marker(".next")).toBe("good:old");
+  });
+
+  it("control: a clean build runs the check on the build and on the served pages, and deploys", async () => {
+    await startServer();
+    const r = await run([]);
+    expect(r.code).toBe(0);
+    const log = await readFile(h.systemctlLog, "utf8");
+    expect(log).toContain("owner build");
+    expect(log).toContain("owner served");
+    // The built files are checked before the restart.
+    expect(log.indexOf("owner build")).toBeLessThan(log.search(/restart/));
   });
 
   it("the build takes its turn on the box through heavy", async () => {

@@ -11,6 +11,7 @@
  *                   6 January (Twelfth Night).
  */
 
+import { stripJsComments } from "@/lib/utils/strip-comments";
 export type Season = "halloween" | "thanksgiving" | "winter";
 export const SEASONS: readonly Season[] = ["halloween", "thanksgiving", "winter"];
 
@@ -71,7 +72,7 @@ export function christmasOn(month: number, day: number): boolean {
  * page, for a look at the next season before it comes; `winter` previews
  * Christmas too (`<html data-christmas="on">`, `christmasOn`).
  */
-export const SEASON_SCRIPT = `(function(){try{var q=/[?&]season=([a-z]+)/.exec(location.search),s,x;if(q){s=q[1];x=s==="winter"}else{var n=new Date();s=(${seasonOn.toString()})(n.getFullYear(),n.getMonth()+1,n.getDate());x=(${christmasOn.toString()})(n.getMonth()+1,n.getDate())}if(${JSON.stringify(SEASONS)}.indexOf(s)>=0)document.documentElement.setAttribute("data-season",s);if(x)document.documentElement.setAttribute("data-christmas","on")}catch(e){}})();`;
+export const SEASON_SCRIPT = stripJsComments(`(function(){try{var q=/[?&]season=([a-z]+)/.exec(location.search),s,x;if(q){s=q[1];x=s==="winter"}else{var n=new Date();s=(${seasonOn.toString()})(n.getFullYear(),n.getMonth()+1,n.getDate());x=(${christmasOn.toString()})(n.getMonth()+1,n.getDate())}if(${JSON.stringify(SEASONS)}.indexOf(s)>=0)document.documentElement.setAttribute("data-season",s);if(x)document.documentElement.setAttribute("data-christmas","on")}catch(e){}})();`);
 
 /** The season `<html data-season>` names, or null (also on the server). */
 export function readSeason(doc: Document | null = typeof document === "undefined" ? null : document): Season | null {

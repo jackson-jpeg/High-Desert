@@ -156,7 +156,8 @@ describe("the trees and the saucer", () => {
 
   it("the saucer only from 1200 px wide, in the right column; no desert scene on a phone; the card's tree on phones from 375 px", () => {
     const css = read("styles/seasons.css");
-    expect(css).toMatch(/\.hd-xmas-saucer \{\s*right: 30px;\s*top: 300px;/);
+    expect(css).toMatch(/\.hd-xmas-saucer \{\s*right: 60px;[^}]*top: 300px;/);
+    expect(css).toMatch(/html:has\(\[data-testid="w98-amp-details"\]\) \.hd-xmas-joshua \{\s*display: none;/);
     expect(css).toMatch(/@media \(max-width: 1199\.98px\) \{\s*\.hd-xmas-saucer \{\s*display: none;/);
     expect(css).toMatch(/@media not \(\(min-width: 768px\)[^{]*\{\s*\.hd-xmas-scene \{\s*display: none;/);
     expect(css).toMatch(/\.hd-xmas-card-tree \{\s*display: none;/);

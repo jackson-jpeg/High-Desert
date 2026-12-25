@@ -224,7 +224,7 @@ html[data-christmas="on"] .hd-xmas-lights-welcome {
    showed as crumbs between Stats' tabs and its first box). Under 1200 px
    wide there is no room for it: not drawn. */
 .hd-xmas-saucer {
-  right: 30px;
+  right: 60px; /* 30 px clear of the page's scroll bar, which covered the lead reindeer on Stats */
   top: 300px;
   width: 264px; /* 132 x 2 */
 }
@@ -320,4 +320,10 @@ html[data-look="win98"] [data-testid="xmas-status-tree"] {
   html[data-christmas="on"] [data-testid="live-hero"] > [data-testid="live-rate"] {
     padding-right: 64px;
   }
+}
+
+/* With the player open its own tree stands in its panel: the big desert tree
+   behind it would be a second, half-covered tree beside the small one. */
+html:has([data-testid="w98-amp-details"]) .hd-xmas-joshua {
+  display: none;
 }

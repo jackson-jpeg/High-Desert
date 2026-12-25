@@ -95,6 +95,9 @@ RETURNING_CMD="${HD_RETURNING_CMD-node scripts/returning-visitor.mjs}"
 RETURNING_DIR="${HD_RETURNING_DIR:-/var/lib/highdesert-returning/deploy}"
 RETURNING_BROWSERS=(chromium webkit)
 NOTICE_CMD="${HD_NOTICE_CMD-node scripts/station-notice.mjs}"
+# The owner's-name check (scripts/owner-name-check.mjs): a build dir, or --base
+# <url> <paths>. Exit 1 found, 2 could not look. Empty skips it (tests stub it).
+OWNER_CHECK_CMD="${HD_OWNER_CHECK_CMD-node scripts/owner-name-check.mjs}"
 
 LIVE=".next"
 STAGING=".next-staging"
@@ -165,6 +168,18 @@ verify() {
     fi
     failed=$((failed + bad))
   done
+  # The same check on what the running server sends (pages rendered per request).
+  local owner_rc=0 owner_out=""
+  if [[ -n "$OWNER_CHECK_CMD" ]]; then
+    owner_out="$($OWNER_CHECK_CMD --base "$BASE" "${PAGES[@]}" 2>&1)" || owner_rc=$?
+  fi
+  if (( owner_rc == 1 )); then
+    echo "    the owner's name is in what the browser gets:"
+    echo "$owner_out" | head -5 | sed 's/^/      /'
+    failed=$((failed + 1))
+  elif (( owner_rc != 0 )); then
+    echo "    (the owner's-name check could not look: ${owner_out:0:120})"
+  fi
   (( failed == 0 ))
 }
 
@@ -386,6 +401,31 @@ if ! grep -q "$BUILD_REF" "$REG_CHUNK"; then
      swapped. The build did not come from this tree."
 fi
 echo "  $BUILD_REF found in $(basename "$REG_CHUNK")"
+
+# The station speaks; the owner stays anonymous. Nothing a browser receives
+# (bundles, CSS, prerendered pages, their flight data) may carry his name, but
+# for the donation links (the lead, 2026-12-25: a boot-script comment named him
+# on every page). scripts/owner-name-check.mjs; exit 2 is "could not look".
+say "No owner's name in what the browser gets"
+OWNER_RC=0
+OWNER_OUT=""
+if [[ -n "$OWNER_CHECK_CMD" ]]; then
+  OWNER_OUT="$($OWNER_CHECK_CMD "$STAGING" 2>&1)" || OWNER_RC=$?
+else
+  OWNER_RC=2
+  OWNER_OUT="skipped (HD_OWNER_CHECK_CMD is empty)"
+fi
+if (( OWNER_RC == 1 )); then
+  echo "$OWNER_OUT" | head -10
+  rm -rf "$STAGING" node_modules.staging
+  die "The build carries the owner's name where a browser can read it. Nothing
+     was swapped. Take it out of the source (a comment in an inline script ships
+     too), or, for a donation link, keep it beside the Venmo or PayPal address."
+elif (( OWNER_RC != 0 )); then
+  warn "the owner's-name check could not look: $OWNER_OUT"
+else
+  echo "  clean"
+fi
 
 SCHEMA_FILE=scripts/schema.sql
 if [[ -f "$SCHEMA_FILE" ]]; then

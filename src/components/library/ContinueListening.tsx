@@ -85,7 +85,7 @@ export function ContinueListening({
             <h2 id="continue-heading" className="w98-font text-hd-micro uppercase tracking-[0.14em] text-desert-amber">
               Continue listening
             </h2>
-            <ShowTitle title={title} className="text-hd-caption text-desktop-gray font-bold truncate" />
+            <ShowTitle title={title} className="text-hd-caption text-desktop-gray font-bold truncate" wrap />
             <span className="text-hd-micro text-bevel-dark truncate" data-testid="continue-at">
               {resumeLabel(first, formatTime)}{left ? ` · ${left}` : ""}
             </span>
@@ -136,7 +136,7 @@ export function ContinueListening({
                 aria-label={`${episodeTitle(item.episode)}: ${resumeLabel(item, formatTime)}`}
                 className="w-full min-h-touch px-2 py-1.5 w98-raised-dark bg-card-surface text-left cursor-pointer flex flex-col gap-1"
               >
-                <ShowTitle title={episodeTitle(item.episode)} className="text-hd-caption text-desktop-gray" />
+                <ShowTitle title={episodeTitle(item.episode)} className="text-hd-caption text-desktop-gray" wrap />
                 <Progress item={item} />
               </button>
             </li>
@@ -166,7 +166,7 @@ function Featured({ item, onResume }: { item: ContinueItem; onResume: (episode: 
         {"▶"}
       </span>
       <span className="flex flex-col min-w-0 flex-1 gap-0.5">
-        <ShowTitle title={title} className="text-hd-body text-desktop-gray font-bold" />
+        <ShowTitle title={title} className="text-hd-body text-desktop-gray font-bold" wrap />
         {meta && <span className="text-hd-caption text-bevel-dark truncate">{meta}</span>}
         <span className="text-hd-caption text-desert-amber" data-testid="continue-at">
           {resumeLabel(item, formatTime)}

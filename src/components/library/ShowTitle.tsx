@@ -12,6 +12,15 @@ import { splitShowTitle } from "@/lib/live/format";
  * the Live studio uses). A title with no " - " is all episode.
  */
 
+/**
+ * Two lines on a phone, never three: for a list whose rows grow with their
+ * text (not a virtual list, whose rows have a fixed height). One line with an
+ * ellipsis on a desktop, as before. 2026-12-25: "Physics and Cosmology with
+ * Janna Levin" was cut on Stats' On Air and the Library's Continue listening.
+ */
+export const TWO_LINES_ON_PHONE =
+  "max-md:whitespace-normal max-md:line-clamp-2 max-md:[overflow-wrap:anywhere]";
+
 const KICKER = "text-hd-micro uppercase tracking-wider text-bevel-dark truncate block leading-tight";
 
 /** The show's name as a kicker, or nothing when the title has no show part. */
@@ -26,10 +35,14 @@ export function ShowKicker({ title, className }: { title: string; className?: st
 }
 
 /** The episode part alone, truncated, with the full title on hover. */
-export function ShowEpisode({ title, className }: { title: string; className?: string }) {
+export function ShowEpisode({ title, className, wrap }: { title: string; className?: string; wrap?: boolean }) {
   const { episode } = splitShowTitle(title);
   return (
-    <span data-show-episode="" className={cn("truncate block min-w-0", className)} title={title}>
+    <span
+      data-show-episode=""
+      className={cn("truncate block min-w-0", wrap && TWO_LINES_ON_PHONE, className)}
+      title={title}
+    >
       {episode}
     </span>
   );
@@ -41,16 +54,19 @@ export function ShowTitle({
   className,
   kickerClassName,
   wrapperClassName,
+  wrap,
 }: {
   title: string;
   className?: string;
   kickerClassName?: string;
   wrapperClassName?: string;
+  /** Two lines on a phone (TWO_LINES_ON_PHONE). Never in a virtual list. */
+  wrap?: boolean;
 }) {
   return (
     <span className={cn("flex flex-col min-w-0", wrapperClassName)}>
       <ShowKicker title={title} className={kickerClassName} />
-      <ShowEpisode title={title} className={className} />
+      <ShowEpisode title={title} className={className} wrap={wrap} />
     </span>
   );
 }
